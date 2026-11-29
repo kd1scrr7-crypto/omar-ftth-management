@@ -10660,3 +10660,74 @@ img,svg,video{max-width:100%}
   }
 }
 </style>
+
+<style id="debt-transfer-name-highlight">
+/* ===== إبراز اسم المشترك داخل الديون والترحيل ===== */
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell,
+#debtTransfersSection .transfer-highlight-row .transfer-name-cell{
+  position:relative !important;
+  font-size:15px !important;
+  font-weight:950 !important;
+  letter-spacing:.05px !important;
+  white-space:nowrap !important;
+  padding:9px 13px !important;
+  background:#fff !important;
+  border:1px solid #d7dee8 !important;
+  border-radius:10px !important;
+  box-shadow:0 2px 7px rgba(31,48,69,.07) !important;
+  color:#17263a !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell::before,
+#debtTransfersSection .transfer-highlight-row .transfer-name-cell::before{
+  content:'👤';
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  margin-left:7px;
+  border-radius:7px;
+  font-size:13px;
+  vertical-align:middle;
+  background:#f1f5f9;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell{
+  background:#fffafa !important;
+  border-color:#f0caca !important;
+  box-shadow:0 2px 8px rgba(185,28,28,.07) !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell::before{
+  background:#fff0f0;
+}
+
+#debtTransfersSection .transfer-highlight-row .transfer-name-cell{
+  background:#fbfffc !important;
+  border-color:#bfe2cd !important;
+  box-shadow:0 2px 8px rgba(16,129,78,.07) !important;
+}
+
+#debtTransfersSection .transfer-highlight-row .transfer-name-cell::before{
+  background:#ebfaf1;
+}
+
+/* المنطقة والهاتف تبقيان أخف بصرياً من الاسم */
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-zone-cell,
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-phone-cell,
+#debtTransfersSection .transfer-highlight-row .transfer-zone-cell,
+#debtTransfersSection .transfer-highlight-row .transfer-phone-cell{
+  font-size:12px !important;
+  font-weight:750 !important;
+  opacity:.88;
+}
+
+@media(max-width:700px){
+  #debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell,
+  #debtTransfersSection .transfer-highlight-row .transfer-name-cell{
+    font-size:14px !important;
+    padding:8px 10px !important;
+  }
+}
+</style>
