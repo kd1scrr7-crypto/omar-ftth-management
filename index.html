@@ -4551,8 +4551,6 @@ class="section">
 
 </div>
 
-</section>
-
 <div class="card">
 
 <div class="card-title">
@@ -5785,45 +5783,70 @@ async function loadActivityLogs(){
 
 async function login(){
 
-const loginValue =
-cleanText(
-$('loginEmail').value
-);
+const emailEl = $('loginEmail');
+const passwordEl = $('loginPassword');
+const errorEl = $('loginError');
+const button = $('loginBtn');
 
-const password =
-$('loginPassword').value;
+const loginValue = cleanText(emailEl?.value || '');
+const password = passwordEl?.value || '';
 
-$('loginError')
-.classList.add('hidden');
+errorEl?.classList.add('hidden');
 
 if(!loginValue || !password){
-  $('loginError').textContent =
-  'أدخل البريد الإلكتروني وكلمة السر';
-  $('loginError').classList.remove('hidden');
+  if(errorEl){
+    errorEl.textContent = 'أدخل البريد الإلكتروني وكلمة السر';
+    errorEl.classList.remove('hidden');
+  }
   return;
 }
 
+if(button){
+  button.disabled = true;
+  button.dataset.oldText = button.textContent;
+  button.textContent = 'جارٍ تسجيل الدخول...';
+}
+
 try{
-  const { data, error } =
-    await db.auth.signInWithPassword({
-      email: loginValue,
-      password
-    });
+  const { data, error } = await db.auth.signInWithPassword({
+    email: loginValue,
+    password: password
+  });
 
   if(error || !data?.session){
-    $('loginError').textContent =
-      error?.message || 'تعذر تسجيل الدخول';
-    $('loginError').classList.remove('hidden');
-    return;
+    throw new Error(error?.message || 'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة السر.');
   }
 
-  await logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج');
+  // إظهار التطبيق مباشرة بعد نجاح المصادقة، دون انتظار سجل النشاط.
+  // هذا يمنع أي خطأ في activity_logs من تعطيل عملية الدخول.
+  showApp();
+
+  // تسجيل النشاط عملية ثانوية ولا يجب أن تمنع الدخول.
+  logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج').catch(err=>console.warn('login activity log:',err));
+
+  // تحميل البيانات بعد نجاح الدخول. أي خطأ هنا لا يلغي جلسة المستخدم.
+  try{
+    await loadRows();
+    await loadDebts();
+    await loadActivityLogs();
+  }catch(loadError){
+    console.warn('post-login loading:',loadError);
+  }
 
 }catch(error){
   console.error('login:',error);
-  $('loginError').textContent =
-    error?.message || 'حدث خطأ أثناء تسجيل الدخول';
-  $('loginError').classList.remove('hidden');
+  if(errorEl){
+    let message = error?.message || 'حدث خطأ أثناء تسجيل الدخول';
+    if(/invalid login credentials/i.test(message)) message = 'البريد الإلكتروني أو كلمة السر غير صحيحة';
+    if(/email not confirmed/i.test(message)) message = 'يجب تأكيد البريد الإلكتروني أولاً';
+    errorEl.textContent = message;
+    errorEl.classList.remove('hidden');
+  }
+}finally{
+  if(button){
+    button.disabled = false;
+    button.textContent = button.dataset.oldText || 'تسجيل الدخول';
+  }
 }
 
 }
@@ -10212,8 +10235,8 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 
   async function resolveUserKey(){
     try{
-      if(typeof db !== 'undefined' && db?.auth){
-        const {data} = await db.auth.getSession();
+      if(window.db?.auth){
+        const {data} = await window.db.auth.getSession();
         currentUserKey = data?.session?.user?.email || data?.session?.user?.id || 'guest';
       }
     }catch(e){ currentUserKey='guest'; }
@@ -10550,13 +10573,7 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 
   // Wrap showApp so preferences, state and welcome screen are ready after authentication.
   window.showApp = function(){
-    // Keep authentication reliable even if the original showApp reference is unavailable.
-    if(typeof originalShowApp === 'function'){
-      originalShowApp();
-    }else{
-      qs('loginPage')?.classList.add('hidden');
-      qs('app')?.classList.remove('hidden');
-    }
+    originalShowApp();
     resolveUserKey().then(()=>{
       loadPrefs();
       restoreLastSection();
@@ -10646,3 +10663,6 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 </body>
 
 </html>
+<style id="login-final-safety">
+#loginBtn:disabled{opacity:.75!important;cursor:wait!important;transform:none!important}
+</style>
