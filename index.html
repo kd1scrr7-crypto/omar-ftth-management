@@ -4551,6 +4551,8 @@ class="section">
 
 </div>
 
+</section>
+
 <div class="card">
 
 <div class="card-title">
@@ -10210,8 +10212,8 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 
   async function resolveUserKey(){
     try{
-      if(window.db?.auth){
-        const {data} = await window.db.auth.getSession();
+      if(typeof db !== 'undefined' && db?.auth){
+        const {data} = await db.auth.getSession();
         currentUserKey = data?.session?.user?.email || data?.session?.user?.id || 'guest';
       }
     }catch(e){ currentUserKey='guest'; }
@@ -10548,7 +10550,13 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 
   // Wrap showApp so preferences, state and welcome screen are ready after authentication.
   window.showApp = function(){
-    originalShowApp();
+    // Keep authentication reliable even if the original showApp reference is unavailable.
+    if(typeof originalShowApp === 'function'){
+      originalShowApp();
+    }else{
+      qs('loginPage')?.classList.add('hidden');
+      qs('app')?.classList.remove('hidden');
+    }
     resolveUserKey().then(()=>{
       loadPrefs();
       restoreLastSection();
