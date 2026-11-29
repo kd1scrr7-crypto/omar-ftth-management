@@ -4543,7 +4543,7 @@ class="section">
 <div class="stat-note">29 FAT + 36 FAT</div>
 </div>
 
-<div class="stat-card debt-stat-card">
+<div id="dashboardDebtsCard" class="stat-card debt-stat-card" title="عرض الديون">
 <div class="stat-label">الديون</div>
 <div id="dashboardDebtsCount" class="stat-value">0</div>
 <div class="stat-note">اضغط لعرض الديون</div>
@@ -5783,70 +5783,45 @@ async function loadActivityLogs(){
 
 async function login(){
 
-const emailEl = $('loginEmail');
-const passwordEl = $('loginPassword');
-const errorEl = $('loginError');
-const button = $('loginBtn');
+const loginValue =
+cleanText(
+$('loginEmail').value
+);
 
-const loginValue = cleanText(emailEl?.value || '');
-const password = passwordEl?.value || '';
+const password =
+$('loginPassword').value;
 
-errorEl?.classList.add('hidden');
+$('loginError')
+.classList.add('hidden');
 
 if(!loginValue || !password){
-  if(errorEl){
-    errorEl.textContent = 'أدخل البريد الإلكتروني وكلمة السر';
-    errorEl.classList.remove('hidden');
-  }
+  $('loginError').textContent =
+  'أدخل البريد الإلكتروني وكلمة السر';
+  $('loginError').classList.remove('hidden');
   return;
 }
 
-if(button){
-  button.disabled = true;
-  button.dataset.oldText = button.textContent;
-  button.textContent = 'جارٍ تسجيل الدخول...';
-}
-
 try{
-  const { data, error } = await db.auth.signInWithPassword({
-    email: loginValue,
-    password: password
-  });
+  const { data, error } =
+    await db.auth.signInWithPassword({
+      email: loginValue,
+      password
+    });
 
   if(error || !data?.session){
-    throw new Error(error?.message || 'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة السر.');
+    $('loginError').textContent =
+      error?.message || 'تعذر تسجيل الدخول';
+    $('loginError').classList.remove('hidden');
+    return;
   }
 
-  // إظهار التطبيق مباشرة بعد نجاح المصادقة، دون انتظار سجل النشاط.
-  // هذا يمنع أي خطأ في activity_logs من تعطيل عملية الدخول.
-  showApp();
-
-  // تسجيل النشاط عملية ثانوية ولا يجب أن تمنع الدخول.
-  logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج').catch(err=>console.warn('login activity log:',err));
-
-  // تحميل البيانات بعد نجاح الدخول. أي خطأ هنا لا يلغي جلسة المستخدم.
-  try{
-    await loadRows();
-    await loadDebts();
-    await loadActivityLogs();
-  }catch(loadError){
-    console.warn('post-login loading:',loadError);
-  }
+  await logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج');
 
 }catch(error){
   console.error('login:',error);
-  if(errorEl){
-    let message = error?.message || 'حدث خطأ أثناء تسجيل الدخول';
-    if(/invalid login credentials/i.test(message)) message = 'البريد الإلكتروني أو كلمة السر غير صحيحة';
-    if(/email not confirmed/i.test(message)) message = 'يجب تأكيد البريد الإلكتروني أولاً';
-    errorEl.textContent = message;
-    errorEl.classList.remove('hidden');
-  }
-}finally{
-  if(button){
-    button.disabled = false;
-    button.textContent = button.dataset.oldText || 'تسجيل الدخول';
-  }
+  $('loginError').textContent =
+    error?.message || 'حدث خطأ أثناء تسجيل الدخول';
+  $('loginError').classList.remove('hidden');
 }
 
 }
@@ -10663,6 +10638,3 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
 </body>
 
 </html>
-<style id="login-final-safety">
-#loginBtn:disabled{opacity:.75!important;cursor:wait!important;transform:none!important}
-</style>
