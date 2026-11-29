@@ -10543,25 +10543,14 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
   }
   function escAttr(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-  function animateNumber(el,target){
-    if(!el) return;
-    const n=Number(String(target).replace(/[^\d.-]/g,''))||0;
-    const old=Number(el.dataset.uxAnimatedValue||0);
-    if(old===n){el.textContent=Number(n).toLocaleString('en-US');return;}
-    el.dataset.uxAnimatedValue=n;
-    const start=performance.now(), duration=650;
-    function frame(now){
-      const p=Math.min(1,(now-start)/duration), eased=1-Math.pow(1-p,3);
-      el.textContent=Math.round(old+(n-old)*eased).toLocaleString('en-US');
-      if(p<1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  function animateDashboard(){
-    ['totalSubscribers','usedPorts','emptyPorts','fatCount','dashboardDebtsCount'].forEach(id=>{
-      const el=qs(id); if(el) animateNumber(el,el.textContent);
-    });
+  // Dashboard counters are intentionally kept static.
+  // Do not animate by observing their own text changes: that creates a
+  // MutationObserver feedback loop and can make values grow into thousands.
+  function refreshDashboardNumbers(){
+    try{
+      if(typeof updateUiNumbers === 'function') updateUiNumbers();
+      else if(typeof updateZoneStats === 'function') updateZoneStats();
+    }catch(e){ console.warn('Dashboard numbers:',e); }
   }
 
   function setProgress(title,text){
@@ -10738,13 +10727,10 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     },350);
   });
 
-  // Counter animation after existing UI updates.
-  const observer=new MutationObserver(muts=>{
-    let changed=false;
-    muts.forEach(m=>{if(m.type==='childList' || m.type==='characterData')changed=true});
-    if(changed) setTimeout(animateDashboard,40);
-  });
-  document.querySelectorAll('.stat-value').forEach(el=>observer.observe(el,{childList:true,characterData:true,subtree:true}));
+  // IMPORTANT: no MutationObserver is attached to .stat-value.
+  // The previous animation observer watched the counters while changing them,
+  // causing a feedback loop and rapidly increasing displayed numbers.
+  setTimeout(refreshDashboardNumbers, 100);
 
   // Settings can also be opened with a future header trigger.
   window.openProgramSettings=openSettings;
