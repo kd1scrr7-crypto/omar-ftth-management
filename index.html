@@ -10482,19 +10482,23 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
   // Wrap showApp so preferences, state and welcome screen are ready after authentication.
   window.showApp = function(){
     originalShowApp();
+    // عند كل تسجيل دخول يبدأ البرنامج دائمًا من القائمة الرئيسية.
+    try{ originalShowSection('dashboardSection'); }catch(e){}
     resolveUserKey().then(()=>{
       loadPrefs();
-      restoreLastSection();
+      try{ originalShowSection('dashboardSection'); }catch(e){}
       syncStatus(navigator.onLine?'online':'offline',navigator.onLine?'متصل':'غير متصل');
       setTimeout(showWelcome,80);
     });
   };
 
-  // Restore state once when the page already has a session.
+  // لا نستعيد آخر قسم بعد فتح البرنامج؛ البداية دائمًا من القائمة الرئيسية.
   resolveUserKey().then(()=>{
     loadPrefs();
     setTimeout(()=>{
-      if(!app?.classList.contains('hidden')) restoreLastSection();
+      if(!app?.classList.contains('hidden')){
+        try{ originalShowSection('dashboardSection'); }catch(e){}
+      }
     },350);
   });
 
