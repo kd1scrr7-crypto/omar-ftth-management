@@ -3499,7 +3499,7 @@ table{
 #debtsSection > .debts-card > .card-title h3,
 #debtTransfersSection .transfer-title{
   font-size:27px !important;
-  line-height:1.35;
+  line-height:1.25;
   letter-spacing:.1px;
 }
 
@@ -3842,8 +3842,9 @@ table{
     padding:0;
     margin:0;
     color:#111;
-    width:100%;
-    max-width:100%;
+    width:194mm;
+    max-width:194mm;
+    min-width:194mm;
     overflow:visible;
   }
   #pdfPrintArea .pdf-head {
@@ -3855,17 +3856,18 @@ table{
   #pdfPrintArea h1 { margin:0 0 4px; font-size:21px; }
   #pdfPrintArea .pdf-date { font-size:10px; color:#555; }
   #pdfPrintArea table {
-    width:100%;
-    max-width:100%;
+    width:194mm;
+    min-width:194mm;
+    max-width:194mm;
     table-layout:fixed;
     border-collapse:collapse;
-    margin-top:10px;
-    font-size:9.5px;
+    margin:10px 0 0;
+    font-size:8px;
     direction:rtl;
   }
   #pdfPrintArea th, #pdfPrintArea td {
     border:1px solid #aaa;
-    padding:4px 3px;
+    padding:3px 2px;
     text-align:center;
     vertical-align:middle;
     overflow-wrap:anywhere;
@@ -3892,6 +3894,12 @@ table{
     font-size:12px;
     text-align:center;
   }
+}
+@media print and (max-width:700px){
+  @page{size:A4 portrait;margin:8mm;}
+  #pdfPrintArea{width:194mm !important;min-width:194mm !important;max-width:194mm !important;margin:0 auto !important;transform:none !important;}
+  #pdfPrintArea table{width:194mm !important;min-width:194mm !important;max-width:194mm !important;font-size:7.5px !important;}
+  #pdfPrintArea th,#pdfPrintArea td{padding:2.5px 2px !important;line-height:1.2 !important;}
 }
 #pdfPrintArea { display:none; }
 .pdf-export-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:10px 14px; cursor:pointer; font-family:inherit; font-weight:900; font-size:13px; margin-top:10px; }
