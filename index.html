@@ -10558,3 +10558,105 @@ img,svg,video{max-width:100%}
 </body>
 
 </html>
+<style id="debt-transfer-subscriber-fields-final">
+/* ===== تحسين حقول المشترك في الديون والترحيل ===== */
+
+/* الديون: أحمر فاتح وهادئ بدل الأحمر القوي */
+#debtsSection > .debts-card > .debt-table-wrap .debt-table{
+  border-collapse:separate !important;
+  border-spacing:0 8px !important;
+  padding:0 8px 8px !important;
+  background:#fff !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row td{
+  background:#fff1f1 !important;
+  color:#26364a !important;
+  border-top:1px solid #ffcaca !important;
+  border-bottom:1px solid #ffcaca !important;
+  padding:10px 10px !important;
+  font-weight:700 !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row td:first-child{
+  border-right:1px solid #ffcaca !important;
+  border-radius:9px 0 0 9px !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row td:last-child{
+  border-left:1px solid #ffcaca !important;
+  border-radius:0 9px 9px 0 !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell,
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-zone-cell,
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-phone-cell{
+  color:#1f3045 !important;
+  font-weight:900 !important;
+}
+
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row:hover td{
+  background:#ffe8e8 !important;
+}
+
+/* حقول معلومات المشترك في الديون: إطار محدود مثل بطاقة الاسم داخل FAT */
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-name-cell,
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-zone-cell,
+#debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row .debt-phone-cell{
+  box-shadow:inset 0 0 0 1px rgba(220,38,38,.10) !important;
+}
+
+/* الترحيل: أخضر فاتح وهادئ */
+#debtTransfersSection .transfer-table{
+  border-collapse:separate !important;
+  border-spacing:0 8px !important;
+  padding:0 8px 8px !important;
+  background:#fff !important;
+}
+
+#debtTransfersSection .transfer-highlight-row td{
+  background:#effcf4 !important;
+  color:#263b31 !important;
+  border-top:1px solid #bfe8cf !important;
+  border-bottom:1px solid #bfe8cf !important;
+  padding:10px 10px !important;
+  font-weight:700 !important;
+}
+
+#debtTransfersSection .transfer-highlight-row td:first-child{
+  border-right:1px solid #bfe8cf !important;
+  border-radius:9px 0 0 9px !important;
+}
+
+#debtTransfersSection .transfer-highlight-row td:last-child{
+  border-left:1px solid #bfe8cf !important;
+  border-radius:0 9px 9px 0 !important;
+}
+
+#debtTransfersSection .transfer-highlight-row .transfer-name-cell,
+#debtTransfersSection .transfer-highlight-row .transfer-zone-cell,
+#debtTransfersSection .transfer-highlight-row .transfer-phone-cell{
+  color:#183c2b !important;
+  font-weight:900 !important;
+  box-shadow:inset 0 0 0 1px rgba(22,163,74,.10) !important;
+}
+
+#debtTransfersSection .transfer-highlight-row:hover td{
+  background:#e5f9ed !important;
+}
+
+/* على الشاشات الصغيرة تبقى البطاقات واضحة ومريحة */
+@media(max-width:700px){
+  #debtsSection > .debts-card > .debt-table-wrap .debt-table,
+  #debtTransfersSection .transfer-table{
+    border-spacing:0 6px !important;
+    padding-left:5px !important;
+    padding-right:5px !important;
+  }
+
+  #debtsSection > .debts-card > .debt-table-wrap .debt-highlight-row td,
+  #debtTransfersSection .transfer-highlight-row td{
+    padding:9px 8px !important;
+  }
+}
+</style>
