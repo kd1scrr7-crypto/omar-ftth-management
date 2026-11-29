@@ -3830,24 +3830,29 @@ table{
 
 
 <style id="pdf-export-style">
+@page { size:A4; margin:12mm; }
 @media print {
   body.pdf-printing > * { display:none !important; }
   body.pdf-printing #pdfPrintArea { display:block !important; }
-  #pdfPrintArea { direction:rtl; font-family:Cairo,Arial,sans-serif; padding:24px; color:#111; }
-  #pdfPrintArea .pdf-head { text-align:center; border-bottom:3px solid #222; padding-bottom:14px; margin-bottom:18px; }
-  #pdfPrintArea h1 { margin:0 0 6px; font-size:25px; }
-  #pdfPrintArea .pdf-date { font-size:12px; color:#555; }
-  #pdfPrintArea table { width:100%; border-collapse:collapse; margin-top:15px; font-size:12px; }
-  #pdfPrintArea th, #pdfPrintArea td { border:1px solid #aaa; padding:8px 6px; text-align:center; vertical-align:middle; }
-  #pdfPrintArea th { background:#eee !important; font-weight:900; }
-  #pdfPrintArea .pdf-total { margin-top:15px; padding:12px; border:2px solid #333; border-radius:8px; font-weight:900; font-size:16px; text-align:center; }
+  #pdfPrintArea { direction:rtl; font-family:Cairo,Arial,sans-serif; padding:4px; color:#172033; background:#fff; }
+  #pdfPrintArea .pdf-head { position:relative; text-align:center; padding:18px 18px 15px; margin-bottom:16px; border:1px solid #d9e2ec; border-radius:14px; background:linear-gradient(135deg,#f4fff8,#ffffff 55%,#f1f8ff); }
+  #pdfPrintArea .pdf-head:after { content:"مكتب الوطني"; display:block; margin-top:6px; font-size:11px; color:#16a34a; font-weight:800; letter-spacing:.4px; }
+  #pdfPrintArea h1 { margin:0 0 5px; font-size:24px; font-weight:900; color:#14213d; }
+  #pdfPrintArea .pdf-date { font-size:11px; color:#64748b; }
+  #pdfPrintArea .pdf-meta { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  #pdfPrintArea .pdf-meta span { display:inline-block; padding:5px 10px; border-radius:999px; background:#eef6f1; color:#166534; font-size:10px; font-weight:800; border:1px solid #d5eadb; }
+  #pdfPrintArea table { width:100%; border-collapse:separate; border-spacing:0; margin-top:14px; font-size:11px; overflow:hidden; border:1px solid #d7dee8; border-radius:10px; }
+  #pdfPrintArea th, #pdfPrintArea td { border:0; border-bottom:1px solid #e5eaf0; padding:9px 7px; text-align:center; vertical-align:middle; }
+  #pdfPrintArea th { background:#172b4d !important; color:#fff !important; font-weight:900; font-size:10.5px; }
+  #pdfPrintArea tr:nth-child(even) td { background:#f8fafc; }
+  #pdfPrintArea tr:last-child td { border-bottom:0; }
+  #pdfPrintArea td:nth-child(2) { font-weight:900; color:#17213a; }
+  #pdfPrintArea td:nth-child(4) { font-weight:900; color:#b42318; }
+  #pdfPrintArea .pdf-total { margin-top:14px; padding:13px 16px; border:1px solid #d5e4d9; border-radius:12px; background:linear-gradient(90deg,#f0fdf4,#f8fafc); font-weight:900; font-size:15px; text-align:center; color:#166534; }
+  #pdfPrintArea .pdf-footer { margin-top:12px; display:flex; justify-content:space-between; gap:12px; font-size:9px; color:#94a3b8; border-top:1px solid #e2e8f0; padding-top:8px; }
 }
 #pdfPrintArea { display:none; }
-.pdf-export-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:10px 14px; cursor:pointer; font-family:inherit; font-weight:900; font-size:13px; margin-top:10px; }
-.debt-pdf-btn { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
-.transfer-pdf-btn { background:#dcfce7; color:#166534; border:1px solid #bbf7d0; }
-.pdf-buttons-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
-@media(max-width:700px){ .pdf-export-btn{ width:100%; } }
+.pdf-export-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:10px 14px; font-weight:800; cursor:pointer; }
 </style>
 
 <style>
@@ -8877,15 +8882,14 @@ $('sidebar')
 
 function exportListToPdf(type){
   const isDebt = type === 'debt';
-  const list = isDebt ? debts : transfers;
-  const title = isDebt ? 'قائمة الديون' : 'قائمة مبالغ الترحيل';
+  const list = isDebt ? (Array.isArray(debts) ? debts : []) : (Array.isArray(transfers) ? transfers : []);
+  const title = isDebt ? 'تقرير الديون' : 'تقرير الترحيل';
   const amountLabel = isDebt ? 'مبلغ الدين' : 'مبلغ الترحيل';
-  const total = list.reduce((sum,item)=> sum + Number(item.amount || 0),0);
-  const now = new Date().toLocaleString('ar-IQ');
-  const rowsHtml = list.map((item,index)=>`
-    <tr>
+  const total = list.reduce((sum,item)=>sum + Number(item.amount || 0),0);
+  const now = new Date().toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'});
+  const rowsHtml = list.map((item,index)=>`<tr>
       <td>${index+1}</td>
-      <td>${esc(cleanText(item.subscriber_name || item.name || ''))}</td>
+      <td>${esc(cleanText(item.name || item.subscriber_name || '—'))}</td>
       <td>${esc(normalizeZone(item.zone || ''))}</td>
       <td>${esc(formatDebtAmount(item.amount))}</td>
       <td>${esc(cleanText(item.phone || '—'))}</td>
@@ -8895,13 +8899,15 @@ function exportListToPdf(type){
   area.innerHTML = `
     <div class="pdf-head">
       <h1>${title}</h1>
-      <div class="pdf-date">تاريخ استخراج التقرير: ${esc(now)}</div>
+      <div class="pdf-date">تاريخ ووقت استخراج التقرير: ${esc(now)}</div>
+      <div class="pdf-meta"><span>عدد السجلات: ${list.length}</span><span>إجمالي المبلغ: ${formatDebtAmount(total)} د.ع</span></div>
     </div>
     <table>
-      <thead><tr><th>#</th><th>الاسم</th><th>المنطقة</th><th>${amountLabel} (دينار عراقي)</th><th>رقم الهاتف</th><th>الملاحظات</th></tr></thead>
-      <tbody>${rowsHtml || '<tr><td colspan="6">لا توجد بيانات</td></tr>'}</tbody>
+      <thead><tr><th>#</th><th>اسم المشترك</th><th>المنطقة</th><th>${amountLabel} (د.ع)</th><th>رقم الهاتف</th><th>الملاحظات</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="6">لا توجد بيانات في هذا التقرير</td></tr>'}</tbody>
     </table>
-    <div class="pdf-total">مجموع ${isDebt ? 'الديون' : 'مبالغ الترحيل'}: ${formatDebtAmount(total)} دينار عراقي — العدد: ${list.length}</div>
+    <div class="pdf-total">مجموع ${isDebt ? 'الديون' : 'مبالغ الترحيل'}: ${formatDebtAmount(total)} دينار عراقي &nbsp; • &nbsp; العدد: ${list.length}</div>
+    <div class="pdf-footer"><span>مكتب الوطني</span><span>تقرير رسمي — ${isDebt ? 'الديون' : 'الترحيل'}</span><span>صفحة التقرير</span></div>
   `;
   document.body.classList.add('pdf-printing');
   setTimeout(()=>{
