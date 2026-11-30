@@ -3126,6 +3126,7 @@ td{
   margin-top:20px;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
+  align-items:end;
 }
 
 #debtsSection > .debts-card > .debt-form .form-field{
@@ -3177,6 +3178,7 @@ td{
   font-size:14px;
   background:linear-gradient(135deg,#ef4444,#c91f1f);
   box-shadow:0 7px 16px rgba(220,38,38,.20);
+  justify-self:stretch;
 }
 
 #debtsSection > .debts-card > .debt-hint{
@@ -5838,7 +5840,6 @@ type="button">
 <th>الاسم</th>
 <th>المنطقة</th>
 <th>المبلغ المطلوب (دينار عراقي)</th>
-<th>رقم الهاتف</th>
 <th>الملاحظات</th>
 <th>الإجراء</th>
 </tr>
@@ -5985,7 +5986,6 @@ type="button">
 <th>الاسم</th>
 <th>المنطقة</th>
 <th>مبلغ الترحيل (دينار عراقي)</th>
-<th>رقم الهاتف</th>
 <th>الملاحظات</th>
 <th>الإجراء</th>
 </tr>
@@ -9142,10 +9142,6 @@ function renderDebts(){
         ${formatDebtAmount(debt.amount)} دينار عراقي
       </td>
 
-      <td class="debt-phone-cell">
-        ${esc(debt.phone || getSubscriberPhoneForDebt(debt) || 'غير موجود')}
-      </td>
-
       <td class="debt-notes-cell">
         ${esc(debt.notes || '—')}
       </td>
@@ -9383,7 +9379,6 @@ function renderTransfers(){
         <td class="transfer-name-cell">${esc(transfer.name)}</td>
         <td class="transfer-zone-cell">${esc(transfer.zone || 'غير محددة')}</td>
         <td class="transfer-amount-cell">${formatDebtAmount(transfer.amount)} دينار عراقي</td>
-        <td class="transfer-phone-cell">${esc(phone || 'غير موجود')}</td>
         <td class="transfer-notes-cell">${esc(transfer.notes || '—')}</td>
         <td>
           <button
