@@ -6800,6 +6800,7 @@ updateDashboard();
 renderFats();
 
 updateDebtNamesList();
+updateTransferNamesList();
 renderDebts();
 
 }
@@ -10305,71 +10306,56 @@ $('refreshActivityBtn')
 loadActivityLogs
 );
 
-db.auth.onAuthStateChange(
-async (
-event,
-session
-)=>{
+let appDataReady = false;
+let appDataLoading = null;
 
-if(session){
+async function initializeAppData(){
+  if(appDataReady) return;
+  if(appDataLoading) return appDataLoading;
 
-showApp();
+  appDataLoading = (async function(){
+    showApp();
+    await loadRows();
+    await loadDebts();
+    await loadActivityLogs();
+    appDataReady = true;
+  })();
 
-await loadRows();
-await loadDebts();
-await loadActivityLogs();
-
-}
-else{
-
-$('app')
-.classList.add(
-'hidden'
-);
-
-$('loginPage')
-.classList.remove(
-'hidden'
-);
-
+  try{
+    await appDataLoading;
+  }finally{
+    appDataLoading = null;
+  }
 }
 
-}
-);
+db.auth.onAuthStateChange((event, session)=>{
+  if(session){
+    if(event === 'SIGNED_IN' || event === 'USER_UPDATED'){
+      initializeAppData();
+    }
+  }else{
+    appDataReady = false;
+    appDataLoading = null;
+    $('app').classList.add('hidden');
+    $('loginPage').classList.remove('hidden');
+  }
+});
 
 (async function(){
+  const {data, error} = await db.auth.getSession();
 
-const {
-data
-} =
-await db.auth.getSession();
+  if(error){
+    console.error('getSession:', error);
+  }
 
-if(
-data &&
-data.session
-){
+  if(data && data.session){
+    await initializeAppData();
+  }else{
+    $('app').classList.add('hidden');
+    $('loginPage').classList.remove('hidden');
+  }
 
-showApp();
-
-await loadRows();
-await loadDebts();
-
-}
-else{
-
-$('app')
-.classList.add(
-'hidden'
-);
-
-$('loginPage')
-.classList.remove(
-'hidden'
-);
-
-}
-
-fillAddFatSelect();
+  fillAddFatSelect();
 
 })();
 
