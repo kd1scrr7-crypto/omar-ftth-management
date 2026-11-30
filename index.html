@@ -5088,6 +5088,168 @@ tr:nth-child(even){background:rgba(11,53,99,.35) !important}
 <meta name="apple-mobile-web-app-title" content="OMAR FTTH">
 <meta name="application-name" content="OMAR FTTH">
 
+
+
+<style id="debt-transfer-visual-refinement">
+/* تحسين بصري محدود لقسمي الديون والترحيل فقط — دون تغيير الوظائف أو البيانات */
+#debtsSection > .debts-card,
+#debtTransfersSection > .transfer-card{
+  background:linear-gradient(180deg,#071321 0%,#050d18 100%) !important;
+  border-radius:18px !important;
+  overflow:hidden;
+}
+
+/* خانات الإدخال بيضاء وواضحة مثل المرجع */
+#debtsSection > .debts-card > .debt-form,
+#debtTransfersSection .transfer-form{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:14px !important;
+  align-items:end !important;
+  margin-top:22px !important;
+}
+#debtsSection > .debts-card > .debt-form .form-field,
+#debtTransfersSection .transfer-form .form-field{
+  min-width:0;
+  background:transparent !important;
+}
+#debtsSection > .debts-card > .debt-form .form-field label,
+#debtTransfersSection .transfer-form .form-field label{
+  color:#f4f7fb !important;
+  font-size:13px !important;
+  font-weight:900 !important;
+  margin-bottom:8px !important;
+}
+#debtsSection > .debts-card > .debt-form input,
+#debtsSection > .debts-card > .debt-form select,
+#debtTransfersSection .transfer-form input,
+#debtTransfersSection .transfer-form select{
+  width:100% !important;
+  min-height:54px !important;
+  box-sizing:border-box !important;
+  color:#263449 !important;
+  background:#fff !important;
+  border:1px solid #d8e1ec !important;
+  border-radius:13px !important;
+  padding:12px 15px !important;
+  font-size:14px !important;
+  font-weight:600 !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.12) !important;
+}
+#debtsSection > .debts-card > .debt-form input::placeholder,
+#debtTransfersSection .transfer-form input::placeholder{
+  color:#758296 !important;
+  opacity:1;
+}
+#debtsSection > .debts-card > .debt-form input:focus,
+#debtsSection > .debts-card > .debt-form select:focus{
+  border-color:#ef4444 !important;
+  box-shadow:0 0 0 4px rgba(239,68,68,.18) !important;
+}
+#debtTransfersSection .transfer-form input:focus,
+#debtTransfersSection .transfer-form select:focus{
+  border-color:#16a34a !important;
+  box-shadow:0 0 0 4px rgba(22,163,74,.18) !important;
+}
+#debtsSection > .debts-card > .debt-form .debt-add-btn,
+#debtTransfersSection .transfer-form .transfer-add-btn{
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-height:58px !important;
+  border-radius:14px !important;
+  color:#fff !important;
+  font-size:17px !important;
+  font-weight:1000 !important;
+}
+#debtsSection > .debts-card > .debt-form .debt-add-btn{
+  background:linear-gradient(100deg,#e11d2e,#a80f1b) !important;
+  border:1px solid #ff5360 !important;
+  box-shadow:0 7px 20px rgba(225,29,46,.27) !important;
+}
+#debtTransfersSection .transfer-form .transfer-add-btn{
+  background:linear-gradient(100deg,#16a34a,#087b36) !important;
+  border:1px solid #35d477 !important;
+  box-shadow:0 7px 20px rgba(22,163,74,.27) !important;
+}
+
+/* عناوين وهوية لونية واضحة: الديون أحمر والترحيل أخضر */
+#debtsSection > .debts-card > .card-title{
+  background:linear-gradient(115deg,#4b0c14,#a71925) !important;
+  color:#fff !important;
+  border-bottom:1px solid rgba(255,255,255,.16) !important;
+}
+#debtsSection > .debts-card > .card-title h3,
+#debtsSection > .debts-card > .card-title .debt-search-subtitle{
+  color:#fff !important;
+}
+#debtTransfersSection .transfer-card > .card-title{
+  background:linear-gradient(115deg,#063b22,#087b3b) !important;
+  color:#fff !important;
+}
+#debtTransfersSection .transfer-card > .card-title h3,
+#debtTransfersSection .transfer-card > .card-title .transfer-subtitle{
+  color:#fff !important;
+}
+
+/* أزرار PDF بيضاء بالكامل، كبيرة وبارزة مع لون القسم */
+#debtsSection .pdf-buttons-row,
+#debtTransfersSection .pdf-buttons-row{
+  margin:18px 20px 22px !important;
+}
+#debtsSection .pdf-export-btn,
+#debtTransfersSection .pdf-export-btn{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:12px !important;
+  width:100% !important;
+  min-height:62px !important;
+  padding:14px 18px !important;
+  border-radius:14px !important;
+  background:#fff !important;
+  font-size:17px !important;
+  font-weight:1000 !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22) !important;
+  transition:transform .18s ease,box-shadow .18s ease !important;
+}
+#debtsSection .pdf-export-btn{
+  color:#c91f2b !important;
+  border:2px solid #ef4444 !important;
+}
+#debtTransfersSection .pdf-export-btn{
+  color:#07833a !important;
+  border:2px solid #16a34a !important;
+}
+#debtsSection .pdf-export-btn .action-icon,
+#debtTransfersSection .pdf-export-btn .action-icon{
+  width:25px !important;
+  height:25px !important;
+  color:currentColor !important;
+  fill:none !important;
+}
+#debtsSection .pdf-export-btn:hover,
+#debtTransfersSection .pdf-export-btn:hover{
+  transform:translateY(-2px) !important;
+  box-shadow:0 9px 22px rgba(0,0,0,.28) !important;
+}
+
+@media(max-width:600px){
+  #debtsSection > .debts-card > .debt-form,
+  #debtTransfersSection .transfer-form{
+    grid-template-columns:1fr !important;
+  }
+  #debtsSection > .debts-card > .debt-form .debt-add-btn,
+  #debtTransfersSection .transfer-form .transfer-add-btn{
+    grid-column:1 !important;
+  }
+  #debtsSection .pdf-buttons-row,
+  #debtTransfersSection .pdf-buttons-row{
+    margin-left:14px !important;
+    margin-right:14px !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
