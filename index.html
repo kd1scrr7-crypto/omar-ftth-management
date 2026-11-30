@@ -3833,7 +3833,7 @@ table{
 
 <style id="pdf-export-style">
 /* تقارير PDF احترافية وملونة — دون تغيير وظائف التصدير أو البيانات */
-@page { size: A4 portrait; margin: 10mm; }
+@page { size: A4 landscape; margin: 8mm; }
 #pdfPrintArea { display:none; }
 .pdf-export-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:10px 14px; cursor:pointer; font-family:inherit; font-weight:900; font-size:13px; margin-top:10px; }
 .debt-pdf-btn { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
@@ -3846,7 +3846,7 @@ table{
   body.pdf-printing #pdfPrintArea { display:block !important; }
   #pdfPrintArea {
     display:block !important; direction:rtl; font-family:Cairo,Arial,sans-serif;
-    width:190mm; max-width:190mm; min-width:190mm; margin:0 auto; padding:0;
+    width:277mm; max-width:277mm; min-width:0; margin:0 auto; padding:0; box-sizing:border-box;
     color:#172033; background:#fff; font-size:10pt;
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
   }
@@ -3864,17 +3864,18 @@ table{
   #pdfPrintArea .pdf-stat { flex:1; padding:10px 12px; border:1.5px solid var(--pdf-soft-border); border-radius:9px; background:var(--pdf-soft) !important; }
   #pdfPrintArea .pdf-stat-label { display:block; color:#475569; font-size:8.5pt; font-weight:800; margin-bottom:4px; }
   #pdfPrintArea .pdf-stat-value { display:block; color:var(--pdf-dark) !important; font-size:14pt; font-weight:1000; }
-  #pdfPrintArea table { width:190mm; min-width:190mm; max-width:190mm; table-layout:fixed; border-collapse:separate; border-spacing:0; margin:0; font-size:9pt; direction:rtl; border:1px solid #d8e0eb; border-radius:9px; overflow:hidden; }
-  #pdfPrintArea th, #pdfPrintArea td { border-left:1px solid #dbe3ed; border-bottom:1px solid #dbe3ed; padding:8px 6px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word; white-space:normal; line-height:1.45; }
+  #pdfPrintArea table { width:100%; min-width:0; max-width:100%; table-layout:fixed; box-sizing:border-box; border-collapse:separate; border-spacing:0; margin:0; font-size:9pt; direction:rtl; border:1px solid #d8e0eb; border-radius:9px; overflow:hidden; }
+  #pdfPrintArea th, #pdfPrintArea td { border-left:1px solid #dbe3ed; border-bottom:1px solid #dbe3ed; padding:8px 7px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word; white-space:normal; line-height:1.6; }
   #pdfPrintArea th { color:#fff !important; background:var(--pdf-dark) !important; font-weight:1000; font-size:9pt; }
-  #pdfPrintArea td { color:#1e293b; background:#fff !important; font-weight:700; }
+  #pdfPrintArea td { color:#172033 !important; background:#fff !important; font-weight:800; opacity:1 !important; }
   #pdfPrintArea tbody tr:nth-child(even) td { background:var(--pdf-row) !important; }
   #pdfPrintArea tbody tr:last-child td { border-bottom:0; }
-  #pdfPrintArea th:nth-child(1), #pdfPrintArea td:nth-child(1) { width:8%; }
-  #pdfPrintArea th:nth-child(2), #pdfPrintArea td:nth-child(2) { width:25%; }
-  #pdfPrintArea th:nth-child(3), #pdfPrintArea td:nth-child(3) { width:18%; }
+  #pdfPrintArea th:nth-child(1), #pdfPrintArea td:nth-child(1) { width:6%; }
+  #pdfPrintArea th:nth-child(2), #pdfPrintArea td:nth-child(2) { width:23%; }
+  #pdfPrintArea th:nth-child(3), #pdfPrintArea td:nth-child(3) { width:17%; }
   #pdfPrintArea th:nth-child(4), #pdfPrintArea td:nth-child(4) { width:24%; }
-  #pdfPrintArea th:nth-child(5), #pdfPrintArea td:nth-child(5) { width:25%; }
+  #pdfPrintArea th:nth-child(5), #pdfPrintArea td:nth-child(5) { width:30%; }
+  #pdfPrintArea td:nth-child(2), #pdfPrintArea td:nth-child(5) { color:#172033 !important; font-weight:900 !important; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
   #pdfPrintArea .pdf-total { margin-top:14px; padding:13px 15px; border:2px solid var(--pdf-accent); border-right:8px solid var(--pdf-accent); border-radius:9px; background:var(--pdf-soft) !important; color:var(--pdf-dark) !important; font-weight:1000; font-size:14pt; text-align:center; }
   #pdfPrintArea .pdf-footer { margin-top:12px; text-align:center; color:#64748b; font-size:8pt; font-weight:700; }
   #pdfPrintArea thead { display:table-header-group; }
