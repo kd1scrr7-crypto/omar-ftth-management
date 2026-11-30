@@ -1,0 +1,26 @@
+{
+  "name": "OMAR FTTH - إدارة المشتركين",
+  "short_name": "OMAR FTTH",
+  "description": "إدارة مشتركي الألياف الضوئية - OMAR FTTH",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#06275f",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
