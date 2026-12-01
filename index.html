@@ -3831,6 +3831,109 @@ table{
 </style>
 
 
+<style id="transfer-balance-mobile-fix">
+/* رصيد FTTH المتبقي: إدخال بالأعلى + عرض نهائي أسفل مجموع الترحيل */
+.transfer-balance-entry{
+  display:flex !important;
+  align-items:flex-end !important;
+  gap:10px !important;
+  margin:10px 20px 14px !important;
+  padding:14px !important;
+  border:2px solid #16a34a !important;
+  border-radius:14px !important;
+  background:#f0fdf4 !important;
+  box-sizing:border-box !important;
+}
+.transfer-balance-entry .form-field{
+  min-width:0 !important;
+}
+#transferRemainingBalance{
+  width:100% !important;
+  min-height:50px !important;
+  box-sizing:border-box !important;
+  cursor:text !important;
+  pointer-events:auto !important;
+  background:#fff !important;
+  color:#064e3b !important;
+  border:2px solid #16a34a !important;
+  border-radius:11px !important;
+  padding:10px 12px !important;
+  font-family:inherit !important;
+  font-size:19px !important;
+  font-weight:900 !important;
+}
+#transferRemainingBalance::placeholder{
+  color:#6b7280 !important;
+  opacity:1 !important;
+}
+.transfer-balance-save-btn{
+  min-height:50px !important;
+  padding:0 18px !important;
+  border:0 !important;
+  border-radius:11px !important;
+  background:#16a34a !important;
+  color:#fff !important;
+  font-size:16px !important;
+  font-weight:950 !important;
+  cursor:pointer !important;
+  white-space:nowrap !important;
+}
+.transfer-remaining-summary-bottom{
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  align-items:center !important;
+  gap:12px !important;
+  margin:10px 20px 20px !important;
+  padding:16px 18px !important;
+  border:3px solid #16a34a !important;
+  border-radius:16px !important;
+  background:#dcfce7 !important;
+  box-shadow:0 5px 18px rgba(22,163,74,.14) !important;
+  box-sizing:border-box !important;
+}
+.transfer-remaining-summary-bottom .summary-label{
+  color:#065f46 !important;
+  font-size:16px !important;
+  font-weight:1000 !important;
+}
+.transfer-remaining-summary-bottom .summary-value{
+  color:#047857 !important;
+  font-size:30px !important;
+  font-weight:1000 !important;
+  line-height:1.2 !important;
+}
+.transfer-remaining-summary-bottom .remaining-icon{
+  width:48px !important;
+  height:48px !important;
+  flex:0 0 48px !important;
+  background:#16a34a !important;
+  color:#fff !important;
+}
+@media(max-width:600px){
+  .transfer-balance-entry{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    margin-left:12px !important;
+    margin-right:12px !important;
+  }
+  .transfer-balance-save-btn{
+    width:100% !important;
+  }
+  .transfer-remaining-summary-bottom{
+    margin-left:12px !important;
+    margin-right:12px !important;
+    padding:15px 13px !important;
+  }
+  .transfer-remaining-summary-bottom .summary-label{
+    font-size:15px !important;
+  }
+  .transfer-remaining-summary-bottom .summary-value{
+    font-size:25px !important;
+  }
+}
+</style>
+
 <style id="transfer-balance-style">
 .transfer-balance-entry{display:flex;align-items:flex-end;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid #bbf7d0;border-radius:14px;background:#f0fdf4;}
 #transferRemainingBalance{width:100%;min-height:46px;box-sizing:border-box;cursor:text;pointer-events:auto;background:#fff;color:#111;border:1px solid #86efac;border-radius:11px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:800;}
@@ -6090,14 +6193,6 @@ placeholder="ملاحظات اختيارية">
   <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ الرصيد</button>
 </div>
 
-<div class="transfer-remaining-summary transfer-remaining-summary-top">
-  <div class="remaining-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
-  <div style="flex:1;">
-    <div class="summary-label">رصيد FTTH المتبقي</div>
-    <div id="transferRemainingBalanceDisplayTop" class="summary-value">0 دينار عراقي</div>
-  </div>
-</div>
-
 <button
 id="addTransferBtn"
 class="transfer-add-btn"
@@ -6156,6 +6251,14 @@ class="transfer-empty">
  <div id="transfersTotalBottom" class="summary-value">0 دينار عراقي</div>
  </div>
  <div class="summary-chart-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-activity"></use></svg></div>
+</div>
+
+<div class="transfer-remaining-summary transfer-remaining-summary-bottom">
+  <div class="remaining-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
+  <div style="flex:1;">
+    <div class="summary-label">رصيد FTTH المتبقي</div>
+    <div id="transferRemainingBalanceDisplay" class="summary-value">0 دينار عراقي</div>
+  </div>
 </div>
 
 
@@ -9449,7 +9552,6 @@ function updateTransferRemainingBalanceDisplay(){
   const value = getTransferRemainingBalance();
   const input = $('transferRemainingBalance');
   const display = $('transferRemainingBalanceDisplay');
-  const displayTop = $('transferRemainingBalanceDisplayTop');
 
   // الحقل يبقى قابلًا للتحرير دائمًا، ولا نعيد الكتابة عليه أثناء الكتابة.
   if(input && document.activeElement !== input){
@@ -9458,9 +9560,6 @@ function updateTransferRemainingBalanceDisplay(){
 
   if(display){
     display.textContent = `${formatDebtAmount(value)} دينار عراقي`;
-  }
-  if(displayTop){
-    displayTop.textContent = `${formatDebtAmount(value)} دينار عراقي`;
   }
 }
 
