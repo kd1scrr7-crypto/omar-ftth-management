@@ -3833,6 +3833,8 @@ table{
 
 <style id="transfer-balance-style">
 .transfer-balance-entry{display:flex;align-items:flex-end;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid #bbf7d0;border-radius:14px;background:#f0fdf4;}
+#transferRemainingBalance{width:100%;min-height:46px;box-sizing:border-box;cursor:text;pointer-events:auto;background:#fff;color:#111;border:1px solid #86efac;border-radius:11px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:800;}
+#transferRemainingBalance:focus{outline:2px solid #22c55e;outline-offset:1px;border-color:#16a34a;}
 .transfer-balance-save-btn{min-height:44px;padding:0 16px;border:1px solid #16a34a;border-radius:11px;background:#16a34a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer;white-space:nowrap;}
 .transfer-remaining-summary{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;border:2px solid #16a34a;border-radius:14px;background:#f0fdf4;}
 .remaining-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#dcfce7;color:#166534;flex:0 0 42px;}
@@ -6074,9 +6076,15 @@ placeholder="ملاحظات اختيارية">
 <div class="transfer-balance-entry">
   <div class="form-field" style="margin:0;flex:1;">
     <label>رصيد FTTH المتبقي (دينار عراقي)</label>
-    <input id="transferRemainingBalance" type="number" min="0" step="1" inputmode="numeric" placeholder="أدخل رصيد FTTH المتبقي">
+    <input
+      id="transferRemainingBalance"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      placeholder="اكتب رصيد FTTH المتبقي هنا"
+      aria-label="رصيد FTTH المتبقي">
   </div>
-  <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ رصيد FTTH</button>
+  <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ الرصيد</button>
 </div>
 
 <button
@@ -9436,25 +9444,52 @@ function updateTransferRemainingBalanceDisplay(){
   const value = getTransferRemainingBalance();
   const input = $('transferRemainingBalance');
   const display = $('transferRemainingBalanceDisplay');
-  if(input && document.activeElement !== input) input.value = value ? String(value) : '';
-  if(display) display.textContent = `${formatDebtAmount(value)} دينار عراقي`;
+
+  // الحقل يبقى قابلًا للتحرير دائمًا، ولا نعيد الكتابة عليه أثناء الكتابة.
+  if(input && document.activeElement !== input){
+    input.value = value ? String(value) : '';
+  }
+
+  if(display){
+    display.textContent = `${formatDebtAmount(value)} دينار عراقي`;
+  }
 }
 
 function saveTransferRemainingBalance(){
   const input = $('transferRemainingBalance');
   if(!input) return;
-  const raw = cleanText(input.value).replace(/,/g,'');
+
+  const raw = cleanText(input.value)
+    .replace(/,/g,'')
+    .replace(/٬/g,'')
+    .replace(/٫/g,'.')
+    .trim();
+
   if(raw === ''){
     localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY,'0');
     updateTransferRemainingBalanceDisplay();
+    input.value = '';
     showToast('تم تصفير رصيد FTTH');
     return;
   }
+
   const value = Number(raw);
-  if(!Number.isFinite(value) || value < 0){ showToast('أدخل مبلغ رصيد صحيح'); return; }
-  localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY,String(value));
+
+  if(!Number.isFinite(value) || value < 0){
+    showToast('أدخل مبلغ رصيد FTTH صحيح');
+    input.focus();
+    return;
+  }
+
+  localStorage.setItem(
+    TRANSFER_REMAINING_BALANCE_KEY,
+    String(value)
+  );
+
+  input.value = String(value);
   updateTransferRemainingBalanceDisplay();
-  showToast('تم حفظ رصيد FTTH المتبقي');
+
+  showToast('تم حفظ رصيد FTTH المتبقي ويمكنك تعديله في أي وقت');
 }
 
 function renderTransfers(){
