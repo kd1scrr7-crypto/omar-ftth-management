@@ -3831,6 +3831,15 @@ table{
 </style>
 
 
+<style id="transfer-balance-style">
+.transfer-balance-entry{display:flex;align-items:flex-end;gap:10px;margin:10px 0 14px;padding:12px;border:1px solid #bbf7d0;border-radius:14px;background:#f0fdf4;}
+.transfer-balance-save-btn{min-height:44px;padding:0 16px;border:1px solid #16a34a;border-radius:11px;background:#16a34a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer;white-space:nowrap;}
+.transfer-remaining-summary{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;border:2px solid #16a34a;border-radius:14px;background:#f0fdf4;}
+.remaining-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#dcfce7;color:#166534;flex:0 0 42px;}
+#transferRemainingBalanceDisplay{color:#166534;}
+@media(max-width:700px){.transfer-balance-entry{flex-direction:column;align-items:stretch;}.transfer-balance-save-btn{width:100%;}}
+</style>
+
 <style id="pdf-export-style">
 /* تقارير PDF احترافية وملونة — دون تغيير وظائف التصدير أو البيانات */
 @page { size: A4 portrait; margin: 7mm; }
@@ -6062,6 +6071,14 @@ autocomplete="off"
 placeholder="ملاحظات اختيارية">
 </div>
 
+<div class="transfer-balance-entry">
+  <div class="form-field" style="margin:0;flex:1;">
+    <label>رصيد FTTH المتبقي (دينار عراقي)</label>
+    <input id="transferRemainingBalance" type="number" min="0" step="1" inputmode="numeric" placeholder="أدخل رصيد FTTH المتبقي">
+  </div>
+  <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ رصيد FTTH</button>
+</div>
+
 <button
 id="addTransferBtn"
 class="transfer-add-btn"
@@ -6120,6 +6137,14 @@ class="transfer-empty">
  <div id="transfersTotalBottom" class="summary-value">0 دينار عراقي</div>
  </div>
  <div class="summary-chart-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-activity"></use></svg></div>
+</div>
+
+<div class="transfer-remaining-summary">
+  <div class="remaining-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
+  <div style="flex:1;">
+    <div class="summary-label">رصيد FTTH المتبقي</div>
+    <div id="transferRemainingBalanceDisplay" class="summary-value">0 دينار عراقي</div>
+  </div>
 </div>
 
 </div>
@@ -9399,6 +9424,39 @@ function getSubscriberPhoneForTransfer(transfer){
   );
 }
 
+const TRANSFER_REMAINING_BALANCE_KEY = 'omar_ftth_transfer_remaining_balance';
+
+function getTransferRemainingBalance(){
+  const raw = cleanText(localStorage.getItem(TRANSFER_REMAINING_BALANCE_KEY) || '0').replace(/,/g,'');
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+function updateTransferRemainingBalanceDisplay(){
+  const value = getTransferRemainingBalance();
+  const input = $('transferRemainingBalance');
+  const display = $('transferRemainingBalanceDisplay');
+  if(input && document.activeElement !== input) input.value = value ? String(value) : '';
+  if(display) display.textContent = `${formatDebtAmount(value)} دينار عراقي`;
+}
+
+function saveTransferRemainingBalance(){
+  const input = $('transferRemainingBalance');
+  if(!input) return;
+  const raw = cleanText(input.value).replace(/,/g,'');
+  if(raw === ''){
+    localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY,'0');
+    updateTransferRemainingBalanceDisplay();
+    showToast('تم تصفير رصيد FTTH');
+    return;
+  }
+  const value = Number(raw);
+  if(!Number.isFinite(value) || value < 0){ showToast('أدخل مبلغ رصيد صحيح'); return; }
+  localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY,String(value));
+  updateTransferRemainingBalanceDisplay();
+  showToast('تم حفظ رصيد FTTH المتبقي');
+}
+
 function renderTransfers(){
   const list = $('transfersList');
   const empty = $('transfersEmpty');
@@ -9429,6 +9487,8 @@ function renderTransfers(){
     totalBottom.textContent =
       `${formatDebtAmount(totalAmount)} دينار عراقي`;
   }
+
+  updateTransferRemainingBalanceDisplay();
 
   if(!transfers.length){
     list.innerHTML = '';
@@ -9800,6 +9860,7 @@ function exportListToPdf(type){
   const title = isDebt ? 'قائمة الديون' : 'قائمة مبالغ الترحيل';
   const amountLabel = isDebt ? 'مبلغ الدين' : 'مبلغ الترحيل';
   const total = list.reduce((sum,item)=> sum + Number(item.amount || 0),0);
+  const remainingBalance = isDebt ? 0 : getTransferRemainingBalance();
   const now = new Date().toLocaleString('ar-IQ');
   const rowsHtml = list.map((item,index)=>`
     <tr>
@@ -9824,12 +9885,14 @@ function exportListToPdf(type){
       <div class="pdf-summary">
         <div class="pdf-stat"><span class="pdf-stat-label">عدد السجلات</span><span class="pdf-stat-value">${list.length}</span></div>
         <div class="pdf-stat"><span class="pdf-stat-label">إجمالي المبالغ</span><span class="pdf-stat-value">${formatDebtAmount(total)} د.ع</span></div>
+        ${!isDebt ? `<div class="pdf-stat"><span class="pdf-stat-label">الرصيد المتبقي</span><span class="pdf-stat-value">${formatDebtAmount(remainingBalance)} د.ع</span></div>` : ''}
       </div>
       <table>
         <thead><tr><th>#</th><th>الاسم</th><th>المنطقة</th><th>${amountLabel} (دينار عراقي)</th><th>الملاحظات</th></tr></thead>
         <tbody>${rowsHtml || '<tr><td colspan="5">لا توجد بيانات</td></tr>'}</tbody>
       </table>
       <div class="pdf-total">إجمالي ${isDebt ? 'الديون' : 'مبالغ الترحيل'}: ${formatDebtAmount(total)} دينار عراقي</div>
+      ${!isDebt ? `<div class="pdf-remaining">رصيد FTTH المتبقي بعد صرف مبالغ الترحيل: ${formatDebtAmount(remainingBalance)} دينار عراقي</div>` : ''}
       <div class="pdf-footer">OMAR FTTH — تم إنشاء هذا التقرير إلكترونياً</div>
     </div>
   `;
@@ -9955,6 +10018,20 @@ const exportTransfersPdfBtn = $('exportTransfersPdfBtn');
 if(exportTransfersPdfBtn){
   exportTransfersPdfBtn.addEventListener('click',()=>exportListToPdf('transfer'));
 }
+
+const saveTransferRemainingBalanceBtn = $('saveTransferRemainingBalanceBtn');
+if(saveTransferRemainingBalanceBtn){
+  saveTransferRemainingBalanceBtn.addEventListener('click',saveTransferRemainingBalance);
+}
+
+const transferRemainingBalanceInput = $('transferRemainingBalance');
+if(transferRemainingBalanceInput){
+  transferRemainingBalanceInput.addEventListener('keydown',event=>{
+    if(event.key === 'Enter') saveTransferRemainingBalance();
+  });
+}
+
+updateTransferRemainingBalanceDisplay();
 
 $('debtsQuickSearch')
 .addEventListener(
