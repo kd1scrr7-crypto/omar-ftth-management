@@ -6910,7 +6910,6 @@ renderFats();
 
 updateDebtNamesList();
 updateTransferNamesList();
-renderDebts();
 
 }
 
@@ -10379,15 +10378,32 @@ async function initializeAppData(){
   if(appDataLoading) return appDataLoading;
 
   appDataLoading = (async function(){
-    showApp();
+    /*
+      مهم:
+      لا نظهر لوحة البرنامج قبل اكتمال تحميل المشتركين والديون.
+      سابقًا كانت اللوحة تظهر أولًا، فيظهر عداد الديون = 0،
+      ثم بعد اكتمال loadDebts يتغير إلى العدد الصحيح.
+      هذا كان يجبر المستخدم أحيانًا على تحديث الصفحة لرؤية العدد.
+    */
+
     await loadRows();
     await loadDebts();
     await loadActivityLogs();
+
+    /*
+      بعد اكتمال جميع البيانات فقط نعرض البرنامج.
+      loadDebts() تقوم بعمل renderDebts/renderTransfers بعد وصول البيانات.
+    */
+    showApp();
+
     appDataReady = true;
   })();
 
   try{
     await appDataLoading;
+  }catch(error){
+    console.error('initializeAppData:', error);
+    showApp();
   }finally{
     appDataLoading = null;
   }
