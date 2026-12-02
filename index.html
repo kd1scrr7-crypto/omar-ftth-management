@@ -9541,11 +9541,6 @@ function getSubscriberPhoneForTransfer(transfer){
 }
 
 const TRANSFER_REMAINING_BALANCE_KEY = 'omar_ftth_transfer_remaining_balance';
-const TRANSFER_REMAINING_BALANCE_SETTING = 'transfer_remaining_balance';
-const TRANSFER_REMAINING_BALANCE_INIT_FLAG = 'transfer_remaining_balance_initialized';
-const TRANSFER_REMAINING_BALANCE_INITIAL_VALUE = '8774000';
-let transferBalanceSyncBusy = false;
-let transferBalanceAutoSyncStarted = false;
 
 function getTransferRemainingBalance(){
   const raw = cleanText(localStorage.getItem(TRANSFER_REMAINING_BALANCE_KEY) || '0').replace(/,/g,'');
@@ -9568,90 +9563,7 @@ function updateTransferRemainingBalanceDisplay(){
   }
 }
 
-async function syncTransferRemainingBalanceToCloud(value){
-  const {error} = await db
-    .from('app_settings')
-    .update({setting_value:String(value)})
-    .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING);
-  if(error) throw error;
-}
-
-async function loadTransferRemainingBalanceFromCloud(){
-  if(transferBalanceSyncBusy) return;
-  transferBalanceSyncBusy = true;
-  try{
-    const {data:flagRow,error:flagError} = await db
-      .from('app_settings')
-      .select('id,setting_value')
-      .eq('setting_key', TRANSFER_REMAINING_BALANCE_INIT_FLAG)
-      .limit(1)
-      .maybeSingle();
-    if(flagError) throw flagError;
-
-    if(!flagRow){
-      // أول تشغيل بعد التعديل: ننقل الرصيد الذي أكّده المستخدم مرة واحدة فقط.
-      const {data:balanceRow,error:balanceError} = await db
-        .from('app_settings')
-        .select('id')
-        .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING)
-        .limit(1)
-        .maybeSingle();
-      if(balanceError) throw balanceError;
-
-      if(balanceRow){
-        await syncTransferRemainingBalanceToCloud(TRANSFER_REMAINING_BALANCE_INITIAL_VALUE);
-      }else{
-        const {error} = await db.from('app_settings').insert({
-          setting_key:TRANSFER_REMAINING_BALANCE_SETTING,
-          setting_value:TRANSFER_REMAINING_BALANCE_INITIAL_VALUE
-        });
-        if(error) throw error;
-      }
-
-      const {error:flagInsertError} = await db.from('app_settings').insert({
-        setting_key:TRANSFER_REMAINING_BALANCE_INIT_FLAG,
-        setting_value:'true'
-      });
-      if(flagInsertError) throw flagInsertError;
-
-      localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, TRANSFER_REMAINING_BALANCE_INITIAL_VALUE);
-      updateTransferRemainingBalanceDisplay();
-      return;
-    }
-
-    const {data,error} = await db
-      .from('app_settings')
-      .select('setting_value')
-      .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING)
-      .limit(1)
-      .maybeSingle();
-    if(error) throw error;
-    const value = Number(String(data?.setting_value ?? '').replace(/,/g,''));
-    if(Number.isFinite(value) && value >= 0){
-      localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, String(value));
-      updateTransferRemainingBalanceDisplay();
-    }
-  }catch(error){
-    console.error('FTTH balance cloud sync:', error);
-  }finally{
-    transferBalanceSyncBusy = false;
-  }
-}
-
-function startTransferRemainingBalanceAutoSync(){
-  if(transferBalanceAutoSyncStarted) return;
-  transferBalanceAutoSyncStarted = true;
-  loadTransferRemainingBalanceFromCloud();
-  window.addEventListener('focus', loadTransferRemainingBalanceFromCloud);
-  document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'visible') loadTransferRemainingBalanceFromCloud();
-  });
-  setInterval(()=>{
-    if(document.visibilityState === 'visible') loadTransferRemainingBalanceFromCloud();
-  },15000);
-}
-
-async function saveTransferRemainingBalance(){
+function saveTransferRemainingBalance(){
   const input = $('transferRemainingBalance');
   if(!input) return;
 
@@ -9661,24 +9573,31 @@ async function saveTransferRemainingBalance(){
     .replace(/٫/g,'.')
     .trim();
 
-  const value = raw === '' ? 0 : Number(raw);
+  if(raw === ''){
+    localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY,'0');
+    updateTransferRemainingBalanceDisplay();
+    input.value = '';
+    showToast('تم تصفير رصيد FTTH');
+    return;
+  }
+
+  const value = Number(raw);
+
   if(!Number.isFinite(value) || value < 0){
     showToast('أدخل مبلغ رصيد FTTH صحيح');
     input.focus();
     return;
   }
 
-  localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, String(value));
-  input.value = value ? String(value) : '';
+  localStorage.setItem(
+    TRANSFER_REMAINING_BALANCE_KEY,
+    String(value)
+  );
+
+  input.value = String(value);
   updateTransferRemainingBalanceDisplay();
 
-  try{
-    await syncTransferRemainingBalanceToCloud(value);
-    showToast(value === 0 ? 'تم تصفير رصيد FTTH ومزامنته' : 'تم حفظ رصيد FTTH ومزامنته مع الهاتف والكمبيوتر');
-  }catch(error){
-    console.error('saveTransferRemainingBalance:', error);
-    showToast('حُفظ الرصيد على هذا الجهاز، لكن تعذرت مزامنته سحابياً');
-  }
+  showToast('تم حفظ رصيد FTTH المتبقي ويمكنك تعديله في أي وقت');
 }
 
 function renderTransfers(){
@@ -10690,8 +10609,6 @@ async function initializeAppData(){
     await loadRows();
     await loadDebts();
     await loadActivityLogs();
-    await loadTransferRemainingBalanceFromCloud();
-    startTransferRemainingBalanceAutoSync();
 
     /*
       بعد اكتمال جميع البيانات فقط نعرض البرنامج.
