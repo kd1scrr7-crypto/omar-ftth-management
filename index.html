@@ -9073,20 +9073,14 @@ let debts = [];
 let transfers = [];
 
 function formatDebtAmount(value){
-  const raw = cleanText(String(value ?? '0'))
-    .replace(/,/g,'')
-    .replace(/٬/g,'')
-    .trim();
-
-  if(/^\d+$/.test(raw)){
-    return raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const text = cleanText(value).replace(/,/g,'').replace(/٬/g,'').trim();
+  if(/^\d+$/.test(text)){
+    return text.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
-
   const number = Number(value || 0);
   if(!Number.isFinite(number)){
     return '0';
   }
-
   return number.toLocaleString('en-US',{
     maximumFractionDigits:0
   });
@@ -9564,8 +9558,6 @@ function normalizeMoneyText(value){
     .trim();
 
   if(raw === '') return '0';
-
-  // الرصيد المقصود مبلغ صحيح بالدينار، لذلك نمنع الكسور.
   if(!/^\d+$/.test(raw)) return null;
 
   raw = raw.replace(/^0+(?=\d)/,'');
@@ -9579,12 +9571,16 @@ function formatMoneyText(value){
 }
 
 function getTransferRemainingBalance(){
-  // نعتمد على القيمة المشتركة من Supabase، مع localStorage كنسخة احتياطية فقط.
-  const source = transferRemainingBalanceLoaded
-    ? transferRemainingBalance
-    : (localStorage.getItem(TRANSFER_REMAINING_BALANCE_KEY) || '0');
+  const value = normalizeMoneyText(transferRemainingBalance);
+  if(value !== null){
+    return value;
+  }
 
-  return normalizeMoneyText(source) || '0';
+  const fallback = normalizeMoneyText(
+    localStorage.getItem(TRANSFER_REMAINING_BALANCE_KEY) || '0'
+  );
+
+  return fallback === null ? '0' : fallback;
 }
 
 function updateTransferRemainingBalanceDisplay(){
@@ -9593,7 +9589,7 @@ function updateTransferRemainingBalanceDisplay(){
   const display = $('transferRemainingBalanceDisplay');
 
   if(input && document.activeElement !== input){
-    input.value = value === '0' ? '' : formatMoneyText(value);
+    input.value = value === '0' ? '' : value;
   }
 
   if(display){
@@ -9607,24 +9603,24 @@ async function loadTransferRemainingBalance(){
   ) || '0';
 
   transferRemainingBalance = localValue;
+  updateTransferRemainingBalanceDisplay();
 
   try{
-    const {data, error} = await db
+    const {data,error} = await db
       .from('app_settings')
-      .select('value')
-      .eq('key', TRANSFER_REMAINING_BALANCE_SETTING_KEY)
+      .select('setting_key,setting_value')
+      .eq('setting_key',TRANSFER_REMAINING_BALANCE_SETTING_KEY)
       .maybeSingle();
 
     if(error){
-      console.error('loadTransferRemainingBalance:', error);
-      transferRemainingBalanceLoaded = true;
-      updateTransferRemainingBalanceDisplay();
-      showToast('تعذر مزامنة رصيد FTTH');
+      console.error('loadTransferRemainingBalance:',error);
+      showToast('تعذر تحميل رصيد FTTH من قاعدة البيانات');
       return;
     }
 
-    if(data && data.value !== undefined && data.value !== null){
-      const remoteValue = normalizeMoneyText(String(data.value));
+    if(data && data.setting_value !== undefined && data.setting_value !== null){
+      const remoteValue = normalizeMoneyText(data.setting_value);
+
       if(remoteValue !== null){
         transferRemainingBalance = remoteValue;
         localStorage.setItem(
@@ -9633,26 +9629,27 @@ async function loadTransferRemainingBalance(){
         );
       }
     }else if(localValue !== '0'){
-      // ترحيل الرصيد القديم من الجهاز إلى Supabase مرة واحدة.
-      const {error: upsertError} = await db
+      const {error: insertError} = await db
         .from('app_settings')
         .upsert({
-          key: TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-          value: localValue,
-          updated_at: new Date().toISOString()
-        }, {onConflict:'key'});
+          setting_key:TRANSFER_REMAINING_BALANCE_SETTING_KEY,
+          setting_value:localValue
+        },{
+          onConflict:'setting_key'
+        });
 
-      if(upsertError){
-        console.error('migrateTransferRemainingBalance:', upsertError);
+      if(insertError){
+        console.error('migrateTransferRemainingBalance:',insertError);
+      }else{
+        transferRemainingBalance = localValue;
       }
     }
 
     transferRemainingBalanceLoaded = true;
     updateTransferRemainingBalanceDisplay();
+
   }catch(error){
-    console.error('loadTransferRemainingBalance:', error);
-    transferRemainingBalanceLoaded = true;
-    updateTransferRemainingBalanceDisplay();
+    console.error('loadTransferRemainingBalance:',error);
     showToast('تعذر مزامنة رصيد FTTH');
   }
 }
@@ -9664,43 +9661,37 @@ async function saveTransferRemainingBalance(){
   const value = normalizeMoneyText(input.value);
 
   if(value === null){
-    showToast('أدخل مبلغ رصيد FTTH صحيح بدون كسور');
+    showToast('أدخل مبلغ رصيد FTTH صحيح بالأرقام فقط');
     input.focus();
     return;
   }
 
-  try{
-    const {error} = await db
-      .from('app_settings')
-      .upsert({
-        key: TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-        value: value,
-        updated_at: new Date().toISOString()
-      }, {onConflict:'key'});
+  const {error} = await db
+    .from('app_settings')
+    .upsert({
+      setting_key:TRANSFER_REMAINING_BALANCE_SETTING_KEY,
+      setting_value:value
+    },{
+      onConflict:'setting_key'
+    });
 
-    if(error){
-      console.error('saveTransferRemainingBalance:', error);
-      showToast('تعذر حفظ الرصيد وتعذر مزامنة رصيد FTTH');
-      return;
-    }
-
-    transferRemainingBalance = value;
-    transferRemainingBalanceLoaded = true;
-    localStorage.setItem(
-      TRANSFER_REMAINING_BALANCE_KEY,
-      value
-    );
-
-    input.value = value === '0' ? '' : formatMoneyText(value);
-    updateTransferRemainingBalanceDisplay();
-
-    showToast('تم حفظ رصيد FTTH ومزامنته مع الهاتف والكمبيوتر');
-  }catch(error){
-    console.error('saveTransferRemainingBalance:', error);
+  if(error){
+    console.error('saveTransferRemainingBalance:',error);
     showToast('تعذر حفظ الرصيد وتعذر مزامنة رصيد FTTH');
+    return;
   }
-}
 
+  transferRemainingBalance = value;
+  localStorage.setItem(
+    TRANSFER_REMAINING_BALANCE_KEY,
+    value
+  );
+
+  input.value = value === '0' ? '' : value;
+  updateTransferRemainingBalanceDisplay();
+
+  showToast('تم حفظ رصيد FTTH ومزامنته مع الهاتف والكمبيوتر');
+}
 
 function renderTransfers(){
   const list = $('transfersList');
