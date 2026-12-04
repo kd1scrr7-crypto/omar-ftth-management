@@ -3945,6 +3945,9 @@ table{
 .transfer-remaining-summary-top .summary-value{display:block!important;visibility:visible!important;}
 .remaining-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#dcfce7;color:#166534;flex:0 0 42px;}
 #transferRemainingBalanceDisplay{color:#166534;}
+.transfer-balance-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.transfer-balance-clear-btn{background:#b91c1c;border-color:#b91c1c;}
+#editTransferRemainingBalanceBtn{margin-top:8px;}
 @media(max-width:700px){.transfer-balance-entry{flex-direction:column;align-items:stretch;}.transfer-balance-save-btn{width:100%;}}
 </style>
 
@@ -6190,7 +6193,10 @@ placeholder="ملاحظات اختيارية">
       placeholder="اكتب رصيد FTTH المتبقي هنا"
       aria-label="رصيد FTTH المتبقي">
   </div>
+  <div class="transfer-balance-actions">
   <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ الرصيد</button>
+  <button id="clearTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn transfer-balance-clear-btn">حذف الرصيد</button>
+  </div>
 </div>
 <p id="transferRemainingBalanceStatus" role="status"></p>
 
@@ -6258,7 +6264,8 @@ class="transfer-empty">
   <div class="remaining-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
   <div style="flex:1;">
     <div class="summary-label">رصيد FTTH المتبقي</div>
-    <div id="transferRemainingBalanceDisplay" class="summary-value">0 دينار عراقي</div>
+    <div id="transferRemainingBalanceDisplay" class="summary-value">الرصيد غير متاح</div>
+    <button id="editTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">تعديل الرصيد</button>
   </div>
 </div>
 
@@ -9648,11 +9655,11 @@ async function loadTransferRemainingBalance(){
   }
 }
 
-async function saveTransferRemainingBalance(){
+async function saveTransferRemainingBalance(clearBalance = false){
   const input = $('transferRemainingBalance');
   if(!input || transferRemainingBalanceSaving) return;
 
-  const value = normalizeMoneyText(input.value);
+  const value = clearBalance ? '0' : normalizeMoneyText(input.value);
   if(value === null){
     showToast('أدخل مبلغ رصيد FTTH صحيح بالأرقام فقط');
     input.focus();
@@ -9660,16 +9667,16 @@ async function saveTransferRemainingBalance(){
   }
 
   const button = $('saveTransferRemainingBalanceBtn');
+  const clearButton = $('clearTransferRemainingBalanceBtn');
   const status = $('transferRemainingBalanceStatus');
   transferRemainingBalanceSaving = true;
   button.disabled = true;
+  clearButton.disabled = true;
   try{
     const { data, error } = await db
       .from('app_settings')
-      .upsert({
-        setting_key: TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-        setting_value: value
-      }, { onConflict: 'setting_key' })
+      .update({ setting_value: value })
+      .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY)
       .select('setting_value')
       .single();
 
@@ -9679,16 +9686,17 @@ async function saveTransferRemainingBalance(){
     }
 
     applyTransferRemainingBalance(value);
-    if(normalizeMoneyText(input.value) === value){
+    if(clearBalance || normalizeMoneyText(input.value) === value){
       input.value = value === '0' ? '' : value;
     }
     status.textContent = '';
-    showToast('تم حفظ رصيد FTTH في قاعدة البيانات');
+    showToast(clearBalance ? 'تم تصفير رصيد FTTH' : 'تم حفظ رصيد FTTH في قاعدة البيانات');
   }catch(error){
     reportTransferRemainingBalanceError('تعذّر تأكيد حفظ', error);
   }finally{
     transferRemainingBalanceSaving = false;
     button.disabled = false;
+    clearButton.disabled = false;
   }
 }
 
@@ -10256,7 +10264,26 @@ if(exportTransfersPdfBtn){
 
 const saveTransferRemainingBalanceBtn = $('saveTransferRemainingBalanceBtn');
 if(saveTransferRemainingBalanceBtn){
-  saveTransferRemainingBalanceBtn.addEventListener('click',saveTransferRemainingBalance);
+  saveTransferRemainingBalanceBtn.addEventListener('click', () => saveTransferRemainingBalance());
+}
+
+const editTransferRemainingBalanceBtn = $('editTransferRemainingBalanceBtn');
+if(editTransferRemainingBalanceBtn){
+  editTransferRemainingBalanceBtn.addEventListener('click', () => {
+    const input = $('transferRemainingBalance');
+    input.scrollIntoView({ block: 'center' });
+    input.focus({ preventScroll: true });
+    input.select();
+  });
+}
+
+const clearTransferRemainingBalanceBtn = $('clearTransferRemainingBalanceBtn');
+if(clearTransferRemainingBalanceBtn){
+  clearTransferRemainingBalanceBtn.addEventListener('click', () => {
+    if(window.confirm('تريد تصفّر رصيد FTTH على كل الأجهزة؟')){
+      saveTransferRemainingBalance(true);
+    }
+  });
 }
 
 const transferRemainingBalanceInput = $('transferRemainingBalance');
