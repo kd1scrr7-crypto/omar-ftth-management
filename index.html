@@ -9904,173 +9904,62 @@ async function loadTransferRemainingBalance(){
 
 async function saveTransferRemainingBalance(){
   const input = $('transferRemainingBalance');
-
   if(!input) return;
 
   const value = normalizeMoneyText(input.value);
-
   if(value === null){
-    showToast(
-      'أدخل مبلغ رصيد FTTH صحيح بالأرقام فقط'
-    );
+    showToast('أدخل مبلغ رصيد FTTH صحيح بالأرقام فقط');
     input.focus();
     return;
   }
 
   try{
-
-    /*
-      أولًا نحدّث السجل الموجود.
-      نستخدم maybeSingle بدل single حتى لا يفشل إذا لم يوجد السجل.
-    */
-    const { data: updatedData, error: updateError } =
-      await db
-        .from('app_settings')
-        .update({
-          setting_value:value
-        })
-        .eq(
-          'setting_key',
-          TRANSFER_REMAINING_BALANCE_SETTING_KEY
-        )
-        .select('setting_key,setting_value')
-        .maybeSingle();
+    // نستخدم update بدون select/returning لتجنب مشاكل صلاحيات SELECT/RLS.
+    const { error: updateError } = await db
+      .from('app_settings')
+      .update({ setting_value: value })
+      .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY);
 
     if(updateError){
-      console.error(
-        'saveTransferRemainingBalance update error:',
-        updateError
-      );
+      console.error('saveTransferRemainingBalance update error:', updateError);
+      showToast('تعذر حفظ رصيد FTTH في قاعدة البيانات');
+      return;
+    }
 
-      /*
-        نحاول إنشاء السجل إذا لم يكن موجودًا.
-      */
-      const { data: insertedData, error: insertError } =
-        await db
-          .from('app_settings')
-          .insert({
-            setting_key:
-              TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-            setting_value:value
-          })
-          .select('setting_key,setting_value')
-          .maybeSingle();
+    // إذا لم يكن السجل موجودًا، ننشئه.
+    const { data: checkData, error: checkError } = await db
+      .from('app_settings')
+      .select('id,setting_key')
+      .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY)
+      .maybeSingle();
+
+    if(checkError){
+      console.error('saveTransferRemainingBalance check error:', checkError);
+      // التحديث نجح، لذلك لا نعتبر فشل القراءة بعده فشلًا في الحفظ.
+    }else if(!checkData){
+      const { error: insertError } = await db
+        .from('app_settings')
+        .insert({
+          setting_key: TRANSFER_REMAINING_BALANCE_SETTING_KEY,
+          setting_value: value
+        });
 
       if(insertError){
-        console.error(
-          'saveTransferRemainingBalance insert error:',
-          insertError
-        );
-
-        showToast(
-          'تعذر حفظ رصيد FTTH في قاعدة البيانات'
-        );
+        console.error('saveTransferRemainingBalance insert error:', insertError);
+        showToast('تعذر إنشاء إعداد رصيد FTTH في قاعدة البيانات');
         return;
-      }
-
-      const insertedValue = normalizeMoneyText(
-        insertedData?.setting_value ?? value
-      );
-
-      transferRemainingBalance =
-        insertedValue === null ? value : insertedValue;
-
-    }else{
-      /*
-        إذا لم يكن هناك سجل، update لا يعيد بيانات.
-        عندها ننشئه.
-      */
-      if(!updatedData){
-
-        const { data: insertedData, error: insertError } =
-          await db
-            .from('app_settings')
-            .insert({
-              setting_key:
-                TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-              setting_value:value
-            })
-            .select('setting_key,setting_value')
-            .maybeSingle();
-
-        if(insertError){
-          console.error(
-            'saveTransferRemainingBalance insert error:',
-            insertError
-          );
-
-          showToast(
-            'تعذر حفظ رصيد FTTH في قاعدة البيانات'
-          );
-          return;
-        }
-
-        const insertedValue = normalizeMoneyText(
-          insertedData?.setting_value ?? value
-        );
-
-        transferRemainingBalance =
-          insertedValue === null
-            ? value
-            : insertedValue;
-
-      }else{
-
-        const savedValue = normalizeMoneyText(
-          updatedData.setting_value ?? value
-        );
-
-        if(savedValue === null){
-          showToast(
-            'تعذر قراءة الرصيد بعد الحفظ'
-          );
-          return;
-        }
-
-        transferRemainingBalance = savedValue;
       }
     }
 
-    localStorage.setItem(
-      TRANSFER_REMAINING_BALANCE_KEY,
-      transferRemainingBalance
-    );
-
-    input.value =
-      transferRemainingBalance === '0'
-        ? ''
-        : transferRemainingBalance;
-
-    transferRemainingBalanceLoaded = true;
-
+    transferRemainingBalance = value;
+    localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, value);
+    input.value = value === '0' ? '' : value;
     updateTransferRemainingBalanceDisplay();
-
-    showToast(
-      'تم حفظ رصيد FTTH ومزامنته مع الهاتف والكمبيوتر'
-    );
+    showToast('تم حفظ رصيد FTTH بنجاح');
 
   }catch(error){
-
-    console.error(
-      'saveTransferRemainingBalance exception:',
-      error
-    );
-
-    /*
-      حتى لو تعذر Supabase، لا نفقد القيمة على الجهاز.
-    */
-    transferRemainingBalance = value;
-
-    localStorage.setItem(
-      TRANSFER_REMAINING_BALANCE_KEY,
-      value
-    );
-
-    updateTransferRemainingBalanceDisplay();
-
-    showToast(
-      'تم حفظ الرصيد على الجهاز، وتعذرت المزامنة مع قاعدة البيانات'
-    );
+    console.error('saveTransferRemainingBalance exception:', error);
+    showToast('تعذر حفظ رصيد FTTH في قاعدة البيانات');
   }
 }
 
