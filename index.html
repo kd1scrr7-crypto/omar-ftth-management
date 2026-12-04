@@ -3948,20 +3948,6 @@ table{
 @media(max-width:700px){.transfer-balance-entry{flex-direction:column;align-items:stretch;}.transfer-balance-save-btn{width:100%;}}
 </style>
 
-<style id="transfer-balance-controls-style">
-.transfer-balance-settings{margin:10px 20px 12px;padding:13px 14px;border:1px solid #bbf7d0;border-radius:14px;background:#f7fff9;}
-.transfer-balance-settings-title{font-weight:950;color:#14532d;margin-bottom:10px;}
-.transfer-balance-settings-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.transfer-balance-toggle{display:flex;align-items:center;gap:8px;font-weight:850;color:#166534;cursor:pointer;}
-.transfer-balance-toggle input{width:19px;height:19px;accent-color:#16a34a;}
-#transferRemainingBalancePosition{min-height:42px;border:1px solid #86efac;border-radius:10px;background:#fff;padding:0 10px;font-family:inherit;font-weight:800;color:#14532d;flex:1;min-width:220px;}
-.transfer-balance-settings-save,.transfer-balance-clear-btn{min-height:44px;border:0;border-radius:10px;padding:0 14px;font-family:inherit;font-weight:900;cursor:pointer;}
-.transfer-balance-settings-save{background:#166534;color:#fff;}
-.transfer-balance-clear-btn{background:#fee2e2;color:#991b1b;border:1px solid #fecaca!important;}
-.transfer-remaining-summary.hidden{display:none!important;}
-@media(max-width:600px){.transfer-balance-settings{margin-left:12px;margin-right:12px}.transfer-balance-settings-row{flex-direction:column;align-items:stretch}.transfer-balance-settings-row>*{width:100%;box-sizing:border-box}.transfer-balance-toggle{justify-content:flex-start}.transfer-balance-settings-save,.transfer-balance-clear-btn{width:100%;}}
-</style>
-
 <style id="pdf-export-style">
 /* تقارير PDF احترافية وملونة — دون تغيير وظائف التصدير أو البيانات */
 @page { size: A4 portrait; margin: 7mm; }
@@ -6193,24 +6179,6 @@ autocomplete="off"
 placeholder="ملاحظات اختيارية">
 </div>
 
-<div class="transfer-balance-settings">
-  <div class="transfer-balance-settings-title">تحكم بظهور رصيد FTTH</div>
-  <div class="transfer-balance-settings-row">
-    <label class="transfer-balance-toggle">
-      <input id="transferRemainingBalanceVisible" type="checkbox" checked>
-      <span>إظهار الرصيد</span>
-    </label>
-    <select id="transferRemainingBalancePosition" aria-label="مكان ظهور رصيد FTTH">
-      <option value="bottom">أسفل مجموع مبالغ الترحيل</option>
-      <option value="top">أعلى قسم الترحيل</option>
-      <option value="hidden">إخفاء الرصيد</option>
-    </select>
-    <button id="saveTransferRemainingBalanceSettingsBtn" type="button" class="transfer-balance-settings-save">حفظ الإعدادات</button>
-  </div>
-</div>
-
-<div id="transferRemainingBalanceTopAnchor"></div>
-
 <div class="transfer-balance-entry">
   <div class="form-field" style="margin:0;flex:1;">
     <label>رصيد FTTH المتبقي (دينار عراقي)</label>
@@ -6223,7 +6191,6 @@ placeholder="ملاحظات اختيارية">
       aria-label="رصيد FTTH المتبقي">
   </div>
   <button id="saveTransferRemainingBalanceBtn" type="button" class="transfer-balance-save-btn">حفظ الرصيد</button>
-  <button id="clearTransferRemainingBalanceBtn" type="button" class="transfer-balance-clear-btn">حذف الرصيد</button>
 </div>
 
 <button
@@ -6286,14 +6253,15 @@ class="transfer-empty">
  <div class="summary-chart-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-activity"></use></svg></div>
 </div>
 
-<div id="transferRemainingSummary" class="transfer-remaining-summary transfer-remaining-summary-bottom">
+<div class="transfer-remaining-summary transfer-remaining-summary-bottom">
   <div class="remaining-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
   <div style="flex:1;">
     <div class="summary-label">رصيد FTTH المتبقي</div>
     <div id="transferRemainingBalanceDisplay" class="summary-value">0 دينار عراقي</div>
   </div>
 </div>
-<div id="transferRemainingBalanceBottomAnchor"></div>
+
+
 
 </div>
 
@@ -9578,14 +9546,8 @@ function getSubscriberPhoneForTransfer(transfer){
 
 const TRANSFER_REMAINING_BALANCE_KEY = 'omar_ftth_transfer_remaining_balance';
 const TRANSFER_REMAINING_BALANCE_SETTING_KEY = 'transfer_remaining_balance';
-const TRANSFER_REMAINING_BALANCE_VISIBLE_KEY = 'omar_ftth_transfer_remaining_balance_visible';
-const TRANSFER_REMAINING_BALANCE_POSITION_KEY = 'omar_ftth_transfer_remaining_balance_position';
-const TRANSFER_REMAINING_BALANCE_VISIBLE_SETTING_KEY = 'transfer_remaining_balance_visible';
-const TRANSFER_REMAINING_BALANCE_POSITION_SETTING_KEY = 'transfer_remaining_balance_position';
 
 let transferRemainingBalance = '0';
-let transferRemainingBalanceVisible = true;
-let transferRemainingBalancePosition = 'bottom';
 let transferRemainingBalanceLoaded = false;
 
 function normalizeMoneyText(value){
@@ -9621,47 +9583,6 @@ function getTransferRemainingBalance(){
   return fallback === null ? '0' : fallback;
 }
 
-function normalizeTransferRemainingBalancePosition(value){
-  const v = cleanText(value || '').toLowerCase();
-  return ['top','bottom','hidden'].includes(v) ? v : 'bottom';
-}
-
-function getTransferRemainingBalanceVisible(){
-  return transferRemainingBalanceVisible !== false;
-}
-
-function applyTransferRemainingBalancePosition(){
-  const summary = $('transferRemainingSummary');
-  const topAnchor = $('transferRemainingBalanceTopAnchor');
-  const bottomAnchor = $('transferRemainingBalanceBottomAnchor');
-  const settingsVisible = $('transferRemainingBalanceVisible');
-  const settingsPosition = $('transferRemainingBalancePosition');
-
-  if(settingsVisible){
-    settingsVisible.checked = getTransferRemainingBalanceVisible();
-  }
-  if(settingsPosition){
-    settingsPosition.value = normalizeTransferRemainingBalancePosition(transferRemainingBalancePosition);
-  }
-
-  if(!summary){
-    return;
-  }
-
-  const position = getTransferRemainingBalanceVisible()
-    ? normalizeTransferRemainingBalancePosition(transferRemainingBalancePosition)
-    : 'hidden';
-
-  summary.classList.toggle('hidden', position === 'hidden');
-  summary.dataset.position = position;
-
-  if(position === 'top' && topAnchor){
-    topAnchor.appendChild(summary);
-  }else if(position === 'bottom' && bottomAnchor){
-    bottomAnchor.appendChild(summary);
-  }
-}
-
 function updateTransferRemainingBalanceDisplay(){
   const value = getTransferRemainingBalance();
   const input = $('transferRemainingBalance');
@@ -9674,197 +9595,32 @@ function updateTransferRemainingBalanceDisplay(){
   if(display){
     display.textContent = `${formatMoneyText(value)} دينار عراقي`;
   }
-
-  applyTransferRemainingBalancePosition();
-}
-
-async function saveTransferBalanceSetting(settingKey, value){
-  const {data: updatedData, error: updateError} = await db
-    .from('app_settings')
-    .update({setting_value:String(value)})
-    .eq('setting_key', settingKey)
-    .select('setting_key,setting_value')
-    .maybeSingle();
-
-  if(updateError){
-    const {error: insertError} = await db
-      .from('app_settings')
-      .insert({setting_key:settingKey, setting_value:String(value)});
-    if(insertError) throw insertError;
-    return String(value);
-  }
-
-  if(!updatedData){
-    const {data: insertedData, error: insertError} = await db
-      .from('app_settings')
-      .insert({setting_key:settingKey, setting_value:String(value)})
-      .select('setting_key,setting_value')
-      .maybeSingle();
-    if(insertError) throw insertError;
-    return String(insertedData?.setting_value ?? value);
-  }
-
-  return String(updatedData.setting_value ?? value);
-}
-
-async function loadTransferRemainingBalanceSettings(){
-  try{
-    const {data, error} = await db
-      .from('app_settings')
-      .select('setting_key,setting_value')
-      .in('setting_key', [
-        TRANSFER_REMAINING_BALANCE_VISIBLE_SETTING_KEY,
-        TRANSFER_REMAINING_BALANCE_POSITION_SETTING_KEY
-      ]);
-
-    if(error) throw error;
-
-    const rows = data || [];
-    const visibleRow = rows.find(x => x.setting_key === TRANSFER_REMAINING_BALANCE_VISIBLE_SETTING_KEY);
-    const positionRow = rows.find(x => x.setting_key === TRANSFER_REMAINING_BALANCE_POSITION_SETTING_KEY);
-
-    if(visibleRow){
-      transferRemainingBalanceVisible = String(visibleRow.setting_value).toLowerCase() !== 'false';
-    }else{
-      transferRemainingBalanceVisible = localStorage.getItem(TRANSFER_REMAINING_BALANCE_VISIBLE_KEY) !== 'false';
-    }
-
-    if(positionRow){
-      transferRemainingBalancePosition = normalizeTransferRemainingBalancePosition(positionRow.setting_value);
-    }else{
-      transferRemainingBalancePosition = normalizeTransferRemainingBalancePosition(
-        localStorage.getItem(TRANSFER_REMAINING_BALANCE_POSITION_KEY) || 'bottom'
-      );
-    }
-
-    localStorage.setItem(TRANSFER_REMAINING_BALANCE_VISIBLE_KEY, String(transferRemainingBalanceVisible));
-    localStorage.setItem(TRANSFER_REMAINING_BALANCE_POSITION_KEY, transferRemainingBalancePosition);
-  }catch(error){
-    console.warn('loadTransferRemainingBalanceSettings:', error);
-    transferRemainingBalanceVisible = localStorage.getItem(TRANSFER_REMAINING_BALANCE_VISIBLE_KEY) !== 'false';
-    transferRemainingBalancePosition = normalizeTransferRemainingBalancePosition(
-      localStorage.getItem(TRANSFER_REMAINING_BALANCE_POSITION_KEY) || 'bottom'
-    );
-  }
-
-  applyTransferRemainingBalancePosition();
-}
-
-async function saveTransferRemainingBalanceSettings(){
-  const visibleInput = $('transferRemainingBalanceVisible');
-  const positionInput = $('transferRemainingBalancePosition');
-  const visible = visibleInput ? visibleInput.checked : true;
-  const position = normalizeTransferRemainingBalancePosition(positionInput?.value || 'bottom');
-
-  transferRemainingBalanceVisible = visible;
-  transferRemainingBalancePosition = position;
-  localStorage.setItem(TRANSFER_REMAINING_BALANCE_VISIBLE_KEY, String(visible));
-  localStorage.setItem(TRANSFER_REMAINING_BALANCE_POSITION_KEY, position);
-
-  try{
-    await saveTransferBalanceSetting(TRANSFER_REMAINING_BALANCE_VISIBLE_SETTING_KEY, visible ? 'true' : 'false');
-    await saveTransferBalanceSetting(TRANSFER_REMAINING_BALANCE_POSITION_SETTING_KEY, position);
-    applyTransferRemainingBalancePosition();
-    showToast('تم حفظ إعدادات ظهور رصيد FTTH على الهاتف والكمبيوتر');
-  }catch(error){
-    console.error('saveTransferRemainingBalanceSettings:', error);
-    applyTransferRemainingBalancePosition();
-    showToast('تم حفظ الإعدادات على الجهاز وتعذرت مزامنتها مع قاعدة البيانات');
-  }
 }
 
 async function loadTransferRemainingBalance(){
-  /*
-    تحميل رصيد FTTH من app_settings.
-    لا نستخدم .single() هنا لأن عدم وجود السجل يعطي خطأ
-    ويظهر للمستخدم "تعذر تحميل رصيد FTTH".
-  */
   try{
     const { data, error } = await db
       .from('app_settings')
-      .select('setting_key,setting_value')
+      .select('setting_value')
       .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY)
       .maybeSingle();
 
     if(error){
-      console.error(
-        'loadTransferRemainingBalance error:',
-        error
-      );
-
-      /*
-        إذا تعذر الوصول إلى قاعدة البيانات، نستخدم آخر قيمة محفوظة
-        محليًا بدل إيقاف تحميل البرنامج أو إظهار رسالة مزعجة.
-      */
-      const localValue = normalizeMoneyText(
-        localStorage.getItem(
-          TRANSFER_REMAINING_BALANCE_KEY
-        ) || '0'
-      );
-
-      transferRemainingBalance =
-        localValue === null ? '0' : localValue;
-
-      updateTransferRemainingBalanceDisplay();
-
-      return;
-    }
-
-    /*
-      إذا لم يوجد سجل بالمفتاح المطلوب، ننشئه تلقائيًا
-      بقيمة صفر حتى لا يفشل التحميل مستقبلًا.
-    */
-    if(!data){
-      const { error: insertError } = await db
-        .from('app_settings')
-        .insert({
-          setting_key:
-            TRANSFER_REMAINING_BALANCE_SETTING_KEY,
-          setting_value:'0'
-        });
-
-      if(insertError){
-        console.warn(
-          'تعذر إنشاء سجل رصيد FTTH:',
-          insertError
-        );
-      }
-
-      transferRemainingBalance = '0';
-
-      localStorage.setItem(
-        TRANSFER_REMAINING_BALANCE_KEY,
-        '0'
-      );
-
-      transferRemainingBalanceLoaded = true;
-
-      updateTransferRemainingBalanceDisplay();
-
+      console.error('loadTransferRemainingBalance error:', error);
+      showToast('تعذر تحميل رصيد FTTH من قاعدة البيانات');
       return;
     }
 
     const remoteValue = normalizeMoneyText(
-      data.setting_value ?? '0'
+      data?.setting_value ?? '0'
     );
 
     if(remoteValue === null){
       console.error(
         'قيمة رصيد FTTH غير صالحة:',
-        data.setting_value
+        data?.setting_value
       );
-
-      const localValue = normalizeMoneyText(
-        localStorage.getItem(
-          TRANSFER_REMAINING_BALANCE_KEY
-        ) || '0'
-      );
-
-      transferRemainingBalance =
-        localValue === null ? '0' : localValue;
-
-      updateTransferRemainingBalanceDisplay();
-
+      showToast('قيمة رصيد FTTH في قاعدة البيانات غير صالحة');
       return;
     }
 
@@ -9885,19 +9641,7 @@ async function loadTransferRemainingBalance(){
       error
     );
 
-    /*
-      لا نوقف البرنامج إذا حدث خطأ غير متوقع.
-    */
-    const localValue = normalizeMoneyText(
-      localStorage.getItem(
-        TRANSFER_REMAINING_BALANCE_KEY
-      ) || '0'
-    );
-
-    transferRemainingBalance =
-      localValue === null ? '0' : localValue;
-
-    updateTransferRemainingBalanceDisplay();
+    showToast('تعذر مزامنة رصيد FTTH');
   }
 }
 
@@ -9914,29 +9658,29 @@ async function saveTransferRemainingBalance(){
   }
 
   try{
-    // نستخدم update بدون select/returning لتجنب مشاكل صلاحيات SELECT/RLS.
-    const { error: updateError } = await db
+    /* الحفظ يتم بدون SELECT/RETURNING حتى لا يتأثر بسياسة القراءة. */
+    const { error } = await db
       .from('app_settings')
       .update({ setting_value: value })
       .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY);
 
-    if(updateError){
-      console.error('saveTransferRemainingBalance update error:', updateError);
+    if(error){
+      console.error('saveTransferRemainingBalance UPDATE:', error);
       showToast('تعذر حفظ رصيد FTTH في قاعدة البيانات');
       return;
     }
 
-    // إذا لم يكن السجل موجودًا، ننشئه.
-    const { data: checkData, error: checkError } = await db
+    /* نتأكد أن السجل موجود؛ وإذا لم يكن موجودًا ننشئه. */
+    const { data: row, error: readError } = await db
       .from('app_settings')
-      .select('id,setting_key')
+      .select('id,setting_key,setting_value')
       .eq('setting_key', TRANSFER_REMAINING_BALANCE_SETTING_KEY)
       .maybeSingle();
 
-    if(checkError){
-      console.error('saveTransferRemainingBalance check error:', checkError);
-      // التحديث نجح، لذلك لا نعتبر فشل القراءة بعده فشلًا في الحفظ.
-    }else if(!checkData){
+    if(readError){
+      console.warn('saveTransferRemainingBalance READ:', readError);
+      /* التحديث نفسه نجح، لذلك لا نفشل الحفظ بسبب القراءة فقط. */
+    }else if(!row){
       const { error: insertError } = await db
         .from('app_settings')
         .insert({
@@ -9945,8 +9689,8 @@ async function saveTransferRemainingBalance(){
         });
 
       if(insertError){
-        console.error('saveTransferRemainingBalance insert error:', insertError);
-        showToast('تعذر إنشاء إعداد رصيد FTTH في قاعدة البيانات');
+        console.error('saveTransferRemainingBalance INSERT:', insertError);
+        showToast('تعذر إنشاء رصيد FTTH في قاعدة البيانات');
         return;
       }
     }
@@ -9958,7 +9702,7 @@ async function saveTransferRemainingBalance(){
     showToast('تم حفظ رصيد FTTH بنجاح');
 
   }catch(error){
-    console.error('saveTransferRemainingBalance exception:', error);
+    console.error('saveTransferRemainingBalance EXCEPTION:', error);
     showToast('تعذر حفظ رصيد FTTH في قاعدة البيانات');
   }
 }
@@ -10366,8 +10110,7 @@ function exportListToPdf(type){
   const title = isDebt ? 'قائمة الديون' : 'قائمة مبالغ الترحيل';
   const amountLabel = isDebt ? 'مبلغ الدين' : 'مبلغ الترحيل';
   const total = list.reduce((sum,item)=> sum + Number(item.amount || 0),0);
-  const remainingBalance = isDebt ? '0' : getTransferRemainingBalance();
-  const showRemainingInPdf = !isDebt && getTransferRemainingBalanceVisible();
+  const remainingBalance = isDebt ? 0 : getTransferRemainingBalance();
   const now = new Date().toLocaleString('ar-IQ');
   const rowsHtml = list.map((item,index)=>`
     <tr>
@@ -10392,14 +10135,14 @@ function exportListToPdf(type){
       <div class="pdf-summary">
         <div class="pdf-stat"><span class="pdf-stat-label">عدد السجلات</span><span class="pdf-stat-value">${list.length}</span></div>
         <div class="pdf-stat"><span class="pdf-stat-label">إجمالي المبالغ</span><span class="pdf-stat-value">${formatDebtAmount(total)} د.ع</span></div>
-        ${showRemainingInPdf ? `<div class="pdf-stat"><span class="pdf-stat-label">الرصيد المتبقي</span><span class="pdf-stat-value">${formatMoneyText(remainingBalance)} د.ع</span></div>` : ''}
+        ${!isDebt ? `<div class="pdf-stat"><span class="pdf-stat-label">الرصيد المتبقي</span><span class="pdf-stat-value">${formatDebtAmount(remainingBalance)} د.ع</span></div>` : ''}
       </div>
       <table>
         <thead><tr><th>#</th><th>الاسم</th><th>المنطقة</th><th>${amountLabel} (دينار عراقي)</th><th>الملاحظات</th></tr></thead>
         <tbody>${rowsHtml || '<tr><td colspan="5">لا توجد بيانات</td></tr>'}</tbody>
       </table>
       <div class="pdf-total">إجمالي ${isDebt ? 'الديون' : 'مبالغ الترحيل'}: ${formatDebtAmount(total)} دينار عراقي</div>
-      ${showRemainingInPdf ? `<div class="pdf-remaining">رصيد FTTH المتبقي: ${formatMoneyText(remainingBalance)} دينار عراقي</div>` : ''}
+      ${!isDebt ? `<div class="pdf-remaining">رصيد FTTH المتبقي: ${formatDebtAmount(remainingBalance)} دينار عراقي</div>` : ''}
       <div class="pdf-footer">OMAR FTTH — تم إنشاء هذا التقرير إلكترونياً</div>
     </div>
   `;
@@ -10529,32 +10272,6 @@ if(exportTransfersPdfBtn){
 const saveTransferRemainingBalanceBtn = $('saveTransferRemainingBalanceBtn');
 if(saveTransferRemainingBalanceBtn){
   saveTransferRemainingBalanceBtn.addEventListener('click',saveTransferRemainingBalance);
-}
-
-const clearTransferRemainingBalanceBtn = $('clearTransferRemainingBalanceBtn');
-if(clearTransferRemainingBalanceBtn){
-  clearTransferRemainingBalanceBtn.addEventListener('click', async ()=>{
-    const input = $('transferRemainingBalance');
-    if(input) input.value = '';
-    transferRemainingBalance = '0';
-    if(input) input.value = '';
-    try{
-      await saveTransferBalanceSetting(TRANSFER_REMAINING_BALANCE_SETTING_KEY, '0');
-      localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, '0');
-      updateTransferRemainingBalanceDisplay();
-      showToast('تم حذف رصيد FTTH وتصفيره على الهاتف والكمبيوتر');
-    }catch(error){
-      console.error('clearTransferRemainingBalance:', error);
-      localStorage.setItem(TRANSFER_REMAINING_BALANCE_KEY, '0');
-      updateTransferRemainingBalanceDisplay();
-      showToast('تم تصفير الرصيد على الجهاز وتعذرت المزامنة');
-    }
-  });
-}
-
-const saveTransferRemainingBalanceSettingsBtn = $('saveTransferRemainingBalanceSettingsBtn');
-if(saveTransferRemainingBalanceSettingsBtn){
-  saveTransferRemainingBalanceSettingsBtn.addEventListener('click',saveTransferRemainingBalanceSettings);
 }
 
 const transferRemainingBalanceInput = $('transferRemainingBalance');
@@ -10999,7 +10716,6 @@ async function initializeAppData(){
     await loadRows();
     await loadDebts();
     await loadTransferRemainingBalance();
-    await loadTransferRemainingBalanceSettings();
     await loadActivityLogs();
 
     /*
