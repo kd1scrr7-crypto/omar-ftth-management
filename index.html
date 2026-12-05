@@ -12179,6 +12179,49 @@ img,svg,video{max-width:100%}
     if(bounds?.isValid()) map.fitBounds(bounds, {padding:[24,24], maxZoom:18});
   }
 
+  function addSatelliteLayer(L){
+    const tileRoot = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile';
+    const satelliteLayer = L.GridLayer.extend({
+      createTile(coords, done){
+        const tile = document.createElement('canvas');
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+        const context = tile.getContext('2d');
+        const image = new Image();
+
+        function loadTile(level){
+          const scale = 2 ** (coords.z - level);
+          const x = Math.floor(coords.x / scale);
+          const y = Math.floor(coords.y / scale);
+          image.onload = () => {
+            const width = image.naturalWidth / scale;
+            const height = image.naturalHeight / scale;
+            context.drawImage(image, (coords.x - x * scale) * width, (coords.y - y * scale) * height,
+              width, height, 0, 0, size.x, size.y);
+            done(null, tile);
+          };
+          image.onerror = () => {
+            if(level > 12){
+              loadTile(level - 1);
+            }else{
+              done(new Error('Satellite imagery unavailable'), tile);
+            }
+          };
+          image.src = `${tileRoot}/${level}/${y}/${x}?blankTile=false`;
+        }
+
+        loadTile(coords.z);
+        return tile;
+      }
+    });
+    new satelliteLayer({
+      maxNativeZoom:19,
+      maxZoom:21,
+      attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    }).addTo(map);
+  }
+
   async function showZone(){
     const version = ++loadVersion;
     const data = files[zone];
@@ -12196,9 +12239,7 @@ img,svg,video{max-width:100%}
       if(version !== loadVersion) return;
       if(!map){
         map = L.map(canvas, {attributionControl:true, maxZoom:21});
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxNativeZoom:16, maxZoom:21, attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-        }).addTo(map);
+        addSatelliteLayer(L);
         geometry = L.geoJSON(null, {
           style: {color:'#facc15', weight:2, fillOpacity:.12},
           pointToLayer: (_, latLng) => L.circleMarker(latLng, {
