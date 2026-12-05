@@ -5630,6 +5630,12 @@ class="section">
 <div class="stat-note">اضغط لعرض الديون</div>
 </div>
 
+<button id="dashboardAgentsCard" class="stat-card" type="button">
+  <span class="stat-label">الوكلاء</span>
+  <span id="dashboardAgentsCount" class="stat-value">0</span>
+  <span class="stat-note">عرض الوكلاء</span>
+</button>
+
 </div>
 
 <div class="card global-search-card">
@@ -5666,6 +5672,16 @@ class="zone-grid">
 
 </section>
 
+<section id="agentsSection" class="section hidden">
+  <div class="card">
+    <div class="card-title">
+      <h3>الوكلاء</h3>
+      <button id="agentsBackToDashboard" type="button" class="global-result-btn">اللوحة الرئيسية</button>
+    </div>
+    <div id="agentsDirectory" class="agents-directory"></div>
+  </div>
+</section>
+
 <section id="allSubscribersSection" class="section hidden">
 
 <div class="card all-subscribers-card">
@@ -5673,8 +5689,9 @@ class="zone-grid">
 <div class="card-title all-subscribers-header">
 
 <div>
-<h3>جميع المشتركين</h3>
-<div class="all-subscribers-subtitle">جميع المشتركين في المنطقتين</div>
+<h3 id="allSubscribersHeading">جميع المشتركين</h3>
+<div id="allSubscribersSubtitle" class="all-subscribers-subtitle">جميع المشتركين في المنطقتين</div>
+<button id="subscribersBackToAgents" type="button" class="global-result-btn" hidden>رجوع إلى الوكلاء</button>
 </div>
 
 <span id="allSubscribersCount" class="all-subscribers-count">0 مشترك</span>
@@ -5858,6 +5875,20 @@ class="search-results">
 
 <style>
 .subscriber-agent{margin-top:3px;font-size:.85em;font-weight:600;overflow-wrap:anywhere;}
+.app .dashboard-stats-v2{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+#dashboardAgentsCard{font:inherit;text-align:start;cursor:pointer;}
+#dashboardAgentsCard > span{display:block;}
+#dashboardAgentsCard:focus-visible,.agents-directory button:focus-visible{outline:3px solid #1677d2;outline-offset:3px;}
+.agents-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;}
+.agents-directory button{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:#f1f7ff;color:#173b6d;border:1px solid #bfd6f2;border-radius:12px;
+  font:inherit;font-weight:700;text-align:start;padding:12px;cursor:pointer;overflow-wrap:anywhere;}
+.agents-directory button:hover{background:#e2efff;}
+.agents-directory button small{flex-shrink:0;}
+#subscribersBackToAgents{margin-top:8px;}
+@media(max-width:700px){
+  .app .dashboard-stats-v2{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
 #searchResults .result-item .subscriber-agent,.global-result .subscriber-agent{color:#1e3a5f;font-size:.9em;font-weight:700;}
 </style>
 
@@ -7011,6 +7042,7 @@ html;
 function updateDashboard(){
 
 updateZoneStats();
+renderAgentsDirectory();
 
 }
 
@@ -7976,6 +8008,30 @@ renderDetails();
 }
 
 
+let selectedSubscriberAgent = '';
+
+function renderAgentsDirectory(){
+  const agents = new Map();
+  for(const row of rows){
+    const name = cleanText(row.agent_name);
+    if(name) agents.set(name, (agents.get(name) ?? 0) + 1);
+  }
+
+  $('dashboardAgentsCount').textContent = agents.size;
+  $('agentsDirectory').innerHTML = agents.size
+    ? [...agents].sort(([a], [b]) => a.localeCompare(b, 'ar')).map(([name, count]) => `
+        <button type="button" data-subscriber-agent="${esc(name)}">
+          <span>${esc(name)}</span>
+          <small>${count} مشترك</small>
+        </button>`).join('')
+    : '<div class="all-subs-empty">لا يوجد وكلاء مسجلون بعد.</div>';
+}
+
+function openAgentsDirectory(){
+  renderAgentsDirectory();
+  showSection('agentsSection');
+}
+
 function renderAllSubscribers(query=''){
 
 const container = $('allSubscribersResults');
@@ -7988,6 +8044,10 @@ return;
 const q = cleanText(query).toLowerCase();
 
 const results = rows.filter(item => {
+
+if(selectedSubscriberAgent && cleanText(item.agent_name) !== selectedSubscriberAgent){
+  return false;
+}
 
 if(!q){
 return true;
@@ -8110,7 +8170,11 @@ ${esc(port)}
 
 }
 
-function openAllSubscribers(){
+function openAllSubscribers(agent = ''){
+selectedSubscriberAgent = agent;
+$('allSubscribersHeading').textContent = agent || 'جميع المشتركين';
+$('allSubscribersSubtitle').textContent = agent ? 'المشتركون المسجلون على هذا الوكيل' : 'جميع المشتركين في المنطقتين';
+$('subscribersBackToAgents').hidden = !agent;
 
 showSection('allSubscribersSection');
 
@@ -8542,6 +8606,7 @@ async function importSubscriberAgents(data){
   }
 
   renderDetails();
+  renderAgentsDirectory();
   renderAllSubscribers($('allSubscribersSearch').value);
   searchSubs();
   const errorNote = errorCode ? ` (${errorCode})` : '';
@@ -10658,11 +10723,14 @@ $('searchBtn')
 searchSubs
 );
 
-$('totalSubscribersCard')
-.addEventListener(
-'click',
-openAllSubscribers
-);
+$('totalSubscribersCard').addEventListener('click', () => openAllSubscribers());
+$('dashboardAgentsCard').addEventListener('click', openAgentsDirectory);
+$('agentsBackToDashboard').addEventListener('click', () => showSection('dashboardSection'));
+$('subscribersBackToAgents').addEventListener('click', openAgentsDirectory);
+$('agentsDirectory').addEventListener('click', event => {
+  const button = event.target.closest('[data-subscriber-agent]');
+  if(button) openAllSubscribers(button.dataset.subscriberAgent);
+});
 
 $('allSubscribersSearch')
 .addEventListener(
