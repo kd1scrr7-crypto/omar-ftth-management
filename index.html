@@ -5471,8 +5471,6 @@ tr:nth-child(even){background:rgba(11,53,99,.35) !important}
 
 <h2>OMAR FTTH</h2>
 
-<p>الوكيل عمر لازم</p>
-
 <div class="login-divider" aria-hidden="true">
 <span class="login-divider-icon">⌁</span>
 </div>
@@ -12795,4 +12793,63 @@ img,svg,video{max-width:100%}
 .login-error{background:#35151e!important;color:#ffc5ce!important;border-color:#9e4154!important}
 @media(max-width:700px){.login-page{padding:68px 13px 36px!important}.login-box{max-width:520px;padding:27px 20px 22px!important}.tech-laptop{width:255px;height:150px;bottom:2%;opacity:.38}.tech-screen{height:125px;padding:9px 11px}.tech-code{font-size:8px;line-height:1.7}.tech-coin{width:43px;height:43px;font-size:21px}.coin-btc{top:9%;left:5%}.coin-eth{top:18%;right:5%}.coin-usdt{bottom:12%;right:8%}.tech-orbit{bottom:5%;width:320px}.orbit-two{width:390px;bottom:3%}}
 
+
+/* Ivory login palette */
+#loginPage {
+  background: radial-gradient(ellipse at 50% 100%, #eae0d0, transparent 64%), #f5f0e7 !important;
+}
+#loginPage::before {
+  opacity: .75 !important;
+  background-image: linear-gradient(#cbbca64d 1px, transparent 1px),
+    linear-gradient(90deg, #cbbca64d 1px, transparent 1px) !important;
+  background-size: 42px 42px !important;
+  mask-image: none;
+}
+#loginPage::after {
+  background: linear-gradient(transparent, #e2d5c366) !important;
+  filter: none !important;
+}
+#loginPage .login-box {
+  color: #123d60 !important;
+  background: #fffdf8 !important;
+  border-color: #15516c !important;
+  box-shadow: 0 14px 38px #40392b26 !important;
+}
+#loginPage .login-box h2 {
+  color: #123d60 !important;
+  text-shadow: none !important;
+}
+#loginPage .login-divider { color: #18717a; }
+#loginPage .form-group input {
+  color: #102d44 !important;
+  background: #edf8f7 !important;
+  border-color: #8bb6bc !important;
+  box-shadow: none !important;
+}
+#loginPage .form-group input::placeholder { color: #456476 !important; }
+#loginPage .form-group input:focus {
+  border-color: #167681 !important;
+  box-shadow: 0 0 0 3px #16768126 !important;
+}
+#loginPage .form-group input:-webkit-autofill {
+  -webkit-text-fill-color: #102d44;
+  box-shadow: 0 0 0 1000px #edf8f7 inset !important;
+}
+#loginPage .login-input-icon,
+#loginPage .password-toggle { color: #08777c !important; }
+#loginPage .login-btn {
+  color: #fff !important;
+  background: linear-gradient(100deg, #075477, #123d60) !important;
+  border-color: #164d67 !important;
+  box-shadow: 0 6px 16px #123d6030 !important;
+}
+#loginPage .login-signature { color: #123d60 !important; }
+#loginPage .tech-coin {
+  color: #12646e;
+  border-color: #167781;
+  background: #e3f3ef;
+  box-shadow: 0 3px 14px #1677812b;
+  text-shadow: none;
+}
+#loginPage .tech-orbit { border-color: #16778124; }
 </style>
