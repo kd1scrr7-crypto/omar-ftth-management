@@ -6601,6 +6601,12 @@ type="text">
 
 </div>
 
+<div class="form-group">
+  <label for="editAgent">اسم الوكيل</label>
+  <input id="editAgent" type="text" autocomplete="off" list="editAgentOptions">
+  <datalist id="editAgentOptions"></datalist>
+</div>
+
 <div class="modal-actions">
 
 <button
@@ -7809,6 +7815,14 @@ item.phone ||
 item.phone_number ||
 '';
 
+$('editAgent').value = cleanText(item.agent_name);
+const agentNames = new Set(rows.map(row => cleanText(row.agent_name)).filter(Boolean));
+$('editAgentOptions').replaceChildren(...[...agentNames].sort((a,b) => a.localeCompare(b,'ar')).map(name => {
+  const option = document.createElement('option');
+  option.value = name;
+  return option;
+}));
+
 const select =
 $('editSlot');
 
@@ -7853,126 +7867,78 @@ $('editModal')
 }
 
 async function saveEdit(){
+  const button = $('saveEditBtn');
+  const id = editingId;
+  if(!id || button.disabled) return;
 
-if(!editingId){
-return;
-}
+  const item = rows.find(row => String(row.id) === String(id));
+  if(!item) return;
 
-const name =
-cleanText(
-$('editName').value
-);
+  const name = cleanText($('editName').value);
+  const phone = cleanText($('editPhone').value);
+  const agent = cleanText($('editAgent').value);
+  const slot = normalizeSlot($('editSlot').value);
+  if(!name){
+    showToast('أدخل اسم المشترك');
+    return;
+  }
 
-const phone =
-cleanText(
-$('editPhone').value
-);
+  const changes = {};
+  if(name !== cleanText(item.subscriber_name || item.name)) changes.subscriber_name = name;
+  if(phone !== cleanText(item.phone || item.phone_number)) changes.phone = phone || null;
+  if(agent !== cleanText(item.agent_name)) changes.agent_name = agent || null;
+  if(slot !== Number(item.slot_number)){
+    const occupied = rows.some(row =>
+      String(row.id) !== String(id) &&
+      normalizeZone(row.zone) === normalizeZone(item.zone) &&
+      Number(row.fat_number) === Number(item.fat_number) &&
+      Number(row.slot_number) === slot
+    );
+    if(occupied){
+      showToast('الفتحة المحددة مشغولة بمشترك آخر');
+      return;
+    }
+    changes.slot_number = slot;
+  }
 
-const slot =
-normalizeSlot(
-$('editSlot').value
-);
+  if(!Object.keys(changes).length){
+    showToast('لا توجد تعديلات للحفظ');
+    return;
+  }
 
-if(!name){
+  button.disabled = true;
+  try{
+    const {data, error} = await db.from('subscribers')
+      .update(changes).eq('id', id).select('id').maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error('Subscriber update was not confirmed');
+  }catch(error){
+    console.error('saveEdit:', error);
+    showToast('فشل حفظ التعديل');
+    return;
+  }finally{
+    button.disabled = false;
+  }
 
-showToast(
-'أدخل اسم المشترك'
-);
+  Object.assign(item, changes);
+  $('editModal').classList.add('hidden');
+  editingId = null;
+  showToast('تم حفظ التعديل بنجاح');
 
-return;
+  if(!await loadRows()){
+    updateDashboard();
+    renderFats();
+  }
+  renderDetails();
+  renderAllSubscribers($('allSubscribersSearch').value);
+  searchSubs();
+  const globalSearch = $('globalSearchInput');
+  if(globalSearch.value) globalSearch.dispatchEvent(new Event('input'));
 
-}
-
-const item =
-rows.find(
-r =>
-String(r.id) ===
-String(editingId)
-);
-
-if(!item){
-return;
-}
-
-const conflict =
-rows.find(
-r =>
-String(r.id) !==
-String(editingId) &&
-normalizeZone(r.zone) ===
-normalizeZone(item.zone) &&
-Number(r.fat_number) ===
-Number(item.fat_number) &&
-Number(r.slot_number) ===
-Number(slot)
-);
-
-if(conflict){
-
-showToast(
-'الفتحة المحددة مشغولة بمشترك آخر'
-);
-
-return;
-
-}
-
-const {
-error
-} =
-await db
-.from('subscribers')
-.update({
-
-subscriber_name:name,
-
-phone:
-phone || null,
-
-slot_number:slot
-
-})
-.eq(
-'id',
-editingId
-);
-
-if(error){
-
-console.error(error);
-
-showToast(
-'فشل حفظ التعديل'
-);
-
-return;
-
-}
-
-$('editModal')
-.classList.add(
-'hidden'
-);
-
-editingId =
-null;
-
-showToast(
-'تم حفظ التعديل بنجاح'
-);
-
-await logActivity('تعديل مشترك', `${name} — ${normalizeZone(item.zone)} — FAT${item.fat_number} — الفتحة ${slot}`);
-
-await loadRows();
-
-if(
-selectedFat
-){
-
-renderDetails();
-
-}
-
+  const activity = Object.hasOwn(changes, 'agent_name')
+    ? `${name} — الوكيل: ${agent || 'بدون وكيل'}`
+    : `${name} — ${normalizeZone(item.zone)} — FAT${item.fat_number} — الفتحة ${slot}`;
+  await logActivity('تعديل مشترك', activity);
 }
 
 async function deleteSub(id){
