@@ -9508,7 +9508,7 @@ function autoSelectDebtZone(){
   }
 }
 
-async function loadDebts(){
+async function loadDebts({migrateLocal = true} = {}){
   const [
     {data, error},
     {data: transferData, error: transferError}
@@ -9520,10 +9520,11 @@ async function loadDebts(){
   if(error){
     console.error('loadDebts:', error);
     showToast('تعذر تحميل الديون من قاعدة البيانات');
+    if(!migrateLocal) return false;
     debts = [];
     renderDebts();
     renderTransfers();
-    return;
+    return false;
   }
 
   debts = (data || []).map(item => ({
@@ -9537,7 +9538,7 @@ async function loadDebts(){
 
   if(transferError){
     console.error('loadTransfers:', transferError);
-    transfers = [];
+    if(migrateLocal) transfers = [];
     showToast('تعذر تحميل مبالغ الترحيل من قاعدة البيانات');
   }else{
     transfers = (transferData || []).map(item => ({
@@ -9556,7 +9557,7 @@ async function loadDebts(){
      يتم رفعها إلى Supabase حتى لا تضيع البيانات الحالية.
   */
   if(
-    debts.length === 0 &&
+    migrateLocal && debts.length === 0 &&
     !localStorage.getItem(DEBTS_MIGRATION_KEY)
   ){
     try{
@@ -9622,6 +9623,7 @@ async function loadDebts(){
   renderDebts();
   renderDebtSearch();
   renderTransfers();
+  return !transferError;
 }
 
 function getSubscriberPhoneForDebt(debt){
@@ -9999,7 +10001,7 @@ async function loadTransferRemainingBalance(){
     if(error) throw error;
     if(!data){
       status.textContent = 'لم تُرجع قاعدة البيانات سجل رصيد FTTH.';
-      return;
+      return false;
     }
 
     const remoteValue = data.setting_value == null
@@ -10007,13 +10009,15 @@ async function loadTransferRemainingBalance(){
       : normalizeMoneyText(String(data.setting_value));
     if(remoteValue === null || String(data.setting_value).trim() === ''){
       status.textContent = 'قيمة رصيد FTTH في قاعدة البيانات غير صالحة.';
-      return;
+      return false;
     }
 
     applyTransferRemainingBalance(remoteValue);
     status.textContent = '';
+    return true;
   }catch(error){
     reportTransferRemainingBalanceError('تعذّر تحميل', error);
+    return false;
   }
 }
 
@@ -12036,7 +12040,47 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     }
   }
 
-  qs('refreshProgramBtn').addEventListener('click', () => window.location.reload());
+  async function refreshProgramData(){
+    const button = qs('refreshProgramBtn');
+    if(button.disabled) return;
+    if(!navigator.onLine){
+      checkServer();
+      showToast('تعذّر تحديث البيانات، لا يوجد اتصال بالإنترنت');
+      return;
+    }
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try{
+      const subscribersOk = await loadRows();
+      const [debtsOk, balanceOk] = await Promise.all([
+        loadDebts({migrateLocal:false}),
+        loadTransferRemainingBalance()
+      ]);
+
+      if(subscribersOk){
+        renderZones();
+        renderDetails();
+        renderAllSubscribers(qs('allSubscribersSearch').value);
+        searchSubs();
+        if(qs('globalSearchInput').value) runGlobalSearch();
+      }
+
+      const section = document.querySelector('.section:not(.hidden)')?.id;
+      if(section === 'activitySection') await loadActivityLogs();
+      if(section === 'subscriberChangesSection') await loadSubscriberChanges();
+      if(subscribersOk && debtsOk && balanceOk) showToast('تم تحديث البيانات');
+    }catch(error){
+      console.error('refreshProgramData:', error);
+      showToast('تعذّر تحديث البيانات');
+    }finally{
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      checkServer();
+    }
+  }
+
+  qs('refreshProgramBtn').addEventListener('click', refreshProgramData);
   window.addEventListener('offline', checkServer);
   window.addEventListener('online', () => {
     if(!app.classList.contains('hidden')) checkServer();
