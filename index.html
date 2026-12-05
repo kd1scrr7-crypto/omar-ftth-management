@@ -5636,6 +5636,12 @@ class="section">
   <span class="stat-note">عرض الوكلاء</span>
 </button>
 
+<button id="dashboardMapsCard" class="stat-card" type="button">
+  <span class="stat-label">خرائط المناطق</span>
+  <span class="stat-value">2</span>
+  <span class="stat-note">عرض الخرائط</span>
+</button>
+
 </div>
 
 <div class="card global-search-card">
@@ -5670,6 +5676,31 @@ class="zone-grid">
 
 </div>
 
+</section>
+
+<section id="zoneMapsSection" class="section hidden">
+  <div class="card">
+    <div class="card-title">
+      <h3>خرائط المناطق</h3>
+      <button id="mapsBack" class="global-result-btn" type="button">اللوحة الرئيسية</button>
+    </div>
+    <div class="zone-map-controls" id="zoneMapChoices">
+      <button class="global-result-btn" type="button" data-map-zone="FNS0281-3" aria-pressed="true">FNS0281-3</button>
+      <button class="global-result-btn" type="button" data-map-zone="FNS0284-3" aria-pressed="false">FNS0284-3</button>
+    </div>
+    <div class="zone-map-controls">
+      <label for="zoneMapFile">ملف KML للمنطقة المختارة</label>
+      <input id="zoneMapFile" type="file" accept=".kml,application/vnd.google-earth.kml+xml">
+    </div>
+    <p id="zoneMapStatus" role="status"></p>
+    <div id="zoneMapTools" class="zone-map-controls" hidden>
+      <button id="zoneMapFit" class="global-result-btn" type="button">عرض كامل المنطقة</button>
+      <button id="zoneMapMeasure" class="global-result-btn" type="button" aria-pressed="false">قياس المسافة</button>
+      <button id="zoneMapClear" class="global-result-btn" type="button">مسح القياس</button>
+      <output id="zoneMapDistance" aria-live="polite"></output>
+    </div>
+    <div id="zoneMapCanvas" hidden aria-label="خريطة المنطقة"></div>
+  </div>
 </section>
 
 <section id="agentsSection" class="section hidden">
@@ -12003,6 +12034,242 @@ img,svg,video{max-width:100%}
 }
 </style>
 
+<style>
+@media(min-width:1001px){.app .dashboard-stats-v2{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+#dashboardMapsCard{font:inherit;text-align:start;cursor:pointer}
+#dashboardMapsCard > span{display:block}
+.zone-map-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#zoneMapsSection [hidden]{display:none!important}
+#zoneMapsSection [aria-pressed="true"]{background:#1557a4;color:#fff}
+#zoneMapStatus,#zoneMapDistance{color:inherit;overflow-wrap:anywhere}
+#zoneMapCanvas{height:clamp(300px,57vh,680px);border-radius:12px;overflow:hidden;isolation:isolate;color:#132e51}
+#zoneMapCanvas .leaflet-control-attribution{direction:ltr}
+#zoneMapCanvas.is-measuring{cursor:crosshair}
+</style>
+<script id="ftth-zone-maps">
+(() => {
+  const byId = id => document.getElementById(id);
+  const canvas = byId('zoneMapCanvas');
+  const choices = byId('zoneMapChoices');
+  const status = byId('zoneMapStatus');
+  const files = new Map();
+  let zone = 'FNS0281-3';
+  let loadVersion = 0;
+  let leafletLoading;
+  let map, geometry, measurement;
+  let measuring = false;
+  let points = [];
+
+  function loadLeaflet(){
+    if(window.L) return Promise.resolve(window.L);
+    if(!leafletLoading){
+      const root = 'https://unpkg.com/leaflet@1.9.4/dist/';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = root + 'leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = 'anonymous';
+      const script = document.createElement('script');
+      script.src = root + 'leaflet.js';
+      script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      script.crossOrigin = 'anonymous';
+      leafletLoading = Promise.all([css, script].map(asset => new Promise((resolve, reject) => {
+        asset.onload = resolve;
+        asset.onerror = reject;
+        document.head.append(asset);
+      }))).then(() => window.L).catch(error => {
+        css.remove();
+        script.remove();
+        leafletLoading = null;
+        throw error;
+      });
+    }
+    return leafletLoading;
+  }
+
+  function children(node, tag){
+    return Array.from(node.children).filter(child => child.localName === tag);
+  }
+
+  function coordinates(node){
+    const value = children(node, 'coordinates')[0]?.textContent.trim() || '';
+    return value.split(/\s+/).filter(Boolean).map(tuple => {
+      const fields = tuple.split(',');
+      const [lng, lat] = fields.map(Number);
+      if(!fields[0] || !fields[1] || !Number.isFinite(lng) || !Number.isFinite(lat)
+        || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new Error('إحداثيات غير صالحة');
+      return [lng, lat];
+    });
+  }
+
+  function parseKml(text){
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if(doc.documentElement.localName !== 'kml' || doc.getElementsByTagName('parsererror').length){
+      throw new Error('تعذّر قراءة ملف KML.');
+    }
+    const features = [];
+    for(const mark of doc.getElementsByTagNameNS('*', 'Placemark')){
+      const fat = Array.from(mark.getElementsByTagNameNS('*', 'SimpleData'))
+        .find(field => field.getAttribute('name') === 'fat')?.textContent.trim();
+      const label = children(mark, 'name')[0]?.textContent.trim() || fat || '';
+      for(const shape of mark.getElementsByTagNameNS('*', '*')){
+        const type = shape.localName;
+        let coords;
+        if(type === 'Point'){
+          coords = coordinates(shape)[0];
+        }else if(type === 'LineString'){
+          const line = coordinates(shape);
+          if(line.length >= 2) coords = line;
+        }else if(type === 'Polygon'){
+          const outer = children(shape, 'outerBoundaryIs')[0];
+          const rings = [outer, ...children(shape, 'innerBoundaryIs')].filter(Boolean)
+            .flatMap(boundary => children(boundary, 'LinearRing'))
+            .map(coordinates);
+          if(outer && rings.length && rings.every(ring => ring.length >= 4)) coords = rings;
+        }
+        if(coords) features.push({type:'Feature', properties:{label}, geometry:{type, coordinates:coords}});
+      }
+    }
+    if(!features.length) throw new Error('ملف KML لا يحتوي على نقاط أو حدود أو مسارات قابلة للعرض.');
+    return {type:'FeatureCollection', features};
+  }
+
+  function clearMeasurement(){
+    points = [];
+    measurement?.clearLayers();
+    byId('zoneMapDistance').textContent = measuring ? 'اختر نقطتين أو أكثر على الخريطة.' : '';
+  }
+
+  function setMeasuring(value){
+    measuring = value;
+    byId('zoneMapMeasure').setAttribute('aria-pressed', String(value));
+    byId('zoneMapMeasure').textContent = value ? 'إنهاء القياس' : 'قياس المسافة';
+    canvas.classList.toggle('is-measuring', value);
+  }
+
+  function showMeasurement(L, location){
+    if(!measuring) return;
+    points.push(location);
+    measurement.clearLayers();
+    const style = {color:'#be123c', weight:3, interactive:false};
+    for(const point of points) L.circleMarker(point, {...style, radius:5, fillOpacity:1}).addTo(measurement);
+    if(points.length < 2) return;
+    L.polyline(points, style).addTo(measurement);
+    const total = points.slice(1).reduce((sum, point, index) => sum + map.distance(points[index], point), 0);
+    byId('zoneMapDistance').textContent = `المسافة: ${total.toLocaleString('ar-IQ', {maximumFractionDigits:1})} متر`;
+  }
+
+  function fitMap(){
+    const bounds = geometry?.getBounds();
+    if(bounds?.isValid()) map.fitBounds(bounds, {padding:[24,24], maxZoom:18});
+  }
+
+  async function showZone(){
+    const version = ++loadVersion;
+    let data = files.get(zone);
+    if(!data){
+      try{
+        const saved = localStorage.getItem('ftth-zone-kml:' + zone);
+        if(saved){
+          data = parseKml(saved);
+          files.set(zone, data);
+        }
+      }catch(error){ console.warn('KML cache:', error); }
+    }
+    setMeasuring(false);
+    clearMeasurement();
+    geometry?.clearLayers();
+    canvas.hidden = !data;
+    byId('zoneMapTools').hidden = true;
+    if(!data){
+      status.textContent = `اختر ملف KML الخاص بمنطقة ${zone} لعرض الخريطة على هذا الجهاز.`;
+      return;
+    }
+
+    status.textContent = 'جارٍ فتح الخريطة…';
+    try{
+      const L = await loadLeaflet();
+      if(version !== loadVersion) return;
+      if(!map){
+        map = L.map(canvas, {attributionControl:true, maxZoom:21});
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxNativeZoom:19, maxZoom:21, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        geometry = L.geoJSON(null, {
+          style: {color:'#0756ac', weight:2, fillOpacity:.16},
+          pointToLayer: (_, latLng) => L.circleMarker(latLng, {
+            radius:6, color:'#fff', weight:2, fillColor:'#0756ac', fillOpacity:1, bubblingMouseEvents:true
+          }),
+          onEachFeature: (feature, layer) => {
+            if(!feature.properties.label) return;
+            layer.on('click', event => {
+              if(measuring) return;
+              const name = document.createElement('span');
+              name.textContent = feature.properties.label;
+              L.popup().setLatLng(event.latlng).setContent(name).openOn(map);
+            });
+          }
+        }).addTo(map);
+        measurement = L.layerGroup().addTo(map);
+        map.on('click', event => showMeasurement(L, event.latlng));
+      }
+
+      map.closePopup();
+      geometry.addData(data);
+      map.invalidateSize();
+      fitMap();
+      byId('zoneMapTools').hidden = false;
+      status.textContent = zone;
+    }catch(error){
+      if(version !== loadVersion) return;
+      canvas.hidden = true;
+      status.textContent = 'تعذّر فتح عارض الخريطة. تحقّق من الاتصال ثم افتح المنطقة مرة ثانية.';
+      console.error('Zone maps:', error);
+    }
+  }
+
+  byId('dashboardMapsCard').addEventListener('click', () => {
+    showSection('zoneMapsSection');
+    showZone();
+  });
+  byId('mapsBack').addEventListener('click', () => showSection('dashboardSection'));
+  choices.addEventListener('click', event => {
+    const button = event.target.closest('[data-map-zone]');
+    if(!button) return;
+    zone = button.dataset.mapZone;
+    for(const item of choices.querySelectorAll('[data-map-zone]')){
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+    showZone();
+  });
+  byId('zoneMapFile').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if(!file) return;
+    event.target.value = '';
+    const targetZone = zone;
+    try{
+      const text = await file.text();
+      files.set(targetZone, parseKml(text));
+      try{ localStorage.setItem('ftth-zone-kml:' + targetZone, text); }
+      catch(error){ console.warn('KML cache:', error); }
+      if(zone === targetZone) await showZone();
+    }catch(error){
+      if(zone === targetZone) status.textContent = error.message || 'تعذّر فتح ملف KML.';
+    }
+  });
+  byId('zoneMapFit').addEventListener('click', fitMap);
+  byId('zoneMapMeasure').addEventListener('click', () => {
+    setMeasuring(!measuring);
+    if(measuring){
+      map?.closePopup();
+      clearMeasurement();
+    }else if(points.length < 2){
+      clearMeasurement();
+    }
+  });
+  byId('zoneMapClear').addEventListener('click', clearMeasurement);
+})();
+</script>
 </body>
 
 </html>
