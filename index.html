@@ -5342,6 +5342,51 @@ tr:nth-child(even){background:rgba(11,53,99,.35) !important}
 }
 </style>
 
+<style>
+.app-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 8px 12px;
+  border: 1px solid #f6c85f;
+  border-radius: 12px;
+  background: #fff4d4;
+  color: #5e3300;
+  font-size: .875rem;
+}
+.app-notice-label { font-weight: 800; white-space: nowrap; }
+.app-notice-window { flex: 1; min-width: 0; overflow: hidden; text-align: start; }
+.app-notice-message {
+  display: inline-block;
+  margin: 0;
+  white-space: nowrap;
+  min-width: 100%;
+  animation: app-notice-scroll 16s linear infinite;
+}
+@keyframes app-notice-scroll {
+  0%, 15% { transform: translateX(0); }
+  88%, 100% { transform: translateX(100%); }
+}
+.app-notice-toggle {
+  flex-shrink: 0;
+  border: 1px solid #b98329;
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: #5e3300;
+  background: #fffaf0;
+  font: inherit;
+  cursor: pointer;
+}
+.app-notice.is-still .app-notice-message {
+  animation: none;
+  white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-notice-message { animation: none; white-space: normal; }
+  .app-notice-toggle { display: none; }
+}
+</style>
 </head>
 
 <body>
@@ -5605,6 +5650,14 @@ class="mobile-menu">
 </button>
 
 </div>
+
+<aside id="appDataNotice" class="app-notice" aria-label="تنبيه بشأن تعديل البيانات">
+  <span class="app-notice-label">تنبيه</span>
+  <div class="app-notice-window">
+    <p class="app-notice-message">يرجى عدم تعديل بيانات المشتركين أو الوكلاء إلا بعد موافقة الإدارة.</p>
+  </div>
+  <button id="appNoticeToggle" type="button" class="app-notice-toggle">إيقاف الحركة</button>
+</aside>
 
 <section
 id="dashboardSection"
@@ -12272,6 +12325,16 @@ img,svg,video{max-width:100%}
     }
   });
   byId('zoneMapClear').addEventListener('click', clearMeasurement);
+})();
+</script>
+<script>
+(() => {
+  const notice = document.getElementById('appDataNotice');
+  const toggle = document.getElementById('appNoticeToggle');
+  toggle.addEventListener('click', () => {
+    const still = notice.classList.toggle('is-still');
+    toggle.textContent = still ? 'تشغيل الحركة' : 'إيقاف الحركة';
+  });
 })();
 </script>
 </body>
