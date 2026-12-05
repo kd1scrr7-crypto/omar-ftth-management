@@ -11379,7 +11379,6 @@ body{background:#edf3ff;color:#10264d}
 
   function start(){
     updateUiNumbers();
-    renderZoneMap();
     setTimeout(updateUiNumbers,500);
     setTimeout(updateUiNumbers,1200);
     setTimeout(updateUiNumbers,2200);
@@ -11394,7 +11393,6 @@ body{background:#edf3ff;color:#10264d}
     window.loadRows = async function(){
       const result = await originalLoadRows.apply(this,arguments);
       updateUiNumbers();
-      renderZoneMap();
       return result;
     };
   }
