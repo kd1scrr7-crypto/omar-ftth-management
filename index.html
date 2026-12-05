@@ -5856,6 +5856,10 @@ class="search-results">
 
 </section>
 
+<style>
+.subscriber-agent{margin-top:3px;font-size:.85em;font-weight:600;overflow-wrap:anywhere;}
+</style>
+
 <section
 id="excelSection"
 class="section hidden">
@@ -5888,6 +5892,14 @@ class="file-input"
 type="file"
 accept=".xlsx,.xls">
 
+</div>
+
+<div class="excel-box">
+  <h4>استيراد أسماء الوكلاء</h4>
+  <p>اختر ملف Excel يحتوي على الاسم والمنطقة والوكيل لتحديث الوكيل للمشتركين الموجودين.</p>
+  <input id="agentExcelFile" class="file-input" type="file" accept=".xlsx,.xls"
+    aria-label="ملف أسماء الوكلاء">
+  <p id="agentImportResult" role="status"></p>
 </div>
 
 <div class="excel-box">
@@ -7003,30 +7015,22 @@ updateZoneStats();
 
 async function loadRows(){
 
-const {
-data,
-error
-} =
-await db
-.from('subscribers')
-.select('*')
-.order(
-'id',
-{
-ascending:true
-}
-);
+const data = [];
+const pageSize = 500;
+for(let offset = 0; ; offset += pageSize){
+  const {data: page, error} = await db.from('subscribers')
+    .select('*')
+    .order('id', {ascending:true})
+    .range(offset, offset + pageSize - 1);
 
-if(error){
+  if(error){
+    console.error(error);
+    showToast('حدث خطأ أثناء تحميل البيانات');
+    return false;
+  }
 
-console.error(error);
-
-showToast(
-'حدث خطأ أثناء تحميل البيانات'
-);
-
-return;
-
+  data.push(...page);
+  if(page.length < pageSize) break;
 }
 
 rows =
@@ -7059,6 +7063,7 @@ renderFats();
 
 updateDebtNamesList();
 updateTransferNamesList();
+return true;
 
 }
 
@@ -7240,6 +7245,11 @@ block:'center'
 
 }
 
+function subscriberAgentMarkup(item){
+  const agent = cleanText(item.agent_name);
+  return agent ? `<div class="subscriber-agent">الوكيل: ${esc(agent)}</div>` : '';
+}
+
 function renderDetails(){
 
 if(
@@ -7394,6 +7404,7 @@ item.name ||
 )}
 
 </div>
+${subscriberAgentMarkup(item)}
 
 <div class="slot-phone">
 
@@ -8068,6 +8079,7 @@ title="اضغط لعرض بيانات المشترك">
 
 <div class="all-subscriber-name">
 ${esc(name)}
+${subscriberAgentMarkup(item)}
 </div>
 
 <div class="all-subscriber-field">
@@ -8191,6 +8203,7 @@ item.name ||
 )}
 
 </div>
+${subscriberAgentMarkup(item)}
 
 <div class="result-info">
 
@@ -8437,7 +8450,104 @@ await logActivity('تصدير Excel', `تم تصدير ${data.length} مشترك
 
 }
 
-async function importExcel(file){
+const agentImportColumns = {
+  name: ['الاسم','اسم','اسم المشترك','المشترك','name','subscriber_name'],
+  zone: ['المنطقة','منطقة','zone'],
+  agent: ['الوكيل','وكيل','اسم الوكيل','agent','agent_name']
+};
+
+function agentImportKey(name, zone){
+  const normalizedName = cleanText(name).normalize('NFC')
+    .replace(/\s+/g, ' ').toLocaleLowerCase('ar');
+  const normalizedZone = cleanText(zone).toUpperCase()
+    .replace(/\s+/g, '')
+    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) % 16))
+    .replace(/^FNS(281|284)-/, 'FNS0$1-');
+  return normalizedName && normalizedZone
+    ? JSON.stringify([normalizedName, normalizedZone])
+    : '';
+}
+
+async function importSubscriberAgents(data){
+  const status = $('agentImportResult');
+  const report = message => {
+    status.textContent = message;
+    showToast(message);
+  };
+
+  if(!await loadRows()){
+    report('تعذّر تحميل المشتركين لمطابقة أسماء الوكلاء.');
+    return;
+  }
+
+  const subscribers = new Map();
+  for(const row of rows){
+    const key = agentImportKey(row.subscriber_name, row.zone);
+    if(key) subscribers.set(key, subscribers.has(key) ? null : row);
+  }
+
+  const requests = new Map();
+  let skipped = 0;
+  for(const row of data){
+    const key = agentImportKey(
+      getExcelValue(row, agentImportColumns.name),
+      getExcelValue(row, agentImportColumns.zone)
+    );
+    const agent = cleanText(getExcelValue(row, agentImportColumns.agent));
+    if(!key || !agent || !subscribers.get(key)){
+      skipped++;
+      continue;
+    }
+
+    if(requests.has(key) && requests.get(key) !== agent){
+      requests.set(key, null);
+    }else{
+      requests.set(key, agent);
+    }
+  }
+
+  let updated = 0;
+  let unchanged = 0;
+  let conflicts = 0;
+  let failed = 0;
+  let errorCode = '';
+  for(const [key, agent] of requests){
+    const row = subscribers.get(key);
+    if(agent === null){
+      conflicts++;
+      continue;
+    }
+    if(cleanText(row.agent_name) === agent){
+      unchanged++;
+      continue;
+    }
+
+    try{
+      const {data: saved, error} = await db.from('subscribers')
+        .update({agent_name: agent})
+        .eq('id', row.id)
+        .eq('subscriber_name', row.subscriber_name)
+        .select('agent_name')
+        .maybeSingle();
+      if(error) throw error;
+      if(saved?.agent_name !== agent) throw new Error('Agent update was not confirmed');
+      row.agent_name = agent;
+      updated++;
+    }catch(error){
+      console.error('importSubscriberAgents:', error);
+      errorCode ||= error?.code || '';
+      failed++;
+    }
+  }
+
+  renderDetails();
+  renderAllSubscribers($('allSubscribersSearch').value);
+  searchSubs();
+  const errorNote = errorCode ? ` (${errorCode})` : '';
+  report(`تم تحديث ${updated}، بدون تغيير ${unchanged}، تم تجاوز ${skipped}، تعارض ${conflicts}، فشل ${failed}${errorNote}.`);
+}
+
+async function importExcel(file, agentsOnly = false){
 
 if(!file){
 return;
@@ -8480,6 +8590,19 @@ showToast(
 
 return;
 
+}
+
+const headers = new Set(Object.keys(data[0]).map(normalizeHeader));
+const hasColumn = aliases => aliases.some(alias => headers.has(normalizeHeader(alias)));
+if(agentsOnly || hasColumn(agentImportColumns.agent)){
+  if(!Object.values(agentImportColumns).every(hasColumn)){
+    const message = 'ملف الوكلاء يحتاج أعمدة الاسم والمنطقة والوكيل.';
+    $('agentImportResult').textContent = message;
+    showToast(message);
+    return;
+  }
+  await importSubscriberAgents(data);
+  return;
 }
 
 let added = 0;
@@ -11564,9 +11687,9 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
   }
   function hideProgress(){qs('progressOverlay')?.classList.add('hidden');}
 
-  function enhancedImport(file){
+  function enhancedImport(file, agentsOnly = false){
     setProgress('جارٍ استيراد Excel','يتم قراءة الملف والتحقق من المشتركين...');
-    return Promise.resolve(originalImportExcel(file)).finally(()=>setTimeout(hideProgress,350));
+    return Promise.resolve(originalImportExcel(file, agentsOnly)).finally(()=>setTimeout(hideProgress,350));
   }
   function enhancedSync(){
     setProgress('جارٍ تنفيذ المزامنة','يتم تجهيز الاتصال مع نظام FTTH...');
@@ -11652,11 +11775,23 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
   window.addEventListener('online',()=>syncStatus('online','متصل'));
 
   // Capture Excel and sync events before the existing listeners, preventing duplicate operations.
-  qs('excelFile')?.addEventListener('change',async function(e){
-    e.stopImmediatePropagation();
-    const file=e.target.files?.[0];
-    if(file){ await enhancedImport(file); e.target.value=''; rememberState(); }
-  },true);
+  for(const id of ['excelFile', 'agentExcelFile']){
+    qs(id)?.addEventListener('change', async function(e){
+      e.stopImmediatePropagation();
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const subscriberInput = qs('excelFile');
+      const agentInput = qs('agentExcelFile');
+      subscriberInput.disabled = agentInput.disabled = true;
+      try{
+        await enhancedImport(file, id === 'agentExcelFile');
+        rememberState();
+      }finally{
+        e.target.value = '';
+        subscriberInput.disabled = agentInput.disabled = false;
+      }
+    }, true);
+  }
   qs('syncFtthBtn')?.addEventListener('click',async function(e){
     e.stopImmediatePropagation();
     await enhancedSync();
@@ -11691,7 +11826,7 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     box.innerHTML=unique.map((x,i)=>{
       if(x.type==='fat') return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">FAT${x.fat}</div><div class="global-result-meta">${esc(x.zone)} · ${x.count} مشترك</div></div><button class="global-result-btn" type="button" data-global-fat="${x.fat}" data-global-zone="${esc(x.zone)}">فتح FAT</button></div>`;
       const r=x.row; const id=esc(r.id); const fat=normalizeFat(r.fat_number); const z=esc(normalizeZone(r.zone));
-      return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div><div class="global-result-meta">${z} · ${fat?'FAT'+fat:'بدون FAT'}${r.slot_number?' · فتحة '+esc(r.slot_number):''}</div></div><button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat||''}">فتح FAT</button></div>`;
+      return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div>${subscriberAgentMarkup(r)}<div class="global-result-meta">${z} · ${fat?'FAT'+fat:'بدون FAT'}${r.slot_number?' · فتحة '+esc(r.slot_number):''}</div></div><button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat||''}">فتح FAT</button></div>`;
     }).join('');
   }
   qs('globalSearchBtn')?.addEventListener('click',runGlobalSearch);
