@@ -5616,6 +5616,11 @@ class="menu-btn activity-menu-btn">
 <span>سجل النشاط</span>
 </button>
 
+<button type="button" data-section="subscriberChangesSection" class="menu-btn activity-menu-btn">
+  <svg class="menu-icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+  <span>سجل تغييرات المشتركين</span>
+</button>
+
 <button
 id="logoutBtn"
 class="logout-menu">
@@ -6508,6 +6513,29 @@ class="section hidden">
 
 </section>
 
+<section id="subscriberChangesSection" class="section hidden">
+  <div class="card activity-card">
+    <div class="card-title activity-card-title">
+      <div>
+        <h3>سجل تغييرات المشتركين</h3>
+        <div class="activity-subtitle">الإضافة والتعديل والحذف</div>
+      </div>
+      <button id="refreshSubscriberChanges" type="button" class="activity-refresh-btn">تحديث السجل</button>
+    </div>
+    <div class="activity-table-wrap">
+      <table class="activity-table">
+        <thead><tr><th>العملية</th><th>التفاصيل</th><th>المستخدم</th><th>التاريخ والوقت</th></tr></thead>
+        <tbody id="subscriberChangesList"></tbody>
+      </table>
+      <div id="subscriberChangesStatus" class="activity-empty" role="status"></div>
+    </div>
+    <div class="activity-card-title" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button id="newerSubscriberChanges" type="button" class="activity-refresh-btn" disabled>الأحدث</button>
+      <button id="olderSubscriberChanges" type="button" class="activity-refresh-btn" disabled>الأقدم</button>
+    </div>
+  </div>
+</section>
+
 <section
  id="addSection"
 class="section hidden">
@@ -6961,6 +6989,56 @@ async function loadActivityLogs(){
   empty.classList.add('hidden');
   list.innerHTML=logs.map(log=>`<tr><td class="activity-action"><span class="activity-icon">${activityIcon(log.action)}</span>${esc(log.action || 'عملية')}</td><td class="activity-details">${esc(log.details || '—')}</td><td class="activity-user">${esc(log.user_email || 'غير معروف')}</td><td class="activity-time">${esc(formatActivityDate(log.created_at))}</td></tr>`).join('');
 }
+
+const subscriberChangesPageSize = 50;
+let subscriberChangesPage = 0;
+let subscriberChangesRequest = 0;
+
+async function loadSubscriberChanges(page = 0){
+  const request = ++subscriberChangesRequest;
+  const list = $('subscriberChangesList');
+  const status = $('subscriberChangesStatus');
+  const newer = $('newerSubscriberChanges');
+  const older = $('olderSubscriberChanges');
+  newer.disabled = older.disabled = true;
+  list.replaceChildren();
+  status.classList.remove('hidden');
+  status.textContent = 'جارٍ تحميل سجل التغييرات…';
+
+  const offset = page * subscriberChangesPageSize;
+  const {data, error} = await db.from('subscriber_changes')
+    .select('id,action,details,user_email,created_at')
+    .order('id', {ascending:false})
+    .range(offset, offset + subscriberChangesPageSize);
+
+  if(request !== subscriberChangesRequest) return;
+  if(error){
+    console.error('loadSubscriberChanges:', error);
+    status.textContent = 'تعذّر تحميل سجل تغييرات المشتركين' + (error.code ? ` (${error.code})` : '') + '.';
+    return;
+  }
+
+  subscriberChangesPage = page;
+  newer.disabled = page === 0;
+  older.disabled = data.length <= subscriberChangesPageSize;
+  if(!data.length){
+    status.textContent = 'لا توجد تغييرات مسجلة في هذه الصفحة.';
+    return;
+  }
+
+  status.classList.add('hidden');
+  list.innerHTML = data.slice(0, subscriberChangesPageSize).map(log => `
+    <tr>
+      <td class="activity-action"><span class="activity-icon">${activityIcon(log.action)}</span>${esc(log.action)}</td>
+      <td class="activity-details">${esc(log.details)}</td>
+      <td class="activity-user">${esc(log.user_email || 'قاعدة البيانات')}</td>
+      <td class="activity-time">${esc(formatActivityDate(log.created_at))}</td>
+    </tr>`).join('');
+}
+
+$('refreshSubscriberChanges').addEventListener('click', () => loadSubscriberChanges());
+$('newerSubscriberChanges').addEventListener('click', () => loadSubscriberChanges(subscriberChangesPage - 1));
+$('olderSubscriberChanges').addEventListener('click', () => loadSubscriberChanges(subscriberChangesPage + 1));
 
 async function login(){
 
@@ -9170,6 +9248,10 @@ sectionId ===
 
 loadActivityLogs();
 
+}
+
+if(sectionId === 'subscriberChangesSection'){
+  loadSubscriberChanges();
 }
 
 }
