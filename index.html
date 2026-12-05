@@ -6684,8 +6684,12 @@ type="text">
 
 <div class="form-group">
   <label for="editAgent">اسم الوكيل</label>
-  <input id="editAgent" type="text" autocomplete="off" list="editAgentOptions">
-  <datalist id="editAgentOptions"></datalist>
+  <select id="editAgent"></select>
+</div>
+
+<div class="form-group" id="newEditAgentGroup" hidden>
+  <label for="newEditAgent">اسم الوكيل الجديد</label>
+  <input id="newEditAgent" type="text" autocomplete="off">
 </div>
 
 <div class="modal-actions">
@@ -7946,13 +7950,20 @@ item.phone ||
 item.phone_number ||
 '';
 
-$('editAgent').value = cleanText(item.agent_name);
-const agentNames = new Set(rows.map(row => cleanText(row.agent_name)).filter(Boolean));
-$('editAgentOptions').replaceChildren(...[...agentNames].sort((a,b) => a.localeCompare(b,'ar')).map(name => {
-  const option = document.createElement('option');
-  option.value = name;
-  return option;
-}));
+const agentSelect = $('editAgent');
+const currentAgent = cleanText(item.agent_name);
+const agentNames = [...new Set(rows.map(row => cleanText(row.agent_name)).filter(Boolean))]
+  .sort((a,b) => a.localeCompare(b,'ar'));
+const newAgentOption = new Option('إضافة اسم وكيل جديد…', '');
+newAgentOption.dataset.newAgent = 'true';
+agentSelect.replaceChildren(
+  new Option('بدون وكيل', ''),
+  ...agentNames.map(name => new Option(name, name)),
+  newAgentOption
+);
+agentSelect.value = currentAgent;
+$('newEditAgentGroup').hidden = true;
+$('newEditAgent').value = '';
 
 const select =
 $('editSlot');
@@ -8007,8 +8018,15 @@ async function saveEdit(){
 
   const name = cleanText($('editName').value);
   const phone = cleanText($('editPhone').value);
-  const agent = cleanText($('editAgent').value);
+  const agentSelect = $('editAgent');
+  const addingAgent = agentSelect.selectedOptions[0]?.dataset.newAgent === 'true';
+  const agent = cleanText(addingAgent ? $('newEditAgent').value : agentSelect.value);
   const slot = normalizeSlot($('editSlot').value);
+  if(addingAgent && !agent){
+    showToast('اكتب اسم الوكيل الجديد');
+    $('newEditAgent').focus();
+    return;
+  }
   if(!name){
     showToast('أدخل اسم المشترك');
     return;
@@ -10847,6 +10865,12 @@ null;
 
 }
 );
+
+$('editAgent').addEventListener('change', event => {
+  const addingAgent = event.target.selectedOptions[0]?.dataset.newAgent === 'true';
+  $('newEditAgentGroup').hidden = !addingAgent;
+  if(addingAgent) $('newEditAgent').focus();
+});
 
 $('saveEditBtn')
 .addEventListener(
