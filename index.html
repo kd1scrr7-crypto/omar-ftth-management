@@ -5717,6 +5717,12 @@ class="mobile-menu">
 id="dashboardSection"
 class="section">
 
+<div id="dashboardSignIns" class="card hidden">
+  <h3>آخر عمليات تسجيل الدخول</h3>
+  <p id="dashboardSignInsStatus" role="status"></p>
+  <ul id="dashboardSignInsList"></ul>
+</div>
+
 <div class="stats dashboard-stats-v2">
 
 <div id="totalSubscribersCard" class="stat-card total-subs-card" data-total-subscribers="true" title="عرض جميع المشتركين">
@@ -6580,6 +6586,7 @@ class="section hidden">
       <div>
         <button id="teamSubmit" type="submit" class="primary-btn">إنشاء حساب</button>
         <button id="teamReset" type="button" class="primary-btn">عضو جديد</button>
+        <button id="teamDelete" type="button" class="primary-btn team-hidden" style="background:#a4293e">حذف العضو</button>
       </div>
     </form>
     <p id="teamStatus" role="status" aria-live="polite"></p>
@@ -9242,6 +9249,7 @@ oldText;
 function showSection(sectionId){
 if (!teamSectionAllowed(sectionId)) sectionId = 'dashboardSection';
 if (sectionId === 'teamSection') refreshTeamMembers();
+if (sectionId === 'dashboardSection') loadDashboardSignIns();
 
 document
 .querySelectorAll('.section')
@@ -11145,6 +11153,51 @@ let appDataLoading = null;
 let teamProfile = null;
 let editingTeamMember = null;
 
+let dashboardSignInsRequest = null;
+
+function loadDashboardSignIns() {
+  if (teamProfile?.role !== 'owner' || dashboardSignInsRequest) return;
+  const profile = teamProfile;
+  const status = $('dashboardSignInsStatus');
+  const list = $('dashboardSignInsList');
+  const load = async () => {
+    try {
+      const { data, error } = await db.from('activity_logs')
+        .select('details,user_email,created_at')
+        .eq('action', 'تسجيل دخول').order('created_at', {ascending:false}).limit(8);
+      if (teamProfile !== profile) return;
+      if (error) throw error;
+      const entries = (data || []).map(event => {
+        const row = document.createElement('li');
+        const prefix = 'عضو الفريق: ';
+        const name = event.details?.startsWith(prefix)
+          ? event.details.slice(prefix.length)
+          : (event.user_email || 'حساب غير معروف');
+        row.textContent = name + ' — ' + formatActivityDate(event.created_at);
+        return row;
+      });
+      list.replaceChildren(...entries);
+      status.textContent = entries.length ? '' : 'لا توجد عمليات تسجيل دخول مسجّلة حتى الآن.';
+    } catch (error) {
+      if (teamProfile === profile) status.textContent = 'تعذّر تحديث سجل الدخول. سيحاول البرنامج مرة أخرى.';
+      console.error('dashboard sign-ins:', error);
+    }
+  };
+  const request = load();
+  dashboardSignInsRequest = request;
+  request.finally(() => {
+    if (dashboardSignInsRequest === request) dashboardSignInsRequest = null;
+  });
+}
+
+function refreshVisibleDashboardSignIns() {
+  if (!document.hidden && !$('app').classList.contains('hidden') &&
+      !$('dashboardSection').classList.contains('hidden')) loadDashboardSignIns();
+}
+
+setInterval(refreshVisibleDashboardSignIns, 15000);
+document.addEventListener('visibilitychange', refreshVisibleDashboardSignIns);
+
 function teamSectionAllowed(section) {
   if (teamProfile?.role === 'owner') return true;
   if (section === 'debtsSection') return Boolean(teamProfile?.view_debts || teamProfile?.view_transfers);
@@ -11156,6 +11209,7 @@ function teamSectionAllowed(section) {
 
 function applyTeamProfile() {
   const owner = teamProfile.role === 'owner';
+  $('dashboardSignIns').classList.toggle('hidden', !owner);
   document.body.classList.toggle('team-readonly', teamProfile.role === 'viewer');
   document.body.classList.toggle('team-nonowner', !owner);
   $('teamMenu').hidden = !owner;
@@ -11203,6 +11257,7 @@ function editTeamMember(member = null) {
   $('teamTransfers').checked = member?.view_transfers || false;
   $('teamEnabled').checked = member?.active ?? true;
   $('teamSubmit').textContent = member ? 'حفظ التعديلات' : 'إنشاء حساب';
+  $('teamDelete').classList.toggle('team-hidden', !member);
 }
 
 async function refreshTeamMembers() {
@@ -11230,6 +11285,23 @@ async function refreshTeamMembers() {
 
 $('teamReset').addEventListener('click', () => {
   if (!$('teamSubmit').disabled) editTeamMember();
+});
+$('teamDelete').addEventListener('click', async () => {
+  const member = editingTeamMember;
+  if (teamProfile?.role !== 'owner' || !member || $('teamSubmit').disabled) return;
+  if (!window.confirm('حذف حساب ' + member.username + ' نهائيًا؟ سيُمنع من الدخول ويختفي من قائمة الفريق.')) return;
+  $('teamDelete').disabled = $('teamSubmit').disabled = true;
+  try {
+    await teamRequest({action:'delete',user_id:member.user_id});
+    editTeamMember();
+    $('teamStatus').textContent = 'تم حذف حساب العضو.';
+    await refreshTeamMembers();
+  } catch (error) {
+    $('teamStatus').textContent = error.message;
+    await refreshTeamMembers();
+  } finally {
+    $('teamDelete').disabled = $('teamSubmit').disabled = false;
+  }
 });
 $('teamRole').addEventListener('change', () => {
   $('teamAgent').disabled = $('teamRole').value === 'admin';
@@ -11321,6 +11393,10 @@ db.auth.onAuthStateChange((event, session)=>{
     appDataReady = false;
     appDataLoading = null;
     teamProfile = null;
+    dashboardSignInsRequest = null;
+    $('dashboardSignIns').classList.add('hidden');
+    $('dashboardSignInsList').replaceChildren();
+    $('dashboardSignInsStatus').textContent = '';
     rows = [];
     debts = [];
     transfers = [];
