@@ -6052,6 +6052,16 @@ accept=".xlsx,.xls">
 </div>
 
 <div class="excel-box">
+  <h4>استيراد قائمة FTTH</h4>
+  <p>الصق النص المنسوخ من قائمة المشتركين في FTTH، ثم عاين المطابقات واختر ما تريد ربطه.</p>
+  <textarea id="ftthListText" rows="6" style="width:100%" aria-label="نص قائمة مشتركي FTTH"></textarea>
+  <button id="ftthListPreview" type="button" class="primary-btn">معاينة القائمة</button>
+  <button id="ftthListSave" type="button" class="primary-btn" disabled>حفظ المعرّفات المختارة</button>
+  <p id="ftthListStatus" role="status"></p>
+  <div id="ftthListMatches"></div>
+</div>
+
+<div class="excel-box">
 
 <h4>
 تصدير البيانات
@@ -12853,3 +12863,141 @@ img,svg,video{max-width:100%}
 }
 #loginPage .tech-orbit { border-color: #16778124; }
 </style>
+<script>
+(() => {
+  const input = document.getElementById('ftthListText');
+  const preview = document.getElementById('ftthListPreview');
+  const save = document.getElementById('ftthListSave');
+  const status = document.getElementById('ftthListStatus');
+  const output = document.getElementById('ftthListMatches');
+  let choices = [];
+  let busy = false;
+
+  function parseList(value) {
+    const heading = /^\[\*\*([^\n]+?)\*\*\]\(https:\/\/admin\.ftth\.iq\/customer-details\/(\d+)\)\s*$/gm;
+    const source = value.replace(/\r\n?/g, '\n');
+    const headings = [...source.matchAll(heading)];
+    return headings.map((entry, index) => {
+      const block = source.slice(entry.index + entry[0].length, headings[index + 1]?.index);
+      const id = block.match(/^معر[ّ]?ف المشترك\s*\*\*(\d+)\*\*/m)?.[1];
+      const zone = block.match(/^المنطقة\s*\*\*(FNS0?28[14]-3)\*\*/im)?.[1];
+      if (!id || id !== entry[2] || !zone) return null;
+      return { id, name: entry[1].trim(), zone: normalizeZone(zone) };
+    });
+  }
+
+  function resetPreview() {
+    choices = [];
+    output.replaceChildren();
+    save.disabled = true;
+    status.textContent = '';
+  }
+
+  input.addEventListener('input', resetPreview);
+  input.addEventListener('paste', event => {
+    const clipboard = event.clipboardData;
+    const plain = clipboard?.getData('text/plain') || '';
+    const rich = clipboard?.getData('text/html') || '';
+    if (!rich || parseList(plain).some(Boolean)) return;
+    const documentCopy = new DOMParser().parseFromString(rich, 'text/html');
+    for (const link of documentCopy.querySelectorAll('a[href]')) {
+      const match = link.getAttribute('href').match(/^(?:https:\/\/admin\.ftth\.iq)?\/customer-details\/(\d+)$/);
+      const name = link.textContent.trim().replace(/\s+/g, ' ');
+      if (match && /[\u0621-\u064a]/.test(name) && !/^رقم هاتف/.test(name)) {
+        link.replaceWith(documentCopy.createTextNode('\n[**' + name
+          + '**](https://admin.ftth.iq/customer-details/' + match[1] + ')\n'));
+      }
+    }
+    const converted = documentCopy.body.textContent
+      .replace(/معر[ّ]?ف المشترك\s*(\d+)/g, '\nمعرف المشترك**$1**\n')
+      .replace(/المنطقة\s*(FNS0?28[14]-3)/gi, '\nالمنطقة**$1**\n');
+    if (!parseList(converted).some(Boolean)) return;
+    event.preventDefault();
+    input.setRangeText(converted, input.selectionStart, input.selectionEnd, 'end');
+    resetPreview();
+  });
+  output.addEventListener('change', () => {
+    save.disabled = busy || !choices.some(choice => choice.checkbox.checked);
+  });
+
+  preview.addEventListener('click', () => {
+    resetPreview();
+    if (!rows.length) {
+      status.textContent = 'حمّل قائمة المشتركين في البرنامج أولًا.';
+      return;
+    }
+    const parsed = parseList(input.value);
+    const valid = parsed.filter(Boolean);
+    const counts = new Map();
+    for (const entry of valid) counts.set(entry.id, (counts.get(entry.id) || 0) + 1);
+    for (const entry of valid) {
+      const key = agentImportKey(entry.name, entry.zone);
+      const linked = rows.find(row => row.ftth_customer_id === entry.id);
+      const candidates = rows.filter(row => agentImportKey(row.subscriber_name, row.zone) === key);
+      const row = candidates.length === 1 ? candidates[0] : null;
+      let note = 'مطابقة مقترحة';
+      if (counts.get(entry.id) > 1) note = 'المعرّف مكرر في النص';
+      else if (linked) note = row?.id === linked.id ? 'مرتبط مسبقًا' : 'المعرّف مرتبط بسجل آخر';
+      else if (!row) note = candidates.length ? 'أكثر من تطابق' : 'لم يوجد تطابق';
+      else if (row.ftth_customer_id) note = 'المشترك مرتبط بمعرّف مختلف';
+
+      const line = document.createElement('label');
+      line.style.display = 'block';
+      if (note === 'مطابقة مقترحة') {
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        choices.push({ checkbox, entry, row });
+        line.append(checkbox);
+      }
+      const location = row ? ' — FAT ' + row.fat_number + ' / فتحة ' + row.slot_number : '';
+      line.append(document.createTextNode(' ' + entry.name + ' — ' + entry.zone + ' — ' + entry.id + ' — ' + note + location));
+      output.append(line);
+    }
+    status.textContent = valid.length
+      ? 'تمت قراءة ' + valid.length + ' بطاقة. المطابقات المقترحة: ' + choices.length
+        + (parsed.length > valid.length ? '، بطاقات ناقصة: ' + (parsed.length - valid.length) : '')
+      : 'الصق بطاقات القائمة المنسوخة من FTTH بالصيغة المرسلة في المحادثة.';
+  });
+
+  save.addEventListener('click', async () => {
+    const selected = choices.filter(choice => choice.checkbox.checked);
+    if (busy || !selected.length) return;
+    if (new Set(selected.map(choice => choice.row.id)).size !== selected.length) {
+      status.textContent = 'اختر معرّف FTTH واحدًا فقط لكل مشترك.';
+      return;
+    }
+    busy = true;
+    input.disabled = preview.disabled = save.disabled = true;
+    for (const choice of choices) choice.checkbox.disabled = true;
+    let savedCount = 0;
+    let errorCode = '';
+    try {
+      for (const { entry, row } of selected) {
+        try {
+          const { data, error } = await db.from('subscribers')
+            .update({ ftth_customer_id: entry.id })
+            .eq('id', row.id)
+            .eq('subscriber_name', row.subscriber_name)
+            .eq('zone', row.zone)
+            .is('ftth_customer_id', null)
+            .select('ftth_customer_id')
+            .maybeSingle();
+          if (error) throw error;
+          if (data?.ftth_customer_id !== entry.id) throw new Error('unconfirmed update');
+          const current = rows.find(item => item.id === row.id);
+          if (current) current.ftth_customer_id = entry.id;
+          savedCount++;
+        } catch (error) {
+          errorCode ||= error.code || 'غير مؤكد';
+        }
+      }
+    } finally {
+      busy = false;
+      input.disabled = preview.disabled = false;
+      resetPreview();
+      status.textContent = 'تم حفظ ' + savedCount + ' من ' + selected.length
+        + (errorCode ? ' — تعذّر تأكيد بعض السجلات (' + errorCode + '). أعد المعاينة للمراجعة.' : '');
+    }
+  });
+})();
+</script>
