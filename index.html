@@ -43,7 +43,6 @@ content="width=device-width, initial-scale=1">
 
 <title>إدارة مشتركين الوكيل عمر لازم</title>
 
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -8294,6 +8293,38 @@ function openAgentsDirectory(){
   showSection('agentsSection');
 }
 
+function renderCardsInBatches(container, items, renderCard) {
+  const batchSize = 80;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'primary-btn';
+  let rendered = 0;
+  function appendBatch() {
+    const start = rendered;
+    const batch = items.slice(start, start + batchSize);
+    button.remove();
+    container.insertAdjacentHTML('beforeend', batch.map(renderCard).join(''));
+    rendered += batch.length;
+    if (rendered < items.length) {
+      button.textContent = 'عرض المزيد (' + (items.length - rendered) + ')';
+      container.append(button);
+    } else {
+      button.remove();
+    }
+    if (start && rendered > start) {
+      const firstNew = container.children[start];
+      if (firstNew) {
+        firstNew.tabIndex = -1;
+        firstNew.focus({preventScroll:true});
+        firstNew.scrollIntoView({block:'nearest'});
+      }
+    }
+  }
+  button.addEventListener('click', appendBatch);
+  container.replaceChildren();
+  appendBatch();
+}
+
 function renderAllSubscribers(query=''){
 
 const container = $('allSubscribersResults');
@@ -8366,7 +8397,7 @@ container.innerHTML =
 return;
 }
 
-container.innerHTML = results.map(item => {
+renderCardsInBatches(container, results, item => {
 
 const name = cleanText(
 item.subscriber_name ??
@@ -8428,7 +8459,7 @@ ${esc(port)}
 </div>
 `;
 
-}).join('');
+});
 
 }
 
@@ -8513,8 +8544,7 @@ return;
 
 }
 
-$('searchResults').innerHTML =
-results.map(
+renderCardsInBatches($('searchResults'), results,
 item => `
 
 <div
@@ -8565,7 +8595,7 @@ item.phone_number ||
 </div>
 
 `
-).join('');
+);
 
 }
 
@@ -8668,6 +8698,28 @@ showToast(
 `تم فتح FAT${targetFat} — الفتحة ${targetSlot}`
 );
 
+}
+
+let spreadsheetLoad = null;
+
+function loadSpreadsheetLibrary() {
+  if (window.XLSX) return Promise.resolve();
+  if (spreadsheetLoad) return spreadsheetLoad;
+  spreadsheetLoad = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    const fail = () => {
+      script.remove();
+      reject(new Error('تعذّر تحميل أدوات Excel. تحقق من الاتصال وحاول مرة أخرى.'));
+    };
+    script.onload = () => window.XLSX ? resolve() : fail();
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch(error => {
+    spreadsheetLoad = null;
+    throw error;
+  });
+  return spreadsheetLoad;
 }
 
 function downloadTemplate(){
@@ -8883,6 +8935,7 @@ return;
 
 try{
 
+await loadSpreadsheetLibrary();
 const buffer =
 await file.arrayBuffer();
 
@@ -11121,13 +11174,19 @@ document.addEventListener('click',event => {
 $('downloadTemplateBtn')
 .addEventListener(
 'click',
-downloadTemplate
+async () => {
+  try { await loadSpreadsheetLibrary(); downloadTemplate(); }
+  catch (error) { showToast(error.message); }
+}
 );
 
 $('exportExcelBtn')
 .addEventListener(
 'click',
-exportExcel
+async () => {
+  try { await loadSpreadsheetLibrary(); await exportExcel(); }
+  catch (error) { showToast(error.message); }
+}
 );
 
 $('excelFile')
@@ -11476,10 +11535,8 @@ async function initializeAppData(){
     }
     teamProfile = profile;
     applyTeamProfile();
-    await loadRows();
+    await Promise.all([loadRows(), loadTransferRemainingBalance()]);
     await loadDebts();
-    await loadTransferRemainingBalance();
-    if (teamProfile.role === 'owner') await loadActivityLogs();
 
     /*
       بعد اكتمال جميع البيانات فقط نعرض البرنامج.
@@ -12500,11 +12557,12 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
         }
       });
     }
-    data.forEach(r=>{
+    for(const r of data){
+      if(results.length >= 50) break;
       const name=String(r.subscriber_name||r.name||'').toLowerCase();
       if(name.includes(q)) results.push({type:'subscriber',row:r});
-    });
-    const unique=results.filter((x,i,a)=>x.type!=='fat'||i===a.findIndex(y=>y.type==='fat'&&y.zone===x.zone&&y.fat===x.fat)).slice(0,50);
+    }
+    const unique=results;
     if(!unique.length){box.innerHTML='<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';return;}
     box.innerHTML=unique.map((x,i)=>{
       if(x.type==='fat') return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">FAT${x.fat}</div><div class="global-result-meta">${esc(x.zone)} · ${x.count} مشترك</div></div><button class="global-result-btn" type="button" data-global-fat="${x.fat}" data-global-zone="${esc(x.zone)}">فتح FAT</button></div>`;
@@ -12513,7 +12571,14 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     }).join('');
   }
   qs('globalSearchBtn')?.addEventListener('click',runGlobalSearch);
-  qs('globalSearchInput')?.addEventListener('input',runGlobalSearch);
+  let globalSearchFrame = 0;
+  qs('globalSearchInput')?.addEventListener('input',() => {
+    if (globalSearchFrame) cancelAnimationFrame(globalSearchFrame);
+    globalSearchFrame = requestAnimationFrame(() => {
+      globalSearchFrame = 0;
+      runGlobalSearch();
+    });
+  });
   qs('globalSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')runGlobalSearch();});
   qs('globalSearchResults')?.addEventListener('click',e=>{
     const b=e.target.closest('[data-global-fat]'); if(!b)return;
