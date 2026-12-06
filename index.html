@@ -13185,6 +13185,22 @@ img,svg,video{max-width:100%}
 
 
 
+
+<style id="fat-map-label-fix-v10">
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label,
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label span {
+ color:#fff!important; -webkit-text-fill-color:#fff!important; opacity:1!important;
+ font-weight:800!important; font-size:12px!important; text-shadow:none!important;
+ visibility:visible!important; white-space:nowrap!important;
+}
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label {
+ background:#071d36!important; border:1px solid #f4d35e!important;
+ padding:3px 6px!important; border-radius:5px!important; direction:ltr!important;
+ pointer-events:none!important; position:absolute!important;
+}
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip-pane {z-index:650!important;}
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label::before {display:none!important;}
+</style>
 </body>
 
 </html>
