@@ -13237,6 +13237,33 @@ body,button,input,select,textarea{font-family:Cairo,Tahoma,Arial,sans-serif!impo
 @media(max-width:700px){#app .app-header,#app .sidebar,#app .topbar,#app .global-search-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}#app #dashboardSection .dashboard-stats-v2 .stat-label{font-size:12px!important;line-height:1.5!important;}#app #dashboardSection .dashboard-stats-v2 > .stat-card{border-radius:14px!important;}}
 }
 </style>
+
+<style id="glass-v4-contrast">
+@media screen {
+#app#app#app#app {--red-glass:linear-gradient(155deg,#b91b38 0%,#a00020 32%,#760015 78%,#59000e 100%);--red-rim:inset 0 2px 3px #fff,inset 2px 0 5px #ffb9c8,inset -2px -3px 6px #ff92aa,0 0 6px #ff8ba780,0 5px 12px #36000880;}
+#app#app#app#app :is(.sidebar,.card,.slot-card,.zone-card,.stat-card,.topbar,.global-search-box,.menu-btn,.logout-menu,button,.fat-btn,.fat-item){color:#fff!important;background:var(--red-glass)!important;border-color:#ffd5df!important;box-shadow:var(--red-rim)!important;text-shadow:none!important;}
+#app#app#app#app :is(.sidebar,.card,.slot-card,.zone-card,.stat-card,.topbar,.global-search-box,.menu-btn,.logout-menu) :is(h1,h2,h3,h4,h5,p,div,span,strong,b,small,label,a,td,th){color:#fff!important;text-shadow:none!important;filter:none!important;}
+#app#app#app#app :is(.menu-btn,.logout-menu,.stat-label,.stat-note,.slot-number,.slot-name,.slot-phone,.global-search-hint){font-weight:700!important;opacity:1!important;}
+#app#app#app#app :is(.menu-icon,.ftth-stat-icon,.slot-number-badge,.slot-name){color:#fff!important;background:#690013!important;border:1px solid #ffb7c7!important;text-shadow:none!important;opacity:1!important;}
+#app#app#app#app :is(.menu-icon,.ftth-stat-icon){width:32px!important;height:32px!important;min-width:32px!important;padding:6px!important;}
+#app#app#app#app svg:not(.dashboard-card-art){color:#fff!important;filter:none!important;opacity:1!important;}
+#app#app#app#app :is(.menu-icon,.ftth-stat-icon) use{color:#fff!important;stroke:currentColor!important;}
+#app#app#app#app .dashboard-card-art{color:#fff!important;opacity:.17!important;pointer-events:none!important;}
+#app#app#app#app .stat-card :is(.stat-label,.stat-value,.stat-note){color:#fff!important;position:relative!important;z-index:3!important;opacity:1!important;}
+#app#app#app#app :is(.stat-card,.slot-card,.sidebar,.card,.menu-btn)::before,#app#app#app#app :is(.stat-card,.slot-card,.sidebar,.card,.menu-btn)::after{pointer-events:none!important;}
+#app#app#app#app .stat-card::after{background:linear-gradient(170deg,#ffffff20,transparent 22%,transparent 90%,#ffffff26)!important;}
+#app#app#app#app :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#59000f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;opacity:1!important;font-weight:600!important;}
+#app#app#app#app :is(input,textarea)::placeholder{color:#ffe9ee!important;-webkit-text-fill-color:#ffe9ee!important;opacity:1!important;}
+#app#app#app#app .slot-card.used .slot-status{color:#baffcf!important;font-weight:800!important;}
+#app#app#app#app .slot-card.empty .slot-status{color:#fff!important;}
+#app#app#app#app .slot-card.highlighted{outline:3px solid #ffe28a!important;}
+#app#app#app#app .menu-btn.active{outline:2px solid #fff!important;outline-offset:1px;}
+#app#app#app#app .slot-name{font-size:15px!important;line-height:1.5!important;}
+#app#app#app#app .stat-label{font-size:clamp(13px,1.4vw,19px)!important;line-height:1.5!important;}
+#app#app#app#app .stat-value{font-size:clamp(29px,3.4vw,48px)!important;}
+}
+</style>
+
 </body>
 
 </html>
