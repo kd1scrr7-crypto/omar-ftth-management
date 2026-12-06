@@ -7169,6 +7169,12 @@ $('refreshSubscriberChanges').addEventListener('click', () => loadSubscriberChan
 $('newerSubscriberChanges').addEventListener('click', () => loadSubscriberChanges(subscriberChangesPage - 1));
 $('olderSubscriberChanges').addEventListener('click', () => loadSubscriberChanges(subscriberChangesPage + 1));
 
+async function measureLoginStage(label, task){
+  const start = performance.now();
+  try { return await task(); }
+  finally { console.info('[FTTH login] ' + label + ': ' + ((performance.now()-start)/1000).toFixed(2) + ' s'); }
+}
+
 async function login(){
 if ($('loginBtn').disabled) return;
 
@@ -7201,15 +7207,15 @@ try{
   }
   let result;
   if (username === 'abbas') {
-    const { data: tokens, error: loginError } = await db.functions.invoke('owner-username-login', {
+    const { data: tokens, error: loginError } = await measureLoginStage('owner authentication', () => db.functions.invoke('owner-username-login', {
       body: { username, password },
-    });
+    }));
     if (loginError || !tokens?.access_token || !tokens?.refresh_token) {
       throw new Error('تعذّر تسجيل الدخول. تحقق من اسم المستخدم وكلمة المرور.');
     }
-    result = await db.auth.setSession(tokens);
+    result = await measureLoginStage('session', () => db.auth.setSession(tokens));
   } else {
-    result = await db.auth.signInWithPassword({ email: username + '@team.omar-ftth.invalid', password });
+    result = await measureLoginStage('team authentication', () => db.auth.signInWithPassword({ email: username + '@team.omar-ftth.invalid', password }));
   }
   const { data, error } = result;
 
@@ -9693,7 +9699,7 @@ function autoSelectDebtZone(){
   }
 }
 
-async function loadDebts({migrateLocal = true} = {}){
+async function loadDebts({migrateLocal = true, rowsReady = null} = {}){
   const canReadDebt = canEditDashboard() || teamProfile?.view_debts;
   const canReadTransfer = canEditDashboard() || teamProfile?.view_transfers;
   migrateLocal = migrateLocal && teamProfile?.role === 'owner';
@@ -9704,6 +9710,8 @@ async function loadDebts({migrateLocal = true} = {}){
     canReadDebt ? db.from('debts').select('*').eq('entry_type','debt').order('id',{ascending:true}) : {data:[],error:null},
     canReadTransfer ? db.from('debts').select('*').eq('entry_type','transfer').order('id',{ascending:true}) : {data:[],error:null}
   ]);
+
+  if(rowsReady) await rowsReady;
 
   if(error){
     console.error('loadDebts:', error);
@@ -11655,8 +11663,8 @@ async function initializeAppData(){
       هذا كان يجبر المستخدم أحيانًا على تحديث الصفحة لرؤية العدد.
     */
 
-    const { data: profile, error: profileError } = await db.from('ftth_team_members')
-      .select('user_id,role,active,view_debts,view_transfers').maybeSingle();
+    const { data: profile, error: profileError } = await measureLoginStage('permissions', () => db.from('ftth_team_members')
+      .select('user_id,role,active,view_debts,view_transfers').maybeSingle());
     if (profileError || !profile?.active) {
       $('loginError').textContent = profileError ? 'تعذّر تحميل صلاحيات الحساب. تحقق من تثبيت إعدادات الفريق.' : 'الحساب غير مفعّل في البرنامج.';
       $('loginError').classList.remove('hidden');
@@ -11665,9 +11673,10 @@ async function initializeAppData(){
     }
     teamProfile = profile;
     applyTeamProfile();
-    const balanceTask = loadTransferRemainingBalance();
-    await loadRows();
-    await Promise.all([balanceTask, loadDebts()]);
+    const rowsTask = measureLoginStage('subscribers', () => loadRows());
+    const balanceTask = measureLoginStage('balance', () => loadTransferRemainingBalance());
+    const debtsTask = measureLoginStage('debts/transfers', () => loadDebts({rowsReady: rowsTask}));
+    await Promise.all([rowsTask, balanceTask, debtsTask]);
 
     /*
       بعد اكتمال جميع البيانات فقط نعرض البرنامج.
