@@ -7170,6 +7170,7 @@ $('newerSubscriberChanges').addEventListener('click', () => loadSubscriberChange
 $('olderSubscriberChanges').addEventListener('click', () => loadSubscriberChanges(subscriberChangesPage + 1));
 
 async function login(){
+if ($('loginBtn').disabled) return;
 
 const loginValue =
 cleanText(
@@ -7189,6 +7190,10 @@ if(!loginValue || !password){
   return;
 }
 
+const loginButton = $('loginBtn');
+const originalLoginText = loginButton.innerHTML;
+loginButton.disabled = true;
+loginButton.textContent = 'جارٍ تسجيل الدخول…';
 try{
   const username = loginValue.toLowerCase();
   if (!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username)) {
@@ -7215,13 +7220,17 @@ try{
     return;
   }
 
-  await logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج');
+  void logActivity('تسجيل دخول', 'تم تسجيل الدخول إلى البرنامج');
+  await initializeAppData();
 
 }catch(error){
   console.error('login:',error);
   $('loginError').textContent =
     error?.message || 'حدث خطأ أثناء تسجيل الدخول';
   $('loginError').classList.remove('hidden');
+}finally{
+  loginButton.disabled = false;
+  loginButton.innerHTML = originalLoginText;
 }
 
 }
@@ -11570,6 +11579,69 @@ $('teamForm').addEventListener('submit', async event => {
   }
 });
 
+
+function installSubscriberSuggestions(inputId, listId, zoneId){
+  const input = $(inputId), nativeList = $(listId), zoneInput = $(zoneId);
+  if(!input || !nativeList || !zoneInput) return;
+  input.removeAttribute('list');
+  const panel = document.createElement('div');
+  panel.className = 'subscriber-suggestions';
+  panel.hidden = true;
+  panel.id = inputId + 'Suggestions';
+  panel.setAttribute('role','listbox');
+  input.setAttribute('role','combobox');
+  input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-controls',panel.id);
+  input.setAttribute('aria-expanded','false');
+  input.insertAdjacentElement('afterend',panel);
+  let matches = [], active = -1;
+  const normalize = value => cleanText(value).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLowerCase();
+  function close(){ panel.hidden = true; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+  function choose(index){
+    const item = matches[index]; if(!item) return;
+    input.value = item.name;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    if(isValidZone(item.zone)) zoneInput.value = item.zone;
+    close();
+  }
+  function render(){
+    const q = normalize(input.value); panel.replaceChildren(); active = -1;
+    if(!q || document.activeElement !== input){ close(); return; }
+    const seen = new Set(); matches = [];
+    for(const row of rows){
+      const name = cleanText(row.subscriber_name || row.name || '');
+      const zone = normalizeZone(row.zone), key = name + '|' + zone;
+      if(!name || seen.has(key) || !normalize(name).includes(q)) continue;
+      seen.add(key); matches.push({name,zone});
+    }
+    matches.sort((a,b)=>Number(normalize(b.name).startsWith(q))-Number(normalize(a.name).startsWith(q)) || a.name.localeCompare(b.name,'ar'));
+    matches = matches.slice(0,15);
+    matches.forEach((item,index)=>{
+      const option = document.createElement('button'); option.type='button'; option.tabIndex=-1;
+      option.id=panel.id+'-'+index; option.setAttribute('role','option'); option.setAttribute('aria-selected','false');
+      const name = document.createElement('strong'); name.textContent=item.name;
+      const zone = document.createElement('small'); zone.textContent=item.zone;
+      option.append(name,zone); option.addEventListener('pointerdown',e=>e.preventDefault());
+      option.addEventListener('click',()=>choose(index)); panel.append(option);
+    });
+    panel.hidden = !matches.length; input.setAttribute('aria-expanded',String(!panel.hidden));
+  }
+  input.addEventListener('input',render); input.addEventListener('focus',render);
+  input.addEventListener('blur',close);
+  input.addEventListener('keydown',e=>{
+    if(panel.hidden) return;
+    if(e.key==='Escape'){close();return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault(); active = e.key==='ArrowDown' ? (active+1)%matches.length : (active<=0?matches.length-1:active-1);
+      [...panel.children].forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)));
+      input.setAttribute('aria-activedescendant',panel.children[active].id); panel.children[active].scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'&&active>=0){e.preventDefault();e.stopImmediatePropagation();choose(active);}
+  },true);
+  new MutationObserver(()=>{if(document.activeElement===input)render();}).observe(nativeList,{childList:true});
+}
+installSubscriberSuggestions('debtName','debtNamesList','debtZone');
+installSubscriberSuggestions('transferName','transferNamesList','transferZone');
+
 async function initializeAppData(){
   if(appDataReady) return;
   if(appDataLoading) return appDataLoading;
@@ -11593,8 +11665,9 @@ async function initializeAppData(){
     }
     teamProfile = profile;
     applyTeamProfile();
-    await Promise.all([loadRows(), loadTransferRemainingBalance()]);
-    await loadDebts();
+    const balanceTask = loadTransferRemainingBalance();
+    await loadRows();
+    await Promise.all([balanceTask, loadDebts()]);
 
     /*
       بعد اكتمال جميع البيانات فقط نعرض البرنامج.
@@ -13381,4 +13454,24 @@ img,svg,video{max-width:100%}
   text-shadow: none;
 }
 #loginPage .tech-orbit { border-color: #16778124; }
+</style>
+
+<style id="ftth-mobile-and-suggestions-fix">
+.subscriber-suggestions[hidden]{display:none!important}
+.subscriber-suggestions{max-height:230px;overflow:auto;background:#fff;border:1px solid #b7cce3;border-radius:10px;margin-top:4px;box-shadow:0 5px 15px #163a6420;}
+#app .subscriber-suggestions button{display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 10px!important;background:#fff!important;color:#173b60!important;border:0!important;border-bottom:1px solid #e6edf5!important;border-radius:0!important;text-align:right;box-shadow:none!important;}
+#app .subscriber-suggestions button:hover,#app .subscriber-suggestions button[aria-selected="true"]{background:#eaf4ff!important}
+.subscriber-suggestions small{font-size:11px;color:#526b85;white-space:nowrap}
+@media(max-width:700px){
+#app .dashboard-stats-v2 > .stat-card{min-height:98px!important;padding:9px 7px!important;border-radius:12px!important}
+#app .dashboard-stats-v2 .stat-value{font-size:21px!important}
+#app .dashboard-stats-v2 .stat-label{font-size:10px!important}
+#app .card{padding:11px!important}
+#app .topbar{min-height:88px!important;padding:13px!important;margin-bottom:12px!important}
+#app .topbar-title h1{font-size:18px!important}
+#app .slot-card,#app .zone-card{padding:10px!important}
+#app .menu-btn{font-size:13px!important;min-height:44px!important;padding:8px 10px!important}
+#app .form-field label{font-size:13px!important}
+#app .form-field input,#app .form-field select{font-size:16px!important;min-height:44px!important;padding:8px 10px!important}
+}
 </style>
