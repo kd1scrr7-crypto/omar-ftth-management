@@ -5520,7 +5520,7 @@ tr:nth-child(even){background:rgba(11,53,99,.35) !important}
 <input
 id="loginEmail"
 type="text"
-placeholder="اسم المستخدم أو البريد الإلكتروني"
+placeholder="اسم المستخدم"
 autocomplete="username">
 </div>
 
@@ -5562,6 +5562,17 @@ id="loginBtn"
 class="login-btn">
 تسجيل الدخول
 </button>
+
+<button id="forgotOwnerPassword" type="button" class="primary-btn">نسيت كلمة المرور؟</button>
+<dialog id="ownerRecoveryDialog" dir="rtl" aria-label="استرداد كلمة المرور">
+  <form id="ownerRecoveryForm">
+    <label id="ownerRecoveryLabel" for="ownerRecoveryValue">بريد الاسترداد</label>
+    <input id="ownerRecoveryValue" required type="email" autocomplete="email">
+    <button id="ownerRecoverySubmit" type="submit" class="primary-btn">إرسال رابط الاسترداد</button>
+    <button id="ownerRecoveryClose" type="button" class="primary-btn">إغلاق</button>
+    <p id="ownerRecoveryStatus" role="status"></p>
+  </form>
+</dialog>
 
 <div class="login-signature">ABBAS JAWAD</div>
 
@@ -7147,17 +7158,29 @@ $('loginError')
 
 if(!loginValue || !password){
   $('loginError').textContent =
-  'أدخل اسم المستخدم أو البريد الإلكتروني وكلمة السر';
+  'أدخل اسم المستخدم وكلمة السر';
   $('loginError').classList.remove('hidden');
   return;
 }
 
 try{
-  const { data, error } =
-    await db.auth.signInWithPassword({
-      email: loginValue.includes('@') ? loginValue : loginValue.toLowerCase() + '@team.omar-ftth.invalid',
-      password
+  const username = loginValue.toLowerCase();
+  if (!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username)) {
+    throw new Error('أدخل اسم المستخدم الخاص بالبرنامج.');
+  }
+  let result;
+  if (username === 'abbas') {
+    const { data: tokens, error: loginError } = await db.functions.invoke('owner-username-login', {
+      body: { username, password },
     });
+    if (loginError || !tokens?.access_token || !tokens?.refresh_token) {
+      throw new Error('تعذّر تسجيل الدخول. تحقق من اسم المستخدم وكلمة المرور.');
+    }
+    result = await db.auth.setSession(tokens);
+  } else {
+    result = await db.auth.signInWithPassword({ email: username + '@team.omar-ftth.invalid', password });
+  }
+  const { data, error } = result;
 
   if(error || !data?.session){
     $('loginError').textContent =
@@ -11164,6 +11187,64 @@ loadActivityLogs
 let appDataReady = false;
 let appDataLoading = null;
 let teamProfile = null;
+const ownerRecoveryUrl = new URL(location.href);
+let ownerRecoveryPending = ownerRecoveryUrl.searchParams.get('reset') === '1';
+let ownerRecoveryVerified = false;
+
+function showOwnerRecovery(verified) {
+  ownerRecoveryVerified = verified;
+  const input = $('ownerRecoveryValue');
+  input.value = '';
+  input.type = verified ? 'password' : 'email';
+  input.autocomplete = verified ? 'new-password' : 'email';
+  input.minLength = verified ? 10 : 0;
+  $('ownerRecoveryLabel').textContent = verified ? 'كلمة المرور الجديدة (10 أحرف على الأقل)' : 'بريد الاسترداد';
+  $('ownerRecoverySubmit').textContent = verified ? 'حفظ كلمة المرور' : 'إرسال رابط الاسترداد';
+  $('ownerRecoveryStatus').textContent = '';
+  if (!$('ownerRecoveryDialog').open) $('ownerRecoveryDialog').showModal();
+}
+
+$('forgotOwnerPassword').addEventListener('click', () => showOwnerRecovery(false));
+$('ownerRecoveryClose').addEventListener('click', () => {
+  if (!ownerRecoveryPending && !$('ownerRecoverySubmit').disabled) $('ownerRecoveryDialog').close();
+});
+$('ownerRecoveryDialog').addEventListener('cancel', event => {
+  if (ownerRecoveryPending || $('ownerRecoverySubmit').disabled) event.preventDefault();
+});
+$('ownerRecoveryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const value = $('ownerRecoveryValue').value;
+  const status = $('ownerRecoveryStatus');
+  const button = $('ownerRecoverySubmit');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    if (ownerRecoveryVerified) {
+      const { error } = await db.auth.updateUser({ password: value });
+      if (error) throw error;
+      await db.auth.signOut({scope:'local'});
+      ownerRecoveryPending = ownerRecoveryVerified = false;
+      const url = new URL(location.href);
+      url.searchParams.delete('reset');
+      history.replaceState(null, '', url.pathname + url.search);
+      $('ownerRecoveryDialog').close();
+      $('loginPassword').value = '';
+      $('loginError').textContent = 'تم حفظ كلمة المرور الجديدة. سجّل الدخول باسم المستخدم.';
+      $('loginError').classList.remove('hidden');
+    } else {
+      const redirect = new URL(location.pathname, location.origin);
+      redirect.searchParams.set('reset', '1');
+      const { error } = await db.auth.resetPasswordForEmail(value.trim(), { redirectTo: redirect.href });
+      if (error) throw error;
+      status.textContent = 'إذا كان البريد مسجلاً، سيصلك رابط الاسترداد.';
+    }
+  } catch {
+    status.textContent = 'تعذّر إكمال طلب الاسترداد. تحقق من الرابط أو حاول مرة أخرى.';
+  } finally {
+    $('ownerRecoveryValue').value = '';
+    button.disabled = false;
+  }
+});
 let editingTeamMember = null;
 
 let dashboardSignInsRequest = null;
@@ -11422,8 +11503,15 @@ async function initializeAppData(){
 }
 
 db.auth.onAuthStateChange((event, session)=>{
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    ownerRecoveryPending = true;
+    $('app').classList.add('hidden');
+    $('loginPage').classList.remove('hidden');
+    showOwnerRecovery(true);
+    return;
+  }
   if(session){
-    if(event === 'SIGNED_IN' || event === 'USER_UPDATED'){
+    if(!ownerRecoveryPending && (event === 'SIGNED_IN' || event === 'USER_UPDATED')){
       setTimeout(() => initializeAppData(), 0);
     }
   }else{
@@ -11454,7 +11542,13 @@ db.auth.onAuthStateChange((event, session)=>{
     console.error('getSession:', error);
   }
 
-  if(data && data.session){
+  if (ownerRecoveryPending) {
+    if (!ownerRecoveryVerified) {
+      ownerRecoveryPending = false;
+      $('loginError').textContent = 'رابط الاسترداد غير صالح أو منتهي. اطلب رابطًا جديدًا.';
+      $('loginError').classList.remove('hidden');
+    }
+  } else if(data && data.session){
     await initializeAppData();
   }else{
     $('app').classList.add('hidden');
