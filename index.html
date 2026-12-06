@@ -36,11 +36,13 @@
   .team-hidden, #teamMenu[hidden],
   .team-readonly [data-edit],
   .team-nonowner [data-delete],
-  .team-nonowner .debt-form,
-  .team-nonowner .transfer-form,
-  .team-nonowner .debt-edit-phone-btn,
-  .team-nonowner #editTransferRemainingBalanceBtn,
-  .team-nonowner #transferRemainingBalanceDisplay {
+  .team-nonowner [data-debt-index],
+  .team-nonowner [data-transfer-index],
+  .team-readonly .debt-form,
+  .team-readonly .transfer-form,
+  .team-readonly .debt-edit-phone-btn,
+  .team-readonly #editTransferRemainingBalanceBtn,
+  .team-readonly #transferRemainingBalanceDisplay {
     display: none !important;
   }
   .team-form {
@@ -9683,8 +9685,8 @@ function autoSelectDebtZone(){
 }
 
 async function loadDebts({migrateLocal = true} = {}){
-  const canReadDebt = teamProfile?.role === 'owner' || teamProfile?.view_debts;
-  const canReadTransfer = teamProfile?.role === 'owner' || teamProfile?.view_transfers;
+  const canReadDebt = canEditDashboard() || teamProfile?.view_debts;
+  const canReadTransfer = canEditDashboard() || teamProfile?.view_transfers;
   migrateLocal = migrateLocal && teamProfile?.role === 'owner';
   const [
     {data, error},
@@ -10165,7 +10167,7 @@ function updateTransferRemainingBalanceDisplay(){
 }
 
 async function loadTransferRemainingBalance(){
-  if (teamProfile?.role !== 'owner') return true;
+  if (!canEditDashboard()) return true;
   const status = $('transferRemainingBalanceStatus');
   updateTransferRemainingBalanceDisplay();
 
@@ -11349,14 +11351,14 @@ function updateTeamBellCount(markRead = false) {
 }
 
 $('teamBell').addEventListener('click', () => {
-  if (teamProfile?.role !== 'owner') return;
+  if (!canEditDashboard()) return;
   $('teamBellDialog').showModal();
   updateTeamBellCount(true);
   loadDashboardSignIns();
 });
 
 function loadDashboardSignIns() {
-  if (teamProfile?.role !== 'owner' || dashboardSignInsRequest) return;
+  if (!canEditDashboard() || dashboardSignInsRequest) return;
   const profile = teamProfile;
   const status = $('dashboardSignInsStatus');
   const list = $('dashboardSignInsList');
@@ -11400,27 +11402,34 @@ function refreshVisibleDashboardSignIns() {
 setInterval(refreshVisibleDashboardSignIns, 15000);
 document.addEventListener('visibilitychange', refreshVisibleDashboardSignIns);
 
+function canEditDashboard(role = teamProfile?.role) {
+  return ['owner','admin','supervisor'].includes(role);
+}
+
 function teamSectionAllowed(section) {
   if (teamProfile?.role === 'owner') return true;
-  if (section === 'debtsSection') return Boolean(teamProfile?.view_debts || teamProfile?.view_transfers);
-  if (section === 'debtSearchSection') return Boolean(teamProfile?.view_debts);
-  if (['teamSection','activitySection','subscriberChangesSection','excelSection'].includes(section)) return false;
-  if (section === 'addSection') return teamProfile?.role === 'admin';
+  if (section === 'debtsSection') return Boolean(canEditDashboard() || teamProfile?.view_debts || teamProfile?.view_transfers);
+  if (section === 'debtSearchSection') return Boolean(canEditDashboard() || teamProfile?.view_debts);
+  if (['teamSection','activitySection','subscriberChangesSection'].includes(section)) return canEditDashboard();
+  if (section === 'excelSection') return false;
+  if (section === 'addSection') return canEditDashboard();
   return true;
 }
 
 function applyTeamProfile() {
   const owner = teamProfile.role === 'owner';
-  $('teamBell').hidden = !owner;
+  $('teamBell').hidden = !canEditDashboard();
   document.body.classList.toggle('team-readonly', teamProfile.role === 'viewer');
   document.body.classList.toggle('team-nonowner', !owner);
-  $('teamMenu').hidden = !owner;
+  $('teamMenu').hidden = !canEditDashboard();
+  $('teamReset').classList.toggle('team-hidden', !owner);
+  editTeamMember();
   for (const button of document.querySelectorAll('[data-section]')) {
     button.classList.toggle('team-hidden', !teamSectionAllowed(button.dataset.section));
   }
-  $('teamDebtsPanel').classList.toggle('team-hidden', !(owner || teamProfile.view_debts));
-  $('dashboardDebtsCard').classList.toggle('team-hidden', !(owner || teamProfile.view_debts));
-  $('debtTransfersSection').classList.toggle('team-hidden', !(owner || teamProfile.view_transfers));
+  $('teamDebtsPanel').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_debts));
+  $('dashboardDebtsCard').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_debts));
+  $('debtTransfersSection').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_transfers));
   for (const button of document.querySelectorAll('[data-quick-action]')) {
     button.classList.toggle('team-hidden', !teamSectionAllowed(button.dataset.quickAction === 'add' ? 'addSection' : 'debtsSection'));
   }
@@ -11443,37 +11452,56 @@ function fillTeamAgents(current = '') {
   $('teamAgent').replaceChildren(new Option('كل المشتركين', ''),
     ...[...agents].sort((a,b) => a.localeCompare(b,'ar')).map(name => new Option(name,name)));
   $('teamAgent').value = current;
-  $('teamAgent').disabled = $('teamRole').value === 'admin';
+  syncTeamPermissionInputs();
+}
+
+function syncTeamPermissionInputs() {
+  const full = canEditDashboard($('teamRole').value);
+  $('teamAgent').disabled = full;
+  for (const id of ['teamDebts','teamTransfers']) {
+    $(id).disabled = full;
+    if (full) $(id).checked = true;
+  }
 }
 
 function editTeamMember(member = null) {
+  const owner = teamProfile?.role === 'owner';
   editingTeamMember = member;
   $('teamUsername').value = member?.username || '';
   $('teamUsername').readOnly = Boolean(member);
   $('teamPassword').value = '';
-  $('teamPassword').required = !member;
+  $('teamPassword').required = owner && !member;
+  $('teamPassword').disabled = !owner;
+  $('teamPassword').closest('label').classList.toggle('team-hidden', !owner);
   $('teamPassword').placeholder = member ? 'اتركها فارغة لإبقاء كلمة المرور' : '';
   $('teamRole').value = member?.role || 'viewer';
   fillTeamAgents(member?.agent_scope || '');
   $('teamDebts').checked = member?.view_debts || false;
   $('teamTransfers').checked = member?.view_transfers || false;
+  syncTeamPermissionInputs();
   $('teamEnabled').checked = member?.active ?? true;
   $('teamSubmit').textContent = member ? 'حفظ التعديلات' : 'إنشاء حساب';
-  $('teamDelete').classList.toggle('team-hidden', !member);
+  $('teamSubmit').classList.toggle('team-hidden', !owner && !member);
+  $('teamDelete').classList.toggle('team-hidden', !owner || !member);
 }
 
 async function refreshTeamMembers() {
-  if (teamProfile?.role !== 'owner') return;
+  if (!canEditDashboard()) return;
+  const profile = teamProfile;
   fillTeamAgents($('teamAgent').value);
   try {
     const { members } = await teamRequest({action:'list'});
-    if (teamProfile?.role !== 'owner') return;
+    if (teamProfile !== profile) return;
     $('teamMembers').replaceChildren(...members.map(member => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'primary-btn';
       const labels = {admin:'مشرف عام',supervisor:'مشرف',viewer:'مشاهدة فقط'};
       button.textContent = member.username + ' — ' + labels[member.role] + (member.active ? '' : ' — موقوف');
+      if (profile.role !== 'owner' && member.user_id === profile.user_id) {
+        button.disabled = true;
+        button.textContent += ' — حسابك';
+      }
       button.addEventListener('click', () => {
         if (!$('teamSubmit').disabled) editTeamMember(member);
       });
@@ -11506,13 +11534,18 @@ $('teamDelete').addEventListener('click', async () => {
   }
 });
 $('teamRole').addEventListener('change', () => {
-  $('teamAgent').disabled = $('teamRole').value === 'admin';
+  if ($('teamRole').value === 'viewer') {
+    $('teamDebts').checked = editingTeamMember?.role === 'viewer' && editingTeamMember.view_debts;
+    $('teamTransfers').checked = editingTeamMember?.role === 'viewer' && editingTeamMember.view_transfers;
+  }
+  syncTeamPermissionInputs();
 });
 $('teamForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if (teamProfile?.role !== 'owner' || $('teamSubmit').disabled) return;
   const member = editingTeamMember;
-  const password = $('teamPassword').value;
+  const owner = teamProfile?.role === 'owner';
+  if (!canEditDashboard() || $('teamSubmit').disabled || (!owner && !member)) return;
+  const password = owner ? $('teamPassword').value : '';
   const payload = {
     action: member ? 'update' : 'create', user_id: member?.user_id,
     username: $('teamUsername').value.trim(), role: $('teamRole').value,
@@ -11551,7 +11584,7 @@ async function initializeAppData(){
     */
 
     const { data: profile, error: profileError } = await db.from('ftth_team_members')
-      .select('role,active,view_debts,view_transfers').maybeSingle();
+      .select('user_id,role,active,view_debts,view_transfers').maybeSingle();
     if (profileError || !profile?.active) {
       $('loginError').textContent = profileError ? 'تعذّر تحميل صلاحيات الحساب. تحقق من تثبيت إعدادات الفريق.' : 'الحساب غير مفعّل في البرنامج.';
       $('loginError').classList.remove('hidden');
