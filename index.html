@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- OMAR FTTH: mobile technical details and cross-device database refresh -->
 <html lang="ar" dir="rtl">
 
 <head>
@@ -5791,10 +5792,10 @@ class="section">
     </div>
   </div>
   <div class="global-search-box">
-    <input id="globalSearchInput" type="search" autocomplete="off" placeholder="اكتب اسم المشترك أو FAT مثل FAT12 أو 12...">
+    <input id="globalSearchInput" type="search" autocomplete="off" placeholder="ابحث بالاسم أو رقم الهاتف أو Customer ID أو FAT12...">
     <button id="globalSearchBtn" type="button" class="global-search-btn"><svg class="ftth-line-icon" aria-hidden="true"><use href="#i-search"></use></svg>بحث</button>
   </div>
-  <div class="global-search-hint">يمكنك كتابة جزء من اسم المشترك أو رقم FAT. النتائج تظهر مباشرة.</div>
+  <div class="global-search-hint">ابحث بالاسم أو رقم الهاتف أو معرف المشترك أو رقم FAT؛ تظهر جميع معلومات المشترك المحفوظة مباشرة.</div>
   <div id="globalSearchResults" class="global-search-results"></div>
 </div>
 
@@ -6850,8 +6851,8 @@ class="toast">
 
 
 <dialog id="ftthInfoDialog" dir="rtl" aria-labelledby="ftthInfoName" style="width:min(92vw,540px);max-height:85vh;overflow:auto;border:1px solid #b8c4d4;border-radius:18px;padding:18px;color:#17243a;background:#f8fbff;box-shadow:0 18px 70px #142b4d44">
- <form method="dialog" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 id="ftthInfoName" style="margin:0"></h3><button class="secondary-btn" type="submit">إغلاق</button></form>
- <p style="color:#516783;font-size:12px">معلومات محفوظة من ملف الوطني؛ ليست قياسات لحظية.</p><div id="ftthInfoFields"></div>
+ <div class="ftth-info-head"><h3 id="ftthInfoName" style="margin:0"></h3><button id="ftthInfoClose" class="secondary-btn" type="button">إغلاق</button></div>
+ <p id="ftthInfoLoadStatus" role="status" aria-live="polite" style="color:#516783;font-size:12px">معلومات محفوظة من ملف الوطني؛ ليست قياسات لحظية.</p><div id="ftthInfoFields"></div>
 </dialog>
 <style>
 #ftthInfoDialog::backdrop{background:#12253a80;backdrop-filter:blur(3px)}
@@ -7614,19 +7615,55 @@ const FTTH_INFO_FIELDS = [
  ['auto_renew','التجديد التلقائي'],['ont_serial','الرقم التسلسلي ONT'],['session_status','حالة الجلسة'],
  ['ont_vendor','مزود ONT'],['optical_rx','القدرة الضوئية المستلمة'],['ont_status','حالة جهاز ONT']
 ];
+function ftthInfoObject(item){
+ const info=item?.ftth_info;
+ if(info && typeof info==='object' && !Array.isArray(info))return info;
+ if(typeof info==='string'){try{const parsed=JSON.parse(info);if(parsed && typeof parsed==='object' && !Array.isArray(parsed))return parsed;}catch(e){}}
+ return {};
+}
 function ftthInfoButton(item){
- const info=item.ftth_info||{};
- if(!item.ftth_customer_id && !Object.keys(info).length) return '';
+ const info=ftthInfoObject(item);
  const signal=cleanText(info.optical_rx), status=cleanText(info.ont_status);
- return `<div class="ftth-tech-inline"><span>${signal ? esc(signal) : 'إشارة غير متوفرة'}${status ? ' · '+esc(status) : ''}</span><button type="button" data-ftth-info="${esc(item.id)}">معلومات FTTH</button></div>`;
+ return `<div class="ftth-tech-inline"><span>${signal ? 'الإشارة: '+esc(signal)+( /dBm/i.test(signal)?'':' dBm') : 'المعلومات التقنية'}${status ? ' · '+esc(status) : ''}</span><button type="button" data-ftth-info="${esc(item.id)}" aria-label="عرض معلومات المشترك والتفاصيل التقنية">معلومات المشترك والتفاصيل</button></div>`;
 }
-function showFtthInfo(item){
- const d=$('ftthInfoDialog'), info=item.ftth_info||{};
+let ftthDialogRequest=0;
+function renderFtthInfoFields(item){
+ const info=ftthInfoObject(item);
  $('ftthInfoName').textContent=item.subscriber_name||item.name||'المشترك';
- const list=[['اسم الوكيل',item.agent_name],['رقم الهاتف',item.phone],['Customer ID',item.ftth_customer_id],['المنطقة',item.zone],['FAT',item.fat_number?'FAT'+item.fat_number:''],...FTTH_INFO_FIELDS.map(([key,label])=>[label,info[key]])];
+ const list=[['اسم الوكيل',item.agent_name],['رقم الهاتف',item.phone||item.phone_number],['Customer ID',item.ftth_customer_id],['المنطقة',item.zone],['FAT',item.fat_number?'FAT'+item.fat_number:''],...FTTH_INFO_FIELDS.map(([key,label])=>[label,info[key]])];
  $('ftthInfoFields').innerHTML=list.map(([label,value])=>`<div class="ftth-tech-field"><span>${esc(label)}</span><strong>${esc(cleanText(value)||'غير متوفر')}</strong></div>`).join('');
- if(!d.open) d.showModal();
+ return FTTH_INFO_FIELDS.some(([key])=>cleanText(info[key])!=='');
 }
+function closeFtthInfo(){
+ const d=$('ftthInfoDialog');
+ ++ftthDialogRequest;
+ if(typeof d.close==='function' && d.open)d.close();
+ else d.removeAttribute('open');
+}
+async function showFtthInfo(item){
+ const d=$('ftthInfoDialog'), status=$('ftthInfoLoadStatus'), req=++ftthDialogRequest;
+ renderFtthInfoFields(item);
+ status.textContent='جارٍ تحميل أحدث البيانات المحفوظة…';
+ if(!d.hasAttribute('open')){
+  try{if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
+  catch(e){d.setAttribute('open','');}
+ }
+ try{
+  const {data,error}=await db.from('subscribers').select('*').eq('id',item.id).maybeSingle();
+  if(req!==ftthDialogRequest||!d.hasAttribute('open'))return;
+  if(error)throw error;
+  if(!data){status.textContent='تعذر العثور على السجل؛ المعروض هو البيانات المحملة سابقاً.';return;}
+  const fresh={...item,...data};
+  const hasDetails=renderFtthInfoFields(fresh);
+  status.textContent=hasDetails?'معلومات محفوظة من ملف الوطني؛ ليست قياسات لحظية.':'لا توجد تفاصيل تقنية محفوظة لهذا المشترك في قاعدة البيانات.';
+ }catch(error){
+  if(req!==ftthDialogRequest||!d.hasAttribute('open'))return;
+  console.warn('FTTH subscriber details:',error);
+  status.textContent='تعذر تحديث البيانات من قاعدة البيانات. المعروض هو آخر بيانات محملة على هذا الجهاز.';
+ }
+}
+$('ftthInfoClose').addEventListener('click',closeFtthInfo);
+$('ftthInfoDialog').addEventListener('close',()=>{++ftthDialogRequest;});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ftth-info]'); if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -7789,7 +7826,6 @@ item.name ||
 
 </div>
 ${subscriberAgentMarkup(item)}
-${ftthInfoButton(item)}
 
 <div class="slot-phone">
 
@@ -7800,6 +7836,8 @@ item.phone_number ||
 )}
 
 </div>
+
+${ftthInfoButton(item)}
 
 <div class="slot-actions">
 
@@ -10256,14 +10294,7 @@ function formatMoneyText(value){
 }
 
 function getTransferRemainingBalance(){
-  if(transferRemainingBalance !== null) return transferRemainingBalance;
-  try{
-    const cachedValue = localStorage.getItem(TRANSFER_REMAINING_BALANCE_KEY);
-    return cachedValue === null ? null : normalizeMoneyText(cachedValue);
-  }catch(error){
-    console.warn('FTTH balance cache:', error);
-    return null;
-  }
+  return transferRemainingBalance;
 }
 
 function applyTransferRemainingBalance(value){
@@ -11792,8 +11823,9 @@ async function initializeAppData(){
     applyTeamProfile();
     const rowsTask = measureLoginStage('subscribers', () => loadRows());
     const balanceTask = measureLoginStage('balance', () => loadTransferRemainingBalance());
-    const debtsTask = measureLoginStage('debts/transfers', () => loadDebts({rowsReady: rowsTask}));
-    await Promise.all([rowsTask, balanceTask, debtsTask]);
+    const debtsTask = measureLoginStage('debts/transfers', () => loadDebts({migrateLocal:false, rowsReady: rowsTask}));
+    const [initialRowsOk] = await Promise.all([rowsTask, balanceTask, debtsTask]);
+    if(!initialRowsOk) throw new Error('تعذّر تحميل المشتركين من قاعدة البيانات. أعد المحاولة.');
 
     /*
       بعد اكتمال جميع البيانات فقط نعرض البرنامج.
@@ -11832,6 +11864,8 @@ db.auth.onAuthStateChange((event, session)=>{
     appDataReady = false;
     appDataLoading = null;
     teamProfile = null;
+    closeFtthInfo();
+    transferRemainingBalance = null;
     dashboardSignInsRequest = null;
     $('teamBell').hidden = true;
     if ($('teamBellDialog').open) $('teamBellDialog').close();
@@ -12771,6 +12805,79 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     if(!document.hidden && !app.classList.contains('hidden')) checkServer();
   });
 
+  // FTTH cross-device refresh: read from Supabase, never write or re-import.
+  let autoSyncBusy=false, autoSyncLast=0, autoSyncInteraction=0, autoSyncTimer=null;
+  const syncInterval=60000;
+  function autoSyncAllowed(){
+    if(!appDataReady || !teamProfile?.active || app.classList.contains('hidden') || document.hidden || !navigator.onLine) return false;
+    if(qs('refreshProgramBtn').disabled || ftthImportRunning || transferRemainingBalanceSaving || qs('excelFile')?.disabled || qs('agentExcelFile')?.disabled) return false;
+    if(document.querySelector('dialog[open], .modal:not(.hidden), .ux-overlay:not(.hidden), .ux-progress-overlay:not(.hidden)')) return false;
+    if(document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return false;
+    if(document.querySelector('.section:not(.hidden)')?.id === 'teamSection') return false;
+    return true;
+  }
+  async function readSyncRows(){
+    const list=[];
+    for(let offset=0;;offset+=500){
+      const {data,error}=await db.from('subscribers').select('*').order('id',{ascending:true}).range(offset,offset+499);
+      if(error) throw error;
+      if(!Array.isArray(data)) throw new Error('Invalid subscriber response');
+      list.push(...data.map(item=>({...item,zone:normalizeZone(item.zone),fat_number:normalizeFat(item.fat_number),slot_number:normalizeSlot(item.slot_number)})));
+      if(data.length<500) return list;
+    }
+  }
+  function syncDebtRows(data){
+    return (data||[]).map(item=>({id:item.id,name:cleanText(item.subscriber_name),zone:normalizeZone(item.zone),amount:Number(item.amount||0),phone:cleanText(item.phone||''),notes:cleanText(item.notes||'')}));
+  }
+  function sameSyncRows(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  async function autoSyncFromDatabase(){
+    if(autoSyncBusy || !autoSyncAllowed() || Date.now()-autoSyncLast<12000 || Date.now()-autoSyncInteraction<2500) return;
+    autoSyncBusy=true; autoSyncLast=Date.now();
+    const profile=teamProfile, interaction=autoSyncInteraction;
+    const before=[JSON.stringify(rows),JSON.stringify(debts),JSON.stringify(transfers),transferRemainingBalance];
+    try{
+      const canDebt=canEditDashboard()||profile.view_debts, canTransfer=canEditDashboard()||profile.view_transfers;
+      const [freshRows,debtResult,transferResult,balanceResult]=await Promise.all([
+        readSyncRows(),
+        canDebt ? db.from('debts').select('*').eq('entry_type','debt').order('id',{ascending:true}) : Promise.resolve({data:[],error:null}),
+        canTransfer ? db.from('debts').select('*').eq('entry_type','transfer').order('id',{ascending:true}) : Promise.resolve({data:[],error:null}),
+        canEditDashboard() ? db.from('app_settings').select('setting_value').eq('setting_key',TRANSFER_REMAINING_BALANCE_SETTING_KEY).maybeSingle() : Promise.resolve({data:null,error:null})
+      ]);
+      // Discard an old response if the user edited anything or the session changed.
+      if(teamProfile!==profile || !autoSyncAllowed() || interaction!==autoSyncInteraction || before[0]!==JSON.stringify(rows) || before[1]!==JSON.stringify(debts) || before[2]!==JSON.stringify(transfers) || before[3]!==transferRemainingBalance) return;
+      const rowsChanged=!sameSyncRows(rows,freshRows);
+      if(rowsChanged){
+        rows=freshRows; updateDashboard(); renderFats(); renderZones(); renderDetails(); fillAddFatSelect();
+        renderAllSubscribers(qs('allSubscribersSearch').value); searchSubs();
+        if(qs('globalSearchInput').value)runGlobalSearch();
+        updateDebtNamesList(); updateTransferNamesList();
+      }
+      let financialChanged=false;
+      if(!debtResult.error && Array.isArray(debtResult.data)){
+        const next=syncDebtRows(debtResult.data); if(!sameSyncRows(debts,next)){debts=next;financialChanged=true;}
+      }
+      if(!transferResult.error && Array.isArray(transferResult.data)){
+        const next=syncDebtRows(transferResult.data); if(!sameSyncRows(transfers,next)){transfers=next;financialChanged=true;}
+      }
+      if(!balanceResult.error && balanceResult.data?.setting_value!=null && cleanText(balanceResult.data.setting_value)!==''){
+        const value=normalizeMoneyText(String(balanceResult.data.setting_value));
+        if(value!==null && value!==transferRemainingBalance){applyTransferRemainingBalance(value);qs('transferRemainingBalanceStatus').textContent='';}
+      }
+      if(rowsChanged||financialChanged){renderDebts();renderDebtSearch();renderTransfers();}
+      if(debtResult.error||transferResult.error||balanceResult.error)console.warn('FTTH: partial database refresh');
+    }catch(error){console.warn('FTTH automatic refresh:',error);}
+    finally{autoSyncBusy=false;}
+  }
+  function scheduleAutoSync(){
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer=setTimeout(autoSyncFromDatabase,3000);
+  }
+  for(const type of ['pointerdown','keydown','input','change','submit']) document.addEventListener(type,()=>{autoSyncInteraction=Date.now();},true);
+  window.addEventListener('focus',scheduleAutoSync);
+  window.addEventListener('online',scheduleAutoSync);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleAutoSync();});
+  setInterval(autoSyncFromDatabase,syncInterval);
+
   // Capture Excel and sync events before the existing listeners, preventing duplicate operations.
   for(const id of ['excelFile', 'agentExcelFile']){
     qs(id)?.addEventListener('change', async function(e){
@@ -12794,15 +12901,37 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     await enhancedSync();
   },true);
 
-  // Global search: subscriber name or FAT number.
+  // Global search: show all saved FTTH fields inline, using the same synchronized rows.
+  function globalSearchPhone(value){
+    return cleanText(value).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[^0-9]/g,'');
+  }
+  function globalSearchSubscriberFields(r){
+    const info=ftthInfoObject(r);
+    const power=cleanText(info.optical_rx);
+    const fields=[
+      ['رقم الهاتف',r.phone||r.phone_number,'phone'],
+      ['القدرة الضوئية المستلمة (Power)',power?power+(/dBm/i.test(power)?'':' dBm'):'','power'],
+      ['حالة جهاز ONT',info.ont_status,'status'],
+      ['حالة الجلسة',info.session_status,''],
+      ['اسم الوكيل',r.agent_name,''],
+      ['Customer ID',r.ftth_customer_id,''],
+      ...FTTH_INFO_FIELDS.filter(([key])=>!['optical_rx','ont_status','session_status'].includes(key)).map(([key,label])=>[label,info[key],''])
+    ];
+    return `<div class="global-subscriber-fields">${fields.map(([label,value,kind])=>{
+      const v=cleanText(value);
+      const state=kind==='status'?(/^(up|online|متصل)$/i.test(v)?' is-up':/^(down|offline|منقطع|غير متصل)$/i.test(v)?' is-down':''):'';
+      return `<div class="global-subscriber-field ${kind}${state}"><span>${esc(label)}</span><strong${kind==='phone'||kind==='power'?' dir="ltr"':''}>${esc(v||'غير متوفر')}</strong></div>`;
+    }).join('')}</div><div class="global-subscriber-note">معلومات محفوظة حسب آخر استيراد من الوطني وليست قياسات لحظية.</div>`;
+  }
   function runGlobalSearch(){
     const input=qs('globalSearchInput');
     const box=qs('globalSearchResults');
     if(!input || !box) return;
     const q=cleanText(input.value).toLowerCase();
-    if(!q){ box.innerHTML='<div class="global-search-empty">اكتب اسم المشترك أو رقم FAT للبحث.</div>'; return; }
+    if(!q){ box.innerHTML='<div class="global-search-empty">اكتب اسم المشترك أو رقم الهاتف أو Customer ID أو رقم FAT للبحث.</div>'; return; }
     const fatMatch=q.match(/^fat\s*0*(\d+)$/i) || q.match(/^0*(\d+)$/);
     const fatNum=fatMatch?Number(fatMatch[1]):null;
+    const numericQuery=/^[+0-9٠-٩۰-۹\s().-]+$/.test(q)?globalSearchPhone(q):'';
     const results=[];
     const data=Array.isArray(rows)?rows:[];
     if(fatNum && fatNum>=1 && fatNum<=45){
@@ -12816,15 +12945,17 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
     }
     for(const r of data){
       if(results.length >= 50) break;
-      const name=String(r.subscriber_name||r.name||'').toLowerCase();
-      if(name.includes(q)) results.push({type:'subscriber',row:r});
+      const name=cleanText(r.subscriber_name||r.name).toLowerCase();
+      const phone=globalSearchPhone(r.phone||r.phone_number);
+      const customerId=cleanText(r.ftth_customer_id);
+      if(name.includes(q) || (numericQuery && (customerId===numericQuery || (numericQuery.length>=3 && phone.includes(numericQuery))))) results.push({type:'subscriber',row:r});
     }
-    const unique=results;
-    if(!unique.length){box.innerHTML='<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';return;}
-    box.innerHTML=unique.map((x,i)=>{
+    if(!results.length){box.innerHTML='<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';return;}
+    box.innerHTML=results.map(x=>{
       if(x.type==='fat') return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">FAT${x.fat}</div><div class="global-result-meta">${esc(x.zone)} · ${x.count} مشترك</div></div><button class="global-result-btn" type="button" data-global-fat="${x.fat}" data-global-zone="${esc(x.zone)}">فتح FAT</button></div>`;
-      const r=x.row; const id=esc(r.id); const fat=normalizeFat(r.fat_number); const z=esc(normalizeZone(r.zone));
-      return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div>${subscriberAgentMarkup(r)}<div class="global-result-meta">${z} · ${fat?'FAT'+fat:'بدون FAT'}${r.slot_number?' · فتحة '+esc(r.slot_number):''}</div></div><button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat||''}">فتح FAT</button></div>`;
+      const r=x.row; const id=esc(r.id); const fat=normalizeFat(r.fat_number); const zoneValue=normalizeZone(r.zone); const z=esc(zoneValue);
+      const canOpen=fat && isValidZone(zoneValue) && fat<=getMaxFatForZone(zoneValue);
+      return `<div class="global-result global-subscriber-result"><div class="global-subscriber-head"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div><div class="global-result-meta">${z||'منطقة غير محددة'} · ${fat?'FAT'+fat:'بدون FAT'}${r.slot_number?' · فتحة '+esc(r.slot_number):''}</div></div>${canOpen?`<button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat}">فتح FAT</button>`:''}</div>${globalSearchSubscriberFields(r)}<button class="global-result-btn global-subscriber-refresh" type="button" data-ftth-info="${id}">عرض أحدث المعلومات المحفوظة</button></div>`;
     }).join('');
   }
   qs('globalSearchBtn')?.addEventListener('click',runGlobalSearch);
@@ -13691,4 +13822,45 @@ body:has(#app:not(.hidden)){background:linear-gradient(125deg,#a5b4ca,#eef3fa 27
 <style id="dashboard-photos-v7">
 #app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .stat-card > .dashboard-card-photo{position:absolute!important;left:2%!important;bottom:8%!important;width:54%!important;height:57%!important;object-fit:contain!important;object-position:left bottom!important;z-index:1!important;pointer-events:none!important;opacity:.94!important;border:0!important;box-shadow:none!important;background:none!important;}
 #app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .stat-card .stat-note{z-index:2!important;}
+</style>
+
+<style id="ftth-mobile-details-v1">
+#ftthInfoDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:calc(100% - 24px)!important;max-width:540px!important;height:fit-content;max-height:85vh!important;max-height:85dvh!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:2147483640;padding:15px!important;color:#17243a!important;background:#f8fbff!important;}
+#ftthInfoDialog:not([open]){display:none!important;}
+#ftthInfoDialog[open]{display:block!important;}
+#ftthInfoDialog .ftth-info-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#f8fbff;padding:7px 0;z-index:1;}
+#ftthInfoName{font-size:17px;overflow-wrap:anywhere;min-width:0;}
+#ftthInfoClose{flex:0 0 auto;min-height:42px;padding:8px 12px;cursor:pointer;}
+#ftthInfoFields .ftth-tech-field{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:13px;line-height:1.5;}
+#ftthInfoFields .ftth-tech-field strong{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
+#app#app .ftth-tech-inline{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex-wrap:wrap!important;gap:6px!important;max-width:100%;min-width:0;margin:6px 0!important;}
+#app#app .ftth-tech-inline span{white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;}
+#app#app .ftth-tech-inline button{display:block!important;visibility:visible!important;opacity:1!important;min-height:36px!important;white-space:normal!important;max-width:100%!important;line-height:1.4!important;background:#eef6ff!important;color:#124d7e!important;border:1px solid #9dbbd5!important;font-weight:800!important;touch-action:manipulation;}
+@media(max-width:700px){
+ #app#app .ftth-tech-inline{flex-direction:column!important;align-items:stretch!important;width:100%!important;}
+ #app#app .ftth-tech-inline button{width:100%!important;min-height:44px!important;padding:9px 5px!important;font-size:13px!important;}
+ #app#app .slot-card.used:has(.ftth-tech-inline){height:auto!important;max-height:none!important;}
+ #app#app .all-subscriber-name:has(.ftth-tech-inline){min-width:0!important;overflow:visible!important;}
+ #ftthInfoDialog{padding:12px!important;}
+}
+</style>
+
+<style id="ftth-global-full-details-v1">
+#app#app .global-subscriber-result{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:10px!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;box-sizing:border-box!important;}
+#app#app .global-subscriber-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;}
+#app#app .global-subscriber-head .global-result-main{flex:1;min-width:0;}
+#app#app .global-subscriber-head .global-result-name{white-space:normal!important;overflow-wrap:anywhere;line-height:1.45;font-size:16px!important;}
+#app#app .global-subscriber-fields{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;}
+#app#app .global-subscriber-field{display:flex!important;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border:1px solid #9bacc44d;border-radius:10px;background:linear-gradient(145deg,#ffffffa6,#eef4f980);box-sizing:border-box;overflow-wrap:anywhere;}
+#app#app .global-subscriber-field span{font-size:11px!important;font-weight:600;line-height:1.4;white-space:normal!important;}
+#app#app .global-subscriber-field strong{font-size:13px!important;line-height:1.45;white-space:normal!important;overflow-wrap:anywhere;text-align:start;min-width:0;}
+#app#app .global-subscriber-field.phone strong,#app#app .global-subscriber-field.power strong{font-size:16px!important;font-weight:900!important;text-align:right;}
+#app#app .global-subscriber-field.power{background:linear-gradient(145deg,#edf8ff,#d6eaff);border-color:#91b5d4;}
+#app#app .global-subscriber-field.is-up{background:#e3f6eb;border-color:#93c9aa;}
+#app#app .global-subscriber-field.is-down{background:#fce8eb;border-color:#dc9fa8;}
+#app#app .global-subscriber-note{font-size:11px!important;line-height:1.5;}
+#app#app .global-subscriber-refresh{justify-self:start;white-space:normal!important;}
+@media(max-width:1000px){#app#app .global-subscriber-fields{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:700px){#app#app .global-subscriber-result{padding:10px!important;gap:8px!important;}#app#app .global-subscriber-head{flex-wrap:wrap;}#app#app .global-subscriber-head .global-result-btn{width:auto;min-height:36px;}#app#app .global-subscriber-field{padding:8px 7px;}#app#app .global-subscriber-refresh{width:100%;min-height:42px;}}
+@media(max-width:340px){#app#app .global-subscriber-fields{grid-template-columns:minmax(0,1fr);}}
 </style>
