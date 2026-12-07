@@ -9011,8 +9011,46 @@ $('ftthConflictDownload').addEventListener('click',async()=>{
  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ftthImportConflicts.map(r=>({'اسم المشترك':r.name,'Customer ID':r.customer_id,'سبب المراجعة':r.reason}))),'المراجعة');
  XLSX.writeFile(wb,'FTTH_حالات_المراجعة.xlsx');
 });
+let ftthImportRunning=false;
+function ftthEmptyResult(conflicts=[]){return {added:0,updated:0,unchanged:0,moved:0,missing_location:0,conflicts:[...conflicts]};}
+function ftthMergeResult(total,result){
+ for(const key of ['added','updated','unchanged','moved','missing_location'])total[key]+=Number(result[key]||0);
+ if(Array.isArray(result.conflicts))total.conflicts.push(...result.conflicts);
+}
+function ftthImportUnique(payload){
+ const names=new Map(),ids=new Map(),valid=[],conflicts=[];
+ for(const row of payload){
+  const key=row.name.trim().replace(/\s+/g,' ').toLowerCase();
+  if(!key||!/^\d+$/.test(row.customer_id)){conflicts.push({name:row.name,customer_id:row.customer_id,reason:'اسم أو معرف غير صالح'});continue;}
+  names.set(key,(names.get(key)||0)+1);ids.set(row.customer_id,(ids.get(row.customer_id)||0)+1);valid.push({row,key});
+ }
+ return {rows:valid.filter(({row,key})=>{
+  if(names.get(key)>1||ids.get(row.customer_id)>1){conflicts.push({name:row.name,customer_id:row.customer_id,reason:'تكرار الاسم أو المعرف في الملف؛ يحتاج مراجعة'});return false;}
+  return true;
+ }).map(x=>x.row),conflicts};
+}
+async function ftthRunChunks(payload,apply,total,status,onProgress){
+ let completed=0;
+ async function run(batch){
+  const {data,error}=await db.rpc('omar_ftth_import',{p_rows:batch,p_apply:apply});
+  if(error){
+   // A canceled PostgreSQL statement is rolled back. Split only that specific error.
+   if(batch.length>1&&(error.code==='57014'||/canceling statement due to statement timeout/i.test(error.message||''))){
+    const middle=Math.ceil(batch.length/2);
+    await run(batch.slice(0,middle));await run(batch.slice(middle));return;
+   }
+   throw error;
+  }
+  if(!data||typeof data!=='object'||!Number.isFinite(data.added)||data.applied!==apply)throw new Error('تعذر تأكيد نتيجة الدفعة من قاعدة البيانات');
+  ftthMergeResult(total,data);completed+=batch.length;onProgress(completed);
+  status.textContent=`${apply?'جارٍ حفظ':'جارٍ معاينة'} بيانات الوطني: ${completed} / ${payload.length} — ${Math.round(completed/Math.max(1,payload.length)*100)}%`;
+ }
+ for(let i=0;i<payload.length;i+=20){await run(payload.slice(i,i+20));}
+ return total;
+}
 async function importOfficialFtth(data){
  if(teamProfile?.role!=='owner'){showToast('هذه العملية متاحة لمالك البرنامج فقط');return;}
+ if(ftthImportRunning){showToast('استيراد الوطني جارٍ بالفعل');return;}
  const payload=data.map(row=>({
   name:cleanText(getExcelValue(row,['اسم المشترك','المشترك','الاسم'])),
   customer_id:cleanText(getExcelValue(row,['Customer ID','ftth_customer_id'])),
@@ -9022,19 +9060,27 @@ async function importOfficialFtth(data){
   info:Object.fromEntries(FTTH_INFO_FIELDS.map(([key,label])=>[key,cleanText(getExcelValue(row,[label,key]))]).filter(([,v])=>v!==''))
  }));
  const status=$('ftthImportResult');
- status.textContent='جارٍ التحقق من الملف ومطابقته مع قاعدة البيانات…';
+ const unique=ftthImportUnique(payload);
+ const result=ftthEmptyResult(unique.conflicts);
+ let savedProgress=0,applying=false;
+ ftthImportRunning=true;
+ status.textContent='جارٍ التحقق من الملف على دفعات صغيرة…';
  try{
-  const {data:preview,error}=await db.rpc('omar_ftth_import',{p_rows:payload,p_apply:false});
-  if(error)throw error;
+  const preview=await ftthRunChunks(unique.rows,false,ftthEmptyResult(unique.conflicts),status,()=>{});
   const msg=writeFtthImportResult(preview,true);
-  if(!window.confirm(msg+'\nسيتم الحفاظ على الوكلاء والديون والترحيل وعدم حذف أي مشترك. هل تريد اعتماد التحديث؟')){status.textContent=msg+' — تم الإلغاء دون تعديل البيانات.';return;}
-  status.textContent='جارٍ حفظ البيانات في عملية واحدة…';
-  const {data:result,error:applyError}=await db.rpc('omar_ftth_import',{p_rows:payload,p_apply:true});
-  if(applyError)throw applyError;
+  if(!window.confirm(msg+'\nسيتم حفظ البيانات على دفعات مستقلة، مع الحفاظ على الوكلاء والديون والترحيل وعدم حذف أي مشترك. هل تريد اعتماد التحديث؟')){status.textContent=msg+' — تم الإلغاء دون تعديل البيانات.';return;}
+  applying=true;
+  await ftthRunChunks(unique.rows,true,result,status,n=>{savedProgress=n;});
   const done=writeFtthImportResult(result);
   if(await loadRows()){renderDetails();renderAllSubscribers($('allSubscribersSearch').value);searchSubs();fillAddFatSelect();}
   showToast(done);await logActivity('استيراد Excel',done);
- }catch(e){console.error('FTTH import:',e);status.textContent='تعذّر استيراد الوطني: '+(e.message||'خطأ غير معروف')+' — تحقق من تنفيذ ملف SQL أولاً.';showToast('تعذّر استيراد ملف الوطني؛ راجع نتيجة الاستيراد.');}
+ }catch(e){
+  console.error('FTTH import:',e);
+  let note=applying?` — تمت معالجة ${savedProgress} من ${unique.rows.length} في دفعات مؤكدة. أعد استيراد الملف نفسه لاستكمال العملية دون تكرار.`:' — توقفت المعاينة قبل تعديل البيانات.';
+  if(applying){ftthImportConflicts=result.conflicts;$('ftthConflictDownload').hidden=!ftthImportConflicts.length;try{if(await loadRows()){renderDetails();renderAllSubscribers($('allSubscribersSearch').value);searchSubs();fillAddFatSelect();}}catch(refreshError){console.warn(refreshError);}}
+  status.textContent='تعذّر استيراد الوطني: '+(e.message||'خطأ غير معروف')+note;
+  showToast('توقف استيراد الوطني؛ راجع النتيجة.');
+ }finally{ftthImportRunning=false;}
 }
 async function importExcel(file, agentsOnly = false){
 
