@@ -6090,7 +6090,7 @@ class="section hidden">
 </h4>
 
 <p>
-استيراد ملف Excel يحتوي على المشترك والمنطقة و FAT ورقم الهاتف ورقم الفتحة.
+استيراد ملف الوطني المستخرج بالإضافـة لتحديث الأسماء والمواقع والمعلومات التقنية دون تغيير الوكلاء، أو ملف المشتركين العادي.
 </p>
 
 <input
@@ -6098,6 +6098,8 @@ id="excelFile"
 class="file-input"
 type="file"
 accept=".xlsx,.xls">
+<p id="ftthImportResult" role="status"></p>
+<button id="ftthConflictDownload" class="secondary-btn" type="button" hidden>تحميل حالات المراجعة</button>
 
 </div>
 
@@ -6847,6 +6849,17 @@ class="toast">
 </div>
 
 
+<dialog id="ftthInfoDialog" dir="rtl" aria-labelledby="ftthInfoName" style="width:min(92vw,540px);max-height:85vh;overflow:auto;border:1px solid #b8c4d4;border-radius:18px;padding:18px;color:#17243a;background:#f8fbff;box-shadow:0 18px 70px #142b4d44">
+ <form method="dialog" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 id="ftthInfoName" style="margin:0"></h3><button class="secondary-btn" type="submit">إغلاق</button></form>
+ <p style="color:#516783;font-size:12px">معلومات محفوظة من ملف الوطني؛ ليست قياسات لحظية.</p><div id="ftthInfoFields"></div>
+</dialog>
+<style>
+#ftthInfoDialog::backdrop{background:#12253a80;backdrop-filter:blur(3px)}
+.ftth-tech-field{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 3px;border-bottom:1px solid #dce5f0;font-size:13px;overflow-wrap:anywhere}.ftth-tech-field strong{text-align:left}
+#app .ftth-tech-inline{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0;font-size:12px;color:#155b82;grid-column:1/-1}
+#app .ftth-tech-inline button{font:inherit;font-weight:700;padding:5px 9px;border:1px solid #b7d1e6;background:#eef6ff;color:#124d7e;border-radius:8px;cursor:pointer}
+#ftthImportResult{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+</style>
 <script>
 
 const SUPABASE_URL =
@@ -6880,9 +6893,20 @@ function getTotalFatCount(){
 return Object.values(FATS_PER_ZONE).reduce((sum,count)=>sum + count,0);
 }
 
-function getTotalCapacity(){
-return getTotalFatCount() * SLOTS_PER_FAT;
+function getFatCapacity(z, fat){
+  const list = rows.filter(r => normalizeZone(r.zone) === normalizeZone(z) && Number(r.fat_number) === Number(fat));
+  return Math.max(SLOTS_PER_FAT, list.length, ...list.map(r => Number(r.slot_number) || 0));
 }
+function getZoneCapacity(z){
+  let total=0;
+  for(let n=1;n<=getMaxFatForZone(z);n++) total+=getFatCapacity(z,n);
+  return total;
+}
+function getTotalCapacity(){
+return ZONES.reduce((total,z)=>total+getZoneCapacity(z),0);
+}
+function subscriberNameKey(name){return cleanText(name).normalize('NFC').replace(/\s+/g,' ').toLowerCase();}
+function nextAvailableSlot(used){let i=1; while(used.includes(i)) i++; return i;}
 
 let rows = [];
 let zone = 'FNS0281-3';
@@ -6914,12 +6938,7 @@ return String(value ?? '')
 
 function normalizeZone(value){
 
-let v =
-cleanText(value);
-
-if(v === 'FNS281-3'){
-v = 'FNS0281-3';
-}
+let v = cleanText(value).toUpperCase().replace(/\s+/g,'').replace(/^FNS(281|284)-/, 'FNS0$1-');
 
 return v;
 
@@ -6985,7 +7004,7 @@ String(value).trim(),
 if(
 Number.isNaN(n) ||
 n < 1 ||
-n > 16
+!Number.isSafeInteger(n)
 ){
 return null;
 }
@@ -7275,15 +7294,14 @@ const z of ZONES
 const count =
 rows.filter(
 item =>
-normalizeZone(item.zone) === z
+normalizeZone(item.zone) === z && Number(item.fat_number)>0 && Number(item.slot_number)>0
 ).length;
 
 const maxFat =
 getMaxFatForZone(z);
 
 const capacity =
-maxFat *
-SLOTS_PER_FAT;
+getZoneCapacity(z);
 
 const empty =
 capacity - count;
@@ -7305,7 +7323,7 @@ ${esc(z)}
 </div>
 
 <div class="zone-info">
-${maxFat} FAT × 16 فتحة
+${maxFat} FAT · ${capacity} فتحة
 </div>
 
 <div class="zone-progress">
@@ -7425,16 +7443,18 @@ normalizeZone(item.zone) === zone &&
 Number(item.fat_number) === n
 ).length;
 
+const capacity = getFatCapacity(zone,n);
+
 const emptySlots =
 Math.max(
 0,
-SLOTS_PER_FAT - count
+capacity - count
 );
 
 const percentage =
 Math.min(
 100,
-(count / SLOTS_PER_FAT) * 100
+(count / capacity) * 100
 );
 
 let buttonClass =
@@ -7444,7 +7464,7 @@ let statusText =
 'فارغة';
 
 if(
-count >= SLOTS_PER_FAT
+count >= capacity
 ){
 
 buttonClass =
@@ -7484,7 +7504,7 @@ FAT${n}
 </span>
 
 <span class="fat-count">
-${count} / ${SLOTS_PER_FAT}
+${count} / ${capacity}
 </span>
 
 <span class="fat-progress">
@@ -7588,6 +7608,30 @@ function subscriberAgentMarkup(item){
   return agent ? `<div class="subscriber-agent">الوكيل: ${esc(agent)}</div>` : '';
 }
 
+const FTTH_INFO_FIELDS = [
+ ['subscription_card','بطاقة تعريف الاشتراك'],['subscription_type','نوع الاشتراك'],['services','الخدمات'],
+ ['subscription_status','حالة الاشتراك'],['commitment_period','مدة الالتزام'],['expiry_date','تاريخ انتهاء الصلاحية'],
+ ['auto_renew','التجديد التلقائي'],['ont_serial','الرقم التسلسلي ONT'],['session_status','حالة الجلسة'],
+ ['ont_vendor','مزود ONT'],['optical_rx','القدرة الضوئية المستلمة'],['ont_status','حالة جهاز ONT']
+];
+function ftthInfoButton(item){
+ const info=item.ftth_info||{};
+ if(!item.ftth_customer_id && !Object.keys(info).length) return '';
+ const signal=cleanText(info.optical_rx), status=cleanText(info.ont_status);
+ return `<div class="ftth-tech-inline"><span>${signal ? esc(signal) : 'إشارة غير متوفرة'}${status ? ' · '+esc(status) : ''}</span><button type="button" data-ftth-info="${esc(item.id)}">معلومات FTTH</button></div>`;
+}
+function showFtthInfo(item){
+ const d=$('ftthInfoDialog'), info=item.ftth_info||{};
+ $('ftthInfoName').textContent=item.subscriber_name||item.name||'المشترك';
+ const list=[['اسم الوكيل',item.agent_name],['رقم الهاتف',item.phone],['Customer ID',item.ftth_customer_id],['المنطقة',item.zone],['FAT',item.fat_number?'FAT'+item.fat_number:''],...FTTH_INFO_FIELDS.map(([key,label])=>[label,info[key]])];
+ $('ftthInfoFields').innerHTML=list.map(([label,value])=>`<div class="ftth-tech-field"><span>${esc(label)}</span><strong>${esc(cleanText(value)||'غير متوفر')}</strong></div>`).join('');
+ if(!d.open) d.showModal();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-ftth-info]'); if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const item=rows.find(r=>String(r.id)===b.dataset.ftthInfo); if(item)showFtthInfo(item);
+},true);
 function renderDetails(){
 
 if(
@@ -7603,19 +7647,21 @@ normalizeZone(item.zone) === zone &&
 Number(item.fat_number) === selectedFat
 );
 
+const capacity = getFatCapacity(zone,selectedFat);
+
 const usedCount =
 fatRows.length;
 
 const availableCount =
 Math.max(
 0,
-SLOTS_PER_FAT - usedCount
+capacity - usedCount
 );
 
 const percentage =
 Math.min(
 100,
-(usedCount / SLOTS_PER_FAT) * 100
+(usedCount / capacity) * 100
 );
 
 let html = `
@@ -7686,7 +7732,7 @@ color:#526274;
 
 for(
 let slot=1;
-slot<=SLOTS_PER_FAT;
+slot<=capacity;
 slot++
 ){
 
@@ -7743,6 +7789,7 @@ item.name ||
 
 </div>
 ${subscriberAgentMarkup(item)}
+${ftthInfoButton(item)}
 
 <div class="slot-phone">
 
@@ -7957,6 +8004,7 @@ Number(r.slot_number)
 );
 
 if(slot){
+if(slot>getFatCapacity(selectedZone,fat)+1){showToast('رقم الفتحة غير صالح');return;}
 
 if(
 usedSlots.includes(slot)
@@ -7975,7 +8023,7 @@ else{
 
 for(
 let i=1;
-i<=16;
+i<=getFatCapacity(selectedZone,fat)+1;
 i++
 ){
 
@@ -8101,7 +8149,7 @@ select.innerHTML =
 
 for(
 let slot=1;
-slot<=16;
+slot<=getFatCapacity(item.zone,item.fat_number)+1;
 slot++
 ){
 
@@ -8160,6 +8208,8 @@ async function saveEdit(){
     return;
   }
 
+  if(rows.some(r => String(r.id)!==String(id) && subscriberNameKey(r.subscriber_name)===subscriberNameKey(name))){showToast('هذا الاسم موجود مسبقاً');return;}
+  if(!slot || slot>getFatCapacity(item.zone,item.fat_number)+1){showToast('رقم الفتحة غير صالح');return;}
   const changes = {};
   if(name !== cleanText(item.subscriber_name || item.name)) changes.subscriber_name = name;
   if(phone !== cleanText(item.phone || item.phone_number)) changes.phone = phone || null;
@@ -8452,6 +8502,7 @@ title="اضغط لعرض بيانات المشترك">
 <div class="all-subscriber-name">
 ${esc(name)}
 ${subscriberAgentMarkup(item)}
+${ftthInfoButton(item)}
 </div>
 
 <div class="all-subscriber-field">
@@ -8579,6 +8630,7 @@ item.name ||
 
 </div>
 ${subscriberAgentMarkup(item)}
+${ftthInfoButton(item)}
 
 <div class="result-info">
 
@@ -8658,10 +8710,7 @@ if(
 targetFat > getMaxFatForZone(targetZone)
 ){
 
-showToast(
-'بيانات موقع المشترك غير مكتملة'
-);
-
+showFtthInfo(item);
 return;
 
 }
@@ -8814,8 +8863,10 @@ item.phone_number ||
 '',
 
 'رقم الفتحة':
-item.slot_number ||
-''
+item.slot_number || '',
+'اسم الوكيل': item.agent_name || '',
+'Customer ID': item.ftth_customer_id || '',
+...Object.fromEntries(FTTH_INFO_FIELDS.map(([key,label])=>[label,item.ftth_info?.[key]||'']))
 
 })
 );
@@ -8945,6 +8996,46 @@ async function importSubscriberAgents(data){
   report(`تم تحديث ${updated}، بدون تغيير ${unchanged}، تم تجاوز ${skipped}، تعارض ${conflicts}، فشل ${failed}${errorNote}.`);
 }
 
+let ftthImportConflicts=[];
+function writeFtthImportResult(result, preview=false){
+ ftthImportConflicts=Array.isArray(result.conflicts)?result.conflicts:[];
+ $('ftthConflictDownload').hidden=!ftthImportConflicts.length;
+ const msg=`${preview?'معاينة قبل التنفيذ':'نتيجة الاستيراد'}: إضافة ${result.added}، تحديث ${result.updated}، بدون تغيير ${result.unchanged}، نقل موقع ${result.moved}، موقع ناقص في الملف ${result.missing_location}، حالات مراجعة ${ftthImportConflicts.length}.`;
+ $('ftthImportResult').textContent=msg;
+ return msg;
+}
+$('ftthConflictDownload').addEventListener('click',async()=>{
+ if(!ftthImportConflicts.length)return;
+ await loadSpreadsheetLibrary();
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ftthImportConflicts.map(r=>({'اسم المشترك':r.name,'Customer ID':r.customer_id,'سبب المراجعة':r.reason}))),'المراجعة');
+ XLSX.writeFile(wb,'FTTH_حالات_المراجعة.xlsx');
+});
+async function importOfficialFtth(data){
+ if(teamProfile?.role!=='owner'){showToast('هذه العملية متاحة لمالك البرنامج فقط');return;}
+ const payload=data.map(row=>({
+  name:cleanText(getExcelValue(row,['اسم المشترك','المشترك','الاسم'])),
+  customer_id:cleanText(getExcelValue(row,['Customer ID','ftth_customer_id'])),
+  phone:cleanText(getExcelValue(row,['رقم الهاتف','الهاتف','phone'])),
+  zone:normalizeZone(getExcelValue(row,['المنطقة','zone'])),
+  fat:normalizeFat(getExcelValue(row,['رقم FAT','FAT','fat_number'])),
+  info:Object.fromEntries(FTTH_INFO_FIELDS.map(([key,label])=>[key,cleanText(getExcelValue(row,[label,key]))]).filter(([,v])=>v!==''))
+ }));
+ const status=$('ftthImportResult');
+ status.textContent='جارٍ التحقق من الملف ومطابقته مع قاعدة البيانات…';
+ try{
+  const {data:preview,error}=await db.rpc('omar_ftth_import',{p_rows:payload,p_apply:false});
+  if(error)throw error;
+  const msg=writeFtthImportResult(preview,true);
+  if(!window.confirm(msg+'\nسيتم الحفاظ على الوكلاء والديون والترحيل وعدم حذف أي مشترك. هل تريد اعتماد التحديث؟')){status.textContent=msg+' — تم الإلغاء دون تعديل البيانات.';return;}
+  status.textContent='جارٍ حفظ البيانات في عملية واحدة…';
+  const {data:result,error:applyError}=await db.rpc('omar_ftth_import',{p_rows:payload,p_apply:true});
+  if(applyError)throw applyError;
+  const done=writeFtthImportResult(result);
+  if(await loadRows()){renderDetails();renderAllSubscribers($('allSubscribersSearch').value);searchSubs();fillAddFatSelect();}
+  showToast(done);await logActivity('استيراد Excel',done);
+ }catch(e){console.error('FTTH import:',e);status.textContent='تعذّر استيراد الوطني: '+(e.message||'خطأ غير معروف')+' — تحقق من تنفيذ ملف SQL أولاً.';showToast('تعذّر استيراد ملف الوطني؛ راجع نتيجة الاستيراد.');}
+}
 async function importExcel(file, agentsOnly = false){
 
 if(!file){
@@ -8993,7 +9084,10 @@ return;
 
 const headers = new Set(Object.keys(data[0]).map(normalizeHeader));
 const hasColumn = aliases => aliases.some(alias => headers.has(normalizeHeader(alias)));
-if(agentsOnly || hasColumn(agentImportColumns.agent)){
+if(!agentsOnly && hasColumn(['Customer ID','ftth_customer_id']) && data.some(r=>cleanText(getExcelValue(r,['Customer ID','ftth_customer_id'])))){
+  await importOfficialFtth(data);return;
+}
+if(agentsOnly || (hasColumn(agentImportColumns.agent) && !hasColumn(['FAT','رقم FAT','fat_number']))){
   if(!Object.values(agentImportColumns).every(hasColumn)){
     const message = 'ملف الوكلاء يحتاج أعمدة الاسم والمنطقة والوكيل.';
     $('agentImportResult').textContent = message;
@@ -9040,6 +9134,7 @@ getExcelValue(
 excelRow,
 [
 'FAT',
+'رقم FAT',
 'الفات',
 'fat_number'
 ]
@@ -9087,7 +9182,7 @@ continue;
 
 const normalizedImportName =
 name
-.replace(/\\s+/g,' ')
+.replace(/\s+/g,' ')
 .trim()
 .toLocaleLowerCase('ar');
 
@@ -9103,7 +9198,7 @@ r.customer_name ??
 r.subscriber ??
 ''
 )
-.replace(/\\s+/g,' ')
+.replace(/\s+/g,' ')
 .trim()
 .toLocaleLowerCase('ar');
 
@@ -9155,7 +9250,7 @@ else{
 
 for(
 let i=1;
-i<=16;
+i<=getFatCapacity(importedZone,fat)+1;
 i++
 ){
 
@@ -9569,7 +9664,7 @@ Number(r.slot_number)
 
 for(
 let slot=1;
-slot<=16;
+slot<=getFatCapacity($('addZone').value,fat)+1;
 slot++
 ){
 
