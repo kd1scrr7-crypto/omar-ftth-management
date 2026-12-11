@@ -13134,38 +13134,6 @@ img,svg,video{max-width:100%}
 #zoneMapCanvas .fat-map-label{background:#071d36;color:#fff;border-color:#f4d35e;font-weight:800;
   font-size:12px;direction:ltr;pointer-events:none;text-shadow:none;padding:2px 5px;}
 #zoneMapCanvas .fat-map-label::before{display:none;}
-#zoneMapTools{display:none!important}
-#zoneMapCanvas{position:relative}
-#zoneMapCanvas .ftth-map-overlay-host{position:absolute;left:74px;top:12px;right:12px;z-index:860;display:flex;justify-content:flex-start;pointer-events:none}
-#zoneMapCanvas .ftth-map-floating-panel{pointer-events:auto;display:grid;gap:8px;max-width:min(360px,calc(100vw - 110px));max-height:min(62vh,420px);overflow:auto;background:linear-gradient(145deg,#ffffffef,#dfe9f2ea);border:1px solid #9fb3ca;border-radius:16px;padding:10px;box-shadow:0 10px 28px rgba(7,29,54,.28)}
-#zoneMapCanvas .ftth-map-floating-panel[hidden]{display:none!important}
-#zoneMapCanvas .ftth-map-side-tools{display:flex;flex-direction:column;gap:8px;margin-top:82px}
-#zoneMapCanvas .ftth-map-tool-btn{width:46px;height:46px;border:1px solid rgba(157,184,214,.92);border-radius:12px;background:linear-gradient(180deg,#143352,#0c2239);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(5,17,31,.28);cursor:pointer}
-#zoneMapCanvas .ftth-map-tool-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#zoneMapCanvas .ftth-map-tool-btn:hover,#zoneMapCanvas .ftth-map-tool-btn.active{background:linear-gradient(180deg,#1f5c90,#123b66);border-color:#c8e1ff}
-#zoneMapCanvas .ftth-map-tool-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#zoneMapCanvas .ftth-map-compass{width:82px;padding:8px 8px 10px;border-radius:18px;background:linear-gradient(180deg,#143352,#0a1f35);border:1px solid rgba(157,184,214,.9);color:#fff;box-shadow:0 8px 18px rgba(5,17,31,.28);display:grid;justify-items:center;gap:5px}
-#zoneMapCanvas .ftth-map-compass .n-label{font-weight:900;font-size:18px;line-height:1}
-#zoneMapCanvas .ftth-map-compass .dial{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.92);position:relative;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(255,255,255,.03) 55%,rgba(0,0,0,.08) 100%)}
-#zoneMapCanvas .ftth-map-compass .needle{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:24px solid #ee3940}
-#zoneMapCanvas .ftth-map-compass .needle::after{content:'';position:absolute;left:-9px;top:24px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid #f2f5f9}
-#zoneMapCanvas .leaflet-control-scale{margin-left:6px!important;margin-bottom:8px!important}
-#zoneMapCanvas .leaflet-control-scale-line{border:2px solid #fff;border-top:none;background:rgba(10,31,53,.72);color:#fff;font-weight:800;line-height:1.3;box-shadow:0 4px 12px rgba(5,17,31,.25)}
-#zoneMapCanvas #mapUpgrade{margin:0;display:grid;gap:8px;color:#173652;background:transparent;border:0;padding:0;box-shadow:none}
-#zoneMapCanvas #mapUpgrade input:not([type=checkbox]){width:100%;min-height:40px;background:#fff;color:#173652;border:1px solid #a8b9cc;border-radius:9px;padding:8px}
-#zoneMapCanvas #mapUpgrade button{background:#edf5ff!important;color:#173652!important;border:1px solid #9fb6ce!important;border-radius:8px!important;padding:7px 10px!important;font-size:12px!important;min-height:36px}
-#zoneMapCanvas #zoneCoordinateSearch{display:grid;gap:8px}
-#zoneMapCanvas #zoneCoordinateSearch label,#zoneMapCanvas #zoneCoordinateSearch small,#zoneMapCanvas #zoneMapDistance,#zoneMapCanvas #zonePositionStatus{color:#173652}
-#zoneMapCanvas #zoneCoordinateSearch button{justify-self:start}
-@media(max-width:700px){
-  #zoneMapCanvas .ftth-map-overlay-host{left:68px;top:10px;right:10px}
-  #zoneMapCanvas .ftth-map-side-tools{margin-top:78px;gap:7px}
-  #zoneMapCanvas .ftth-map-tool-btn{width:42px;height:42px;border-radius:11px}
-  #zoneMapCanvas .ftth-map-tool-btn svg{width:20px;height:20px}
-  #zoneMapCanvas .ftth-map-compass{width:72px;padding:7px 7px 8px}
-  #zoneMapCanvas .ftth-map-compass .dial{width:48px;height:48px}
-  #zoneMapCanvas .ftth-map-floating-panel{max-width:min(320px,calc(100vw - 96px));max-height:50vh;padding:9px}
-}
 </style>
 <style id="map-upgrade-style">
 #mapUpgrade{margin:8px 0;display:grid;gap:8px;color:#173652;background:linear-gradient(145deg,#ffffffeb,#dce6efdf);border:1px solid #b6c7d9;border-radius:14px;padding:10px}#mapUpgrade input:not([type=checkbox]){width:100%;min-height:40px;background:#fff;color:#173652;border:1px solid #a8b9cc;border-radius:9px;padding:8px}#mapUpgrade button{background:#edf5ff!important;color:#173652!important;border:1px solid #9fb6ce!important;border-radius:8px!important;padding:7px 10px!important;font-size:12px!important;min-height:36px}#mapUpgrade button:disabled{opacity:.5}#mapUpgrade summary{cursor:pointer;font-weight:800}#mapUpgrade .map-layer-options,.map-legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mapUpgrade .map-layer-options label{display:flex;gap:5px;align-items:center;font-size:12px}#mapUpgrade input[type=checkbox]{width:16px;height:16px;accent-color:#1557a4}#mapUpgrade .map-legend span{font-size:11px;display:flex;align-items:center;gap:4px}#mapUpgrade .map-legend span:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dot)}#mapSubscriberResults{max-height:180px;overflow:auto;display:grid;gap:4px}#mapSubscriberResults:empty{display:none}#mapSubscriberResults button{text-align:right}#mapLocationEditor{display:grid;gap:6px;border-top:1px solid #a8b9cc;padding-top:8px}#mapLocationEditor p{margin:0;font-size:12px}#mapHomeStatus{font-size:12px;color:#164b78}#zoneMapCanvas .leaflet-popup-content{direction:rtl;color:#173652;line-height:1.7}#zoneMapCanvas .leaflet-popup-content button{background:#1557a4;color:#fff;border:0;border-radius:7px;padding:6px 10px;cursor:pointer}#zoneMapCanvas.is-picking{cursor:crosshair}.map-home-shortcut{margin:5px 0}
@@ -13266,118 +13234,6 @@ img,svg,video{max-width:100%}
     positionStatus.textContent = `${label}: ${coordinateText}${accuracyText}`;
   }
 
-
-  let mapHudReady = false;
-  let mapHudPanels = {layers:null,coords:null};
-  let mapHudButtons = {};
-
-  function stopMapHudEvents(L, element){
-    L.DomEvent.disableClickPropagation(element);
-    L.DomEvent.disableScrollPropagation(element);
-  }
-
-  function setHudButtonState(name, active){
-    const button = mapHudButtons[name];
-    if(!button) return;
-    button.classList.toggle('active', !!active);
-    button.setAttribute('aria-pressed', String(!!active));
-  }
-
-  function toggleHudPanel(name){
-    const layers = mapHudPanels.layers;
-    const coords = mapHudPanels.coords;
-    if(!layers || !coords) return;
-    const showLayers = name === 'layers' ? layers.hidden : false;
-    const showCoords = name === 'coords' ? coords.hidden : false;
-    layers.hidden = !showLayers;
-    coords.hidden = !showCoords;
-    setHudButtonState('layers', showLayers);
-    setHudButtonState('coords', showCoords);
-  }
-
-  function toggleMapFullscreen(){
-    const target = canvas;
-    if(document.fullscreenElement === target || document.fullscreenElement === target.parentElement){
-      if(document.exitFullscreen) document.exitFullscreen().catch?.(()=>{});
-      return;
-    }
-    const receiver = target.parentElement || target;
-    const request = target.requestFullscreen || target.webkitRequestFullscreen || receiver.requestFullscreen || receiver.webkitRequestFullscreen;
-    if(request){ try{ request.call(target.requestFullscreen ? target : receiver); }catch(_){ fitMap(); } }
-    else fitMap();
-    setTimeout(()=>map?.invalidateSize({pan:false}),220);
-  }
-
-  function buildMapHud(L){
-    if(mapHudReady || !map) return;
-    mapHudReady = true;
-    const container = map.getContainer();
-    const overlay = document.createElement('div');
-    overlay.className = 'ftth-map-overlay-host';
-    stopMapHudEvents(L, overlay);
-    container.appendChild(overlay);
-
-    const layerPanel = document.createElement('div');
-    layerPanel.className = 'ftth-map-floating-panel';
-    layerPanel.hidden = true;
-    const upgrade = byId('mapUpgrade');
-    upgrade.hidden = false;
-    layerPanel.appendChild(upgrade);
-    overlay.appendChild(layerPanel);
-
-    const coordPanel = document.createElement('div');
-    coordPanel.className = 'ftth-map-floating-panel';
-    coordPanel.hidden = true;
-    coordPanel.appendChild(byId('zoneCoordinateSearch'));
-    coordPanel.appendChild(byId('zoneMapDistance'));
-    coordPanel.appendChild(byId('zonePositionStatus'));
-    overlay.appendChild(coordPanel);
-
-    mapHudPanels.layers = layerPanel;
-    mapHudPanels.coords = coordPanel;
-
-    const SideTools = L.Control.extend({
-      options:{position:'topleft'},
-      onAdd(){
-        const wrap = L.DomUtil.create('div','ftth-map-side-tools');
-        wrap.innerHTML = `
-          <button type="button" class="ftth-map-tool-btn" data-tool="locate" title="موقعي" aria-label="موقعي"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button>
-          <button type="button" class="ftth-map-tool-btn" data-tool="layers" title="طبقات الخريطة" aria-label="طبقات الخريطة" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5-9-5Z"></path><path d="m3 14 9 5 9-5"></path></svg></button>
-          <button type="button" class="ftth-map-tool-btn" data-tool="measure" title="قياس المسافة" aria-label="قياس المسافة" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4"></path><path d="M14 4h6v6"></path><path d="M5 14l5 5"></path><path d="M8 11l5 5"></path></svg></button>
-          <button type="button" class="ftth-map-tool-btn" data-tool="coords" title="الإحداثيات" aria-label="الإحداثيات" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.6"></circle></svg></button>
-          <button type="button" class="ftth-map-tool-btn" data-tool="fullscreen" title="ملء الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"></path></svg></button>`;
-        stopMapHudEvents(L, wrap);
-        return wrap;
-      }
-    });
-    const sideTools = new SideTools();
-    sideTools.addTo(map);
-    const sideRoot = sideTools.getContainer();
-    mapHudButtons.locate = sideRoot.querySelector('[data-tool="locate"]');
-    mapHudButtons.layers = sideRoot.querySelector('[data-tool="layers"]');
-    mapHudButtons.measure = sideRoot.querySelector('[data-tool="measure"]');
-    mapHudButtons.coords = sideRoot.querySelector('[data-tool="coords"]');
-    mapHudButtons.fullscreen = sideRoot.querySelector('[data-tool="fullscreen"]');
-    mapHudButtons.locate.addEventListener('click',()=>{toggleHudPanel(null);locate();});
-    mapHudButtons.layers.addEventListener('click',()=>toggleHudPanel('layers'));
-    mapHudButtons.measure.addEventListener('click',()=>{toggleHudPanel(null);byId('zoneMapMeasure').click();setHudButtonState('measure', measuring);});
-    mapHudButtons.coords.addEventListener('click',()=>toggleHudPanel('coords'));
-    mapHudButtons.fullscreen.addEventListener('click',()=>{toggleHudPanel(null);toggleMapFullscreen();});
-
-    const CompassControl = L.Control.extend({
-      options:{position:'bottomleft'},
-      onAdd(){
-        const box = L.DomUtil.create('div','ftth-map-compass');
-        box.innerHTML = '<div class="n-label">N</div><div class="dial"><span class="needle"></span></div>';
-        stopMapHudEvents(L, box);
-        return box;
-      }
-    });
-    new CompassControl().addTo(map);
-    L.control.scale({imperial:false,position:'bottomleft',maxWidth:120}).addTo(map);
-    document.addEventListener('fullscreenchange', ()=>setTimeout(()=>map?.invalidateSize({pan:false}),160), {passive:true});
-  }
-
   function locate(){
     if(!navigator.geolocation){
       positionStatus.textContent = 'المتصفح لا يدعم تحديد الموقع.';
@@ -13473,7 +13329,6 @@ img,svg,video{max-width:100%}
         map = L.map(canvas, {attributionControl:true, maxZoom:21});
         map.createPane("selectedHomePane"); map.getPane("selectedHomePane").style.zIndex = "640";
         addSatelliteLayer(L);
-        buildMapHud(L);
         geometry = L.geoJSON(null, {filter: f => !fatNumber(f), style:{color:'#facc15',weight:2,fillOpacity:.12}, pointToLayer:(_,ll)=>L.circleMarker(ll,{radius:4,color:'#facc15'})}).addTo(map);
         fatLayer = L.geoJSON(null, {filter:f=>!!fatNumber(f),pointToLayer:(f,ll)=>L.marker(ll,{icon:makeFatIcon(f),keyboard:true,riseOnHover:true,bubblingMouseEvents:false}),onEachFeature:(f,layer)=>{
           layer.on('add',()=>labelFatMarker(layer));
@@ -13494,8 +13349,6 @@ img,svg,video{max-width:100%}
       fitMap();
       byId('zoneMapTools').hidden = false;
       byId('mapUpgrade').hidden = false;
-      toggleHudPanel(null);
-      setHudButtonState('measure', measuring);
       status.textContent = zone;
     }catch(error){
       if(version !== loadVersion) return;
@@ -13647,7 +13500,6 @@ img,svg,video{max-width:100%}
   byId('zoneMapMeasure').addEventListener('click', () => {
     picking=false;canvas.classList.remove("is-picking");
     setMeasuring(!measuring);
-    setHudButtonState('measure', measuring);
     if(measuring){
       map?.closePopup();
       clearMeasurement();
@@ -13655,7 +13507,7 @@ img,svg,video{max-width:100%}
       clearMeasurement();
     }
   });
-  byId('zoneMapClear').addEventListener('click', () => { clearMeasurement(); setHudButtonState('measure', false); });
+  byId('zoneMapClear').addEventListener('click', clearMeasurement);
   document.addEventListener('omar:map-return',()=>{if(map)requestAnimationFrame(()=>map.invalidateSize({pan:false}));else showZone();});
 })();
 </script>
