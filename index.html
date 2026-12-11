@@ -7556,7 +7556,12 @@ zone;
 
 }
 
-function openFAT(
+function openFAT(...args){
+  const nav=window.omarBackNav;
+  if(!nav) return openFATOriginalNav.apply(this,args);
+  return nav.run(()=>openFATOriginalNav.apply(this,args));
+}
+function openFATOriginalNav(
 fat,
 slotToHighlight = null
 ){
@@ -8581,7 +8586,12 @@ ${esc(port)}
 
 }
 
-function openAllSubscribers(agent = ''){
+function openAllSubscribers(...args){
+  const nav=window.omarBackNav;
+  if(!nav) return openAllSubscribersOriginalNav.apply(this,args);
+  return nav.run(()=>openAllSubscribersOriginalNav.apply(this,args));
+}
+function openAllSubscribersOriginalNav(agent = ''){
 selectedSubscriberAgent = agent;
 $('allSubscribersHeading').textContent = agent || 'جميع المشتركين';
 $('allSubscribersSubtitle').textContent = agent ? 'المشتركون المسجلون على هذا الوكيل' : 'جميع المشتركين في المنطقتين';
@@ -8718,7 +8728,12 @@ item.phone_number ||
 
 }
 
-function openSubscriberFromSearch(id){
+function openSubscriberFromSearch(...args){
+  const nav=window.omarBackNav;
+  if(!nav) return openSubscriberFromSearchOriginalNav.apply(this,args);
+  return nav.run(()=>openSubscriberFromSearchOriginalNav.apply(this,args));
+}
+function openSubscriberFromSearchOriginalNav(id){
 
 const item =
 rows.find(
@@ -9543,7 +9558,12 @@ oldText;
 }
 
 
-function showSection(sectionId){
+function showSection(...args){
+  const nav=window.omarBackNav;
+  if(!nav) return showSectionOriginalNav.apply(this,args);
+  return nav.run(()=>showSectionOriginalNav.apply(this,args));
+}
+function showSectionOriginalNav(sectionId){
 if (!teamSectionAllowed(sectionId)) sectionId = 'dashboardSection';
 if (sectionId === 'teamSection') refreshTeamMembers();
 if (sectionId === 'dashboardSection') loadDashboardSignIns();
@@ -9649,7 +9669,12 @@ if(sectionId === 'subscriberChangesSection'){
 
 }
 
-function selectZone(newZone){
+function selectZone(...args){
+  const nav=window.omarBackNav;
+  if(!nav) return selectZoneOriginalNav.apply(this,args);
+  return nav.run(()=>selectZoneOriginalNav.apply(this,args));
+}
+function selectZoneOriginalNav(newZone){
 
 newZone =
 normalizeZone(
@@ -12991,7 +13016,7 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
   qs('globalSearchResults')?.addEventListener('click',e=>{
     const b=e.target.closest('[data-global-fat]'); if(!b)return;
     const fat=Number(b.dataset.globalFat); const z=b.dataset.globalZone;
-    try{ if(typeof selectZone==='function')selectZone(z); if(typeof enhancedShowSection==='function')enhancedShowSection('fatsSection'); else if(typeof showSection==='function')showSection('fatsSection'); if(typeof openFAT==='function')openFAT(fat); }catch(err){console.warn('Global search navigation:',err);}
+    try{ const navigate=()=>{if(typeof selectZone==='function')selectZone(z); if(typeof enhancedShowSection==='function')enhancedShowSection('fatsSection'); else if(typeof showSection==='function')showSection('fatsSection'); if(typeof openFAT==='function')openFAT(fat);}; if(window.omarBackNav)window.omarBackNav.run(navigate);else navigate(); }catch(err){console.warn('Global search navigation:',err);}
   });
 
   // Keyboard shortcuts.
@@ -13125,6 +13150,7 @@ img,svg,video{max-width:100%}
   let leafletLoading;
   let map, geometry, measurement, positions, satellite, fatLayer, homes;
   let selectedHome = null, picking = false, saving = false, refreshTimer = null;
+  let selectionVersion = 0, searchOpen = false;
   let measuring = false;
   let points = [];
 
@@ -13301,6 +13327,7 @@ img,svg,video{max-width:100%}
       if(version !== loadVersion) return;
       if(!map){
         map = L.map(canvas, {attributionControl:true, maxZoom:21});
+        map.createPane("selectedHomePane"); map.getPane("selectedHomePane").style.zIndex = "640";
         addSatelliteLayer(L);
         geometry = L.geoJSON(null, {filter: f => !fatNumber(f), style:{color:'#facc15',weight:2,fillOpacity:.12}, pointToLayer:(_,ll)=>L.circleMarker(ll,{radius:4,color:'#facc15'})}).addTo(map);
         fatLayer = L.geoJSON(null, {filter:f=>!!fatNumber(f),pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillOpacity:1}),onEachFeature:(f,layer)=>{
@@ -13337,20 +13364,76 @@ img,svg,video{max-width:100%}
   function findFat(n){return fatLayer?.getLayers().find(l=>fatNumber(l.feature)===Number(n));}
   function showFatPopup(f,layer){const n=fatNumber(f),d=fatInfo(n),el=document.createElement('div');el.innerHTML=`<strong>FAT${n} — ${esc(zone)}</strong><br>المشتركون: ${d.count}<br>السعة: ${d.cap}<br>المتاح: ${Math.max(0,d.cap-d.count)}<br>الامتلاء: ${(d.ratio*100).toFixed(1)}%<br>`;const b=document.createElement('button');b.textContent='عرض المشتركين';b.onclick=()=>{selectZone(zone);openFAT(n);};el.append(b);layer.bindPopup(el).openPopup();}
   let lastSnapshot='';
-  function refreshMapData(){if(!map||!fatLayer)return;lastSnapshot=JSON.stringify(rows.map(r=>[r.id,r.zone,r.fat_number,r.slot_number,r.map_latitude,r.map_longitude,r.subscriber_name]));fatLayer.eachLayer(l=>{const n=fatNumber(l.feature),d=fatInfo(n);l.setStyle({fillColor:d.color});const label=[byId('mapNames').checked?`FAT${n}`:'',byId('mapCounts').checked?`${d.count}/${d.cap}`:''].filter(Boolean).join(' · ');if(label){if(l.getTooltip())l.setTooltipContent(label);else l.bindTooltip(label,{permanent:true,direction:'right',offset:[7,0],className:'fat-map-label'});}else l.unbindTooltip();});homes.clearLayers();if(byId('mapHomes').checked){for(const r of rows){const ll=homeCoords(r);if(!ll||normalizeZone(r.zone)!==zone)continue;const marker=L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1});const name=document.createElement('span');name.textContent=r.subscriber_name||'مشترك';marker.bindTooltip(name);marker.on('click',e=>{if(picking||measuring)return;L.DomEvent.stopPropagation(e);selectSubscriber(r.id);});marker.addTo(homes);}}}
+  function refreshMapData(){
+    if(!map||!fatLayer)return;
+    const L=window.L;
+    lastSnapshot=JSON.stringify(rows.map(r=>[r.id,r.zone,r.fat_number,r.slot_number,r.map_latitude,r.map_longitude,r.subscriber_name]));
+    fatLayer.eachLayer(l=>{
+      const n=fatNumber(l.feature),d=fatInfo(n);
+      l.setStyle({fillColor:d.color});
+      const label=document.createElement('div');
+      if(byId('mapNames').checked){const title=document.createElement('div');title.className='fat-label-number';title.textContent=`FAT${n}`;label.append(title);}
+      if(byId('mapCounts').checked){const count=document.createElement('div');count.className='fat-label-count';count.textContent=`${d.count}/${d.cap}`;label.append(count);}
+      if(label.childElementCount){
+        if(l.getTooltip())l.setTooltipContent(label);
+        else l.bindTooltip(label,{permanent:true,direction:'top',offset:[0,-8],className:'fat-map-label',opacity:1});
+      }else l.unbindTooltip();
+    });
+    homes.clearLayers();
+    if(byId('mapHomes').checked){for(const r of rows){const ll=homeCoords(r);if(!ll||normalizeZone(r.zone)!==zone||String(r.id)===String(selectedHome))continue;const marker=L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1});const name=document.createElement('span');name.textContent=r.subscriber_name||'مشترك';marker.bindTooltip(name);marker.on('click',e=>{if(picking||measuring)return;L.DomEvent.stopPropagation(e);selectSubscriber(r.id);});marker.addTo(homes);}}
+  }
   function applyLayers(){if(!map)return;for(const [id,layer] of [['mapSatellite',satellite],['mapFat',fatLayer],['mapHomes',homes],['mapBoundaries',geometry]]){if(byId(id).checked){if(!map.hasLayer(layer))layer.addTo(map);}else if(map.hasLayer(layer))map.removeLayer(layer);}}
   for(const id of ['mapSatellite','mapFat','mapNames','mapCounts','mapHomes','mapBoundaries'])byId(id).addEventListener('change',()=>{refreshMapData();applyLayers();});
   function homeStatus(t){byId('mapHomeStatus').textContent=t;}
   function currentHome(){return rows.find(r=>String(r.id)===String(selectedHome));}
-  function closeEditor(){selectedHome=null;picking=false;canvas.classList.remove('is-picking');byId('mapLocationEditor').hidden=true;byId('mapHomeCoords').value='';homeStatus('');}
+  function closeEditor(){selectionVersion++;selectedHome=null;picking=false;canvas.classList.remove('is-picking');byId('mapLocationEditor').hidden=true;byId('mapHomeCoords').value='';positions?.clearLayers();positionStatus.textContent='';homeStatus('');}
   function setDraft(ll){byId('mapHomeCoords').value=ll.map(n=>Number(n).toFixed(7)).join(', ');showPosition(ll,'موقع مقترح');}
-  async function selectSubscriber(id){const r=rows.find(x=>String(x.id)===String(id));if(!r)return;const z=normalizeZone(r.zone);if(!files[z])return;showSection('zoneMapsSection');if(!map||zone!==z||byId('mapUpgrade').hidden){zone=z;for(const btn of choices.querySelectorAll('[data-map-zone]'))btn.setAttribute('aria-pressed',String(btn.dataset.mapZone===z));await showZone();}if(!map||byId('mapUpgrade').hidden)return;selectedHome=r.id;picking=false;canvas.classList.remove('is-picking');setMeasuring(false);byId('mapLocationEditor').hidden=false;byId('mapSelectedName').textContent=r.subscriber_name||'مشترك';byId('mapSelectedInfo').textContent=`${z} — FAT${r.fat_number} — الفتحة ${r.slot_number}`;const ll=homeCoords(r);byId('mapHomeCoords').value=ll?ll.join(', '):'';for(const id of ['mapPickHome','mapGpsHome','mapSaveHome','mapDeleteHome'])byId(id).disabled=!canEditDashboard();if(ll){showPosition(ll,'موقع المنزل المسجل');homeStatus('موقع المنزل محفوظ.');}else{positions.clearLayers();const l=findFat(r.fat_number);if(l){map.setView(l.getLatLng(),Math.max(18,map.getZoom()));showFatPopup(l.feature,l);}homeStatus('موقع المنزل غير مسجل؛ يتم عرض FAT فقط.');}byId('mapOpenGoogle').disabled=!ll;}
-  function searchMap(){const q=cleanText(byId('mapSubscriberQuery').value).toLowerCase(),out=byId('mapSubscriberResults');out.replaceChildren();if(!q)return;let total=0;for(const r of rows){if(![r.subscriber_name,r.phone,r.phone_number,r.agent_name,r.zone,`FAT${r.fat_number}`,`FAT ${r.fat_number}`].some(v=>String(v??'').toLowerCase().includes(q)))continue;total++;if(total>50)continue;const b=document.createElement('button');b.type='button';b.textContent=`${r.subscriber_name||'مشترك'} — ${r.zone} / FAT${r.fat_number}${homeCoords(r)?' • موقع محفوظ':''}`;b.onclick=()=>selectSubscriber(r.id);out.append(b);}if(!total)out.textContent='لا توجد نتائج.';else if(total>50){const p=document.createElement('small');p.textContent=`عرض أول 50 من ${total} نتيجة. ضيّق البحث.`;out.append(p);}}
-  byId('mapSubscriberQuery').addEventListener('input',searchMap);
+  function revealMap(){
+    requestAnimationFrame(()=>{if(!map||byId('zoneMapsSection').classList.contains('hidden'))return;map.invalidateSize({pan:false});canvas.scrollIntoView({behavior:'smooth',block:'center'});});
+  }
+  function showSelectedLocation(r,ll,scroll=true){
+    const L=window.L;
+    map.stop();map.closePopup();positions.clearLayers();map.invalidateSize({pan:false});
+    const fat=findFat(r.fat_number);
+    const target=ll?L.latLng(ll):fat?.getLatLng();
+    if(!target){positionStatus.textContent='لا يوجد موقع منزل محفوظ ولا إحداثيات لهذه النقطة في الخريطة الأصلية.';return false;}
+    if(fat&&!ll){byId('mapFat').checked=true;applyLayers();}
+    const title=document.createElement('div');title.className='map-selected-caption';
+    const name=document.createElement('strong');name.textContent=r.subscriber_name||'مشترك';title.append(name);
+    const detail=document.createElement('small');detail.textContent=ll?`موقع المنزل • FAT${r.fat_number}`:`موقع FAT${r.fat_number} فقط • المنزل غير مسجل`;title.append(detail);
+    const marker=L.marker(target,{pane:'selectedHomePane',keyboard:false,interactive:false,icon:L.divIcon({className:'map-selected-pin',html:'<span></span>',iconSize:[30,38],iconAnchor:[15,38]})}).addTo(positions);
+    marker.bindTooltip(title,{permanent:true,direction:'top',offset:[0,-39],className:'map-selected-label',opacity:1}).openTooltip();
+    if(ll&&fat&&byId('mapFat').checked&&map.distance(target,fat.getLatLng())<=500){map.fitBounds(L.latLngBounds([target,fat.getLatLng()]),{padding:[65,65],maxZoom:19,animate:false});}
+    else map.setView(target,19,{animate:false});
+    positionStatus.textContent=ll?'تم تحديد منزل المشترك: '+r.subscriber_name:'تم تحديد FAT فقط: '+r.subscriber_name;
+    if(scroll)revealMap();
+    return true;
+  }
+  async function selectSubscriber(id){
+    const r=rows.find(x=>String(x.id)===String(id));if(!r)return;
+    const z=normalizeZone(r.zone);if(!files[z])return;
+    const version=++selectionVersion;
+    if(byId('zoneMapsSection').classList.contains('hidden'))showSection('zoneMapsSection');
+    if(byId('zoneMapsSection').classList.contains('hidden'))return;
+    if(!map||zone!==z||byId('mapUpgrade').hidden){zone=z;for(const btn of choices.querySelectorAll('[data-map-zone]'))btn.setAttribute('aria-pressed',String(btn.dataset.mapZone===z));await showZone();}
+    if(version!==selectionVersion||!map||byId('mapUpgrade').hidden)return;
+    selectedHome=r.id;picking=false;canvas.classList.remove('is-picking');setMeasuring(false);
+    byId('mapLocationEditor').hidden=false;byId('mapSelectedName').textContent=r.subscriber_name||'مشترك';byId('mapSelectedInfo').textContent=`${z} — FAT${r.fat_number} — الفتحة ${r.slot_number}`;
+    byId('mapSubscriberQuery').value=r.subscriber_name||'';byId('mapSubscriberQuery').blur();searchOpen=false;byId('mapSubscriberResults').replaceChildren();
+    const ll=homeCoords(r);byId('mapHomeCoords').value=ll?ll.join(', '):'';
+    for(const key of ['mapPickHome','mapGpsHome','mapSaveHome','mapDeleteHome'])byId(key).disabled=!canEditDashboard();
+    byId('mapOpenGoogle').disabled=!ll;
+    refreshMapData();
+    const found=showSelectedLocation(r,ll);
+    homeStatus(ll?'موقع المنزل محفوظ وتم تحديده على الخريطة.':found?'موقع المنزل غير مسجل؛ تم تحديد FAT فقط.':'موقع المنزل غير مسجل وFAT غير موجود في ملف الخريطة.');
+  }
+  function searchMap(){if(!searchOpen)return;const q=cleanText(byId('mapSubscriberQuery').value).toLowerCase(),out=byId('mapSubscriberResults');out.replaceChildren();if(!q)return;let total=0;for(const r of rows){if(![r.subscriber_name,r.phone,r.phone_number,r.agent_name,r.zone,`FAT${r.fat_number}`,`FAT ${r.fat_number}`].some(v=>String(v??'').toLowerCase().includes(q)))continue;total++;if(total>50)continue;const b=document.createElement('button');b.type='button';b.textContent=`${r.subscriber_name||'مشترك'} — ${r.zone} / FAT${r.fat_number}${homeCoords(r)?' • موقع محفوظ':''}`;b.onclick=()=>selectSubscriber(r.id);out.append(b);}if(!total)out.textContent='لا توجد نتائج.';else if(total>50){const p=document.createElement('small');p.textContent=`عرض أول 50 من ${total} نتيجة. ضيّق البحث.`;out.append(p);}}
+  byId('mapSubscriberQuery').addEventListener('input',()=>{searchOpen=true;searchMap();});
+  byId('mapSubscriberQuery').addEventListener('focus',()=>{searchOpen=true;searchMap();});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-map-home-id]');if(b)selectSubscriber(b.dataset.mapHomeId);});
-  byId('mapPickHome').onclick=()=>{if(!currentHome()||!canEditDashboard())return;setMeasuring(false);map.closePopup();picking=true;canvas.classList.add('is-picking');homeStatus('اضغط على مكان منزل المشترك في الخريطة.');};
+  byId('mapPickHome').onclick=()=>{if(!currentHome()||!canEditDashboard())return;setMeasuring(false);map.closePopup();picking=true;canvas.classList.add('is-picking');homeStatus('اضغط على مكان منزل المشترك في الخريطة.');revealMap();};
   byId('mapGpsHome').onclick=()=>{if(!currentHome()||!canEditDashboard())return;if(!navigator.geolocation)return homeStatus('المتصفح لا يدعم GPS');const id=selectedHome;homeStatus('جارٍ تحديد موقع جهازك…');navigator.geolocation.getCurrentPosition(({coords})=>{if(selectedHome!==id||byId('zoneMapsSection').classList.contains('hidden'))return;setDraft([coords.latitude,coords.longitude]);homeStatus(`دقة تقريبية ${Math.round(coords.accuracy)} متر؛ احفظ فقط إذا كنت عند المنزل.`);},()=>homeStatus('تعذّر تحديد الموقع؛ تحقق من الإذن.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});};
-  async function saveHome(remove=false){const r=currentHome();if(!r||!canEditDashboard()||saving)return;const ll=remove?null:parseCoordinatePair(byId('mapHomeCoords').value);if(!remove&&!ll)return homeStatus('أدخل إحداثيات صحيحة.');if(remove&&!confirm('حذف موقع المنزل فقط؟'))return;saving=true;const id=r.id;const changes={map_latitude:ll?.[0]??null,map_longitude:ll?.[1]??null};byId('mapSaveHome').disabled=true;byId('mapDeleteHome').disabled=true;try{const {data,error}=await db.from('subscribers').update(changes).eq('id',id).select('id,map_latitude,map_longitude').maybeSingle();if(error||!data)throw error||new Error('لم يؤكد الخادم الحفظ');const fresh=rows.find(x=>String(x.id)===String(id));if(fresh)Object.assign(fresh,changes);refreshMapData();searchMap();if(String(selectedHome)===String(id)){byId('mapHomeCoords').value=ll?ll.join(', '):'';byId('mapOpenGoogle').disabled=!ll;if(remove)positions.clearLayers();else showPosition(ll,'موقع المنزل المسجل');homeStatus(remove?'تم حذف الموقع فقط.':'تم حفظ الموقع في قاعدة البيانات.');}logActivity('تعديل مشترك',`${r.subscriber_name||''} — ${remove?'حذف':'تحديث'} الموقع الجغرافي`);}catch(e){console.error('Map location:',e);homeStatus('تعذّر الحفظ. تحقق من تنفيذ SQL وصلاحية التعديل والاتصال.');}finally{saving=false;byId('mapSaveHome').disabled=!canEditDashboard();byId('mapDeleteHome').disabled=!canEditDashboard();}}
+  async function saveHome(remove=false){const r=currentHome();if(!r||!canEditDashboard()||saving)return;const ll=remove?null:parseCoordinatePair(byId('mapHomeCoords').value);if(!remove&&!ll)return homeStatus('أدخل إحداثيات صحيحة.');if(remove&&!confirm('حذف موقع المنزل فقط؟'))return;saving=true;const id=r.id;const changes={map_latitude:ll?.[0]??null,map_longitude:ll?.[1]??null};byId('mapSaveHome').disabled=true;byId('mapDeleteHome').disabled=true;try{const {data,error}=await db.from('subscribers').update(changes).eq('id',id).select('id,map_latitude,map_longitude').maybeSingle();if(error||!data)throw error||new Error('لم يؤكد الخادم الحفظ');const fresh=rows.find(x=>String(x.id)===String(id));if(fresh)Object.assign(fresh,changes);refreshMapData();searchMap();if(String(selectedHome)===String(id)){byId('mapHomeCoords').value=ll?ll.join(', '):'';byId('mapOpenGoogle').disabled=!ll;showSelectedLocation(fresh||r,ll);homeStatus(remove?'تم حذف الموقع فقط.':'تم حفظ الموقع في قاعدة البيانات.');}logActivity('تعديل مشترك',`${r.subscriber_name||''} — ${remove?'حذف':'تحديث'} الموقع الجغرافي`);}catch(e){console.error('Map location:',e);homeStatus('تعذّر الحفظ. تحقق من تنفيذ SQL وصلاحية التعديل والاتصال.');}finally{saving=false;byId('mapSaveHome').disabled=!canEditDashboard();byId('mapDeleteHome').disabled=!canEditDashboard();}}
   byId('mapSaveHome').onclick=()=>saveHome();byId('mapDeleteHome').onclick=()=>saveHome(true);byId('mapCloseEditor').onclick=closeEditor;
   byId('mapOpenGoogle').onclick=()=>{const ll=homeCoords(currentHome());if(ll)window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ll.join(',')),'_blank','noopener,noreferrer');};
   // Update markers from the existing cross-device data refresh, only when map is visible.
@@ -13361,7 +13444,7 @@ img,svg,video{max-width:100%}
     showSection('zoneMapsSection');
     showZone();
   });
-  byId('mapsBack').addEventListener('click', () => showSection('dashboardSection'));
+  byId('mapsBack').addEventListener('click', () => {closeEditor();showSection('dashboardSection');});
   choices.addEventListener('click', event => {
     const button = event.target.closest('[data-map-zone]');
     if(!button) return;
@@ -13394,6 +13477,7 @@ img,svg,video{max-width:100%}
     }
   });
   byId('zoneMapClear').addEventListener('click', clearMeasurement);
+  document.addEventListener('omar:map-return',()=>{if(map)requestAnimationFrame(()=>map.invalidateSize({pan:false}));else showZone();});
 })();
 </script>
 <script>
@@ -13535,6 +13619,103 @@ img,svg,video{max-width:100%}
 #loginPage .login-input-icon,#loginPage .password-toggle{box-sizing:border-box!important;border:1px solid #aabbd0!important;border-radius:8px!important;background:linear-gradient(145deg,#fff9,#b8c9dd55)!important;box-shadow:inset 0 1px 2px #fff,0 2px 5px #536b8a25!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;padding:4px!important;}
 #loginPage .login-input-icon svg,#loginPage .password-toggle svg{width:100%!important;height:100%!important;}
 </style>
+<style id="map-selection-fix">
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label{padding:3px 6px!important;line-height:1.15!important;text-align:center!important;white-space:nowrap!important;}
+#app#app#app#app#app #zoneMapCanvas .fat-map-label .fat-label-number{font-size:11px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:800!important;}
+#app#app#app#app#app #zoneMapCanvas .fat-map-label .fat-label-count{font-size:13px!important;color:#ffdf78!important;-webkit-text-fill-color:#ffdf78!important;font-weight:900!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-pin{background:transparent!important;border:0!important;box-shadow:none!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-pin span{display:block!important;width:28px!important;height:28px!important;background:#1479ff!important;border:3px solid white!important;border-radius:50% 50% 50% 0!important;transform:rotate(-45deg)!important;box-shadow:0 2px 8px #000a!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-pin span::after{content:'';display:block;width:8px;height:8px;border-radius:50%;background:white;margin:7px;}
+#app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.map-selected-label{background:#0754a6!important;border:2px solid white!important;border-radius:8px!important;padding:6px 10px!important;white-space:nowrap!important;opacity:1!important;direction:rtl!important;box-shadow:0 2px 8px #0008!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-caption,#app#app#app#app#app #zoneMapCanvas .map-selected-caption *{color:white!important;-webkit-text-fill-color:white!important;text-shadow:none!important;text-align:center!important;line-height:1.45!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-caption strong,#app#app#app#app#app #zoneMapCanvas .map-selected-caption small{display:block!important;font-size:12px!important;}
+#app#app#app#app#app #zoneMapCanvas .map-selected-label::before{display:none!important;}
+#zoneMapCanvas{scroll-margin-top:120px;}
+</style>
+
+<style id="omar-global-back-style">
+#app #omarGlobalBack[hidden]{display:none!important}
+#app #omarGlobalBack{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:910;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 17px;border-radius:16px!important;font:700 15px Arial,Tahoma,sans-serif!important;white-space:nowrap;cursor:pointer;background:linear-gradient(145deg,#58b8ef,#0864ae 45%,#063b79)!important;color:#fff!important;border:2px solid white!important;box-shadow:0 5px 18px #103a7055!important}
+#app #omarGlobalBack svg{width:21px;height:21px;flex:none;color:white!important;stroke:white!important}
+#app #omarGlobalBack span{color:#fff!important}
+#app #omarGlobalBack:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+@media(min-width:1001px){#app #omarGlobalBack{right:calc(20px + var(--omar-sidebar-width,0px))}}
+@media(max-width:700px){#app #omarGlobalBack{right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:46px;padding:9px 13px;font-size:14px!important}}
+@media print{#omarGlobalBack{display:none!important}}
+</style>
+<script id="omar-global-back-script">
+(()=>{
+  const app=document.getElementById('app'), byId=id=>document.getElementById(id);
+  const button=document.createElement('button');button.id='omarGlobalBack';button.type='button';button.hidden=true;button.className='back-btn';button.setAttribute('aria-label','الرجوع إلى الصفحة السابقة');
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 7 7-7 7M21 12H3"/></svg><span>رجوع</span>';
+  app.append(button);
+  const stack=[];let depth=0,before=null,restoring=false,version=0;
+  const visible=()=>!app.classList.contains('hidden');
+  function snapshot(){
+    if(!visible())return null;
+    const section=app.querySelector('.section:not(.hidden)')?.id;
+    if(!section)return null;
+    const state={section,scroll:window.scrollY,mainScroll:app.querySelector('main')?.scrollTop||0};
+    if(section==='fatsSection')Object.assign(state,{zone, fat:!byId('fatDetailsCard').classList.contains('hidden')?selectedFat:null,slot:highlightedSlot});
+    if(section==='allSubscribersSection')Object.assign(state,{agent:selectedSubscriberAgent,query:byId('allSubscribersSearch').value});
+    if(section==='searchSection')state.query=byId('searchInput').value;
+    return state;
+  }
+  const key=s=>s?JSON.stringify([s.section,s.zone||'',s.fat||0,s.slot||0,s.agent||'']):'';
+  function allowed(s){return s&&byId(s.section)&&teamSectionAllowed(s.section);}
+  function update(){
+    const state=snapshot();
+    button.hidden=!state||(!stack.some(s=>allowed(s)&&key(s)!==key(state))&&state.section==='dashboardSection'&&!state.fat);
+    const sidebar=byId('sidebar');const rect=sidebar?.getBoundingClientRect();
+    button.style.setProperty('--omar-sidebar-width',window.innerWidth>1000&&rect&&rect.right>=window.innerWidth-5&&rect.width>0?Math.min(rect.width,window.innerWidth/2)+'px':'0px');
+  }
+  function reset(){stack.length=0;before=null;depth=0;version++;update();}
+  function run(action){
+    if(restoring||!visible())return action();
+    const outer=depth===0;
+    if(outer){before=snapshot();version++;}
+    depth++;
+    try{return action();}finally{
+      depth--;
+      if(outer){const after=snapshot();if(before&&after&&key(before)!==key(after)){stack.push(before);if(stack.length>100)stack.shift();}before=null;update();}
+    }
+  }
+  function go(){
+    if(!visible()||restoring)return;
+    const current=snapshot();if(!current)return;
+    let target;while(stack.length){const candidate=stack.pop();if(allowed(candidate)&&key(candidate)!==key(current)){target=candidate;break;}}
+    if(!target){if(current.fat)target={section:'fatsSection',zone:current.zone,fat:null,scroll:0};else if(current.section!=='dashboardSection')target={section:'dashboardSection',scroll:0};else {update();return;}}
+    restoring=true;const ticket=++version;
+    try{
+      if(target.section==='fatsSection'){
+        zone=target.zone;selectedFat=target.fat||null;highlightedSlot=target.fat?target.slot:null;
+        byId('fatDetailsCard').classList.toggle('hidden',!selectedFat);
+        if(selectedFat){byId('detailsTitle').textContent=`${zone} — FAT${selectedFat}`;renderDetails();}
+      }
+      if(target.section==='allSubscribersSection'){
+        selectedSubscriberAgent=target.agent||'';
+        byId('allSubscribersHeading').textContent=selectedSubscriberAgent||'جميع المشتركين';
+        byId('allSubscribersSubtitle').textContent=selectedSubscriberAgent?'المشتركون المسجلون على هذا الوكيل':'جميع المشتركين في المنطقتين';
+        byId('subscribersBackToAgents').hidden=!selectedSubscriberAgent;
+        byId('allSubscribersSearch').value=target.query||'';renderAllSubscribers(target.query||'');
+      }
+      showSection(target.section);
+      if(target.section==='searchSection'){byId('searchInput').value=target.query||'';searchSubs();}
+      if(target.section==='agentsSection')renderAgentsDirectory();
+      if(target.section==='zoneMapsSection')document.dispatchEvent(new Event('omar:map-return'));
+      byId('sidebar')?.classList.remove('open');
+      document.activeElement?.blur?.();
+      requestAnimationFrame(()=>{if(ticket!==version||!visible())return;const main=app.querySelector('main');if(main)main.scrollTop=target.mainScroll||0;window.scrollTo({top:target.scroll||0,behavior:'instant'});});
+    }finally{restoring=false;update();}
+  }
+  window.omarBackNav={run,go,reset};button.addEventListener('click',go);
+  // Keep existing dedicated FAT back behavior, without leaving a duplicate list in history.
+  byId('backToFatsBtn')?.addEventListener('click',()=>queueMicrotask(update));
+  new MutationObserver(()=>{if(!visible())reset();else update();}).observe(app,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',update);update();
+})();
+</script>
+
 </body>
 
 </html>
