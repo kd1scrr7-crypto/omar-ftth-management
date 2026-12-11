@@ -5786,6 +5786,12 @@ class="section">
 
 </div>
 
+<button id="dashboardActivationsCard" class="card activation-dashboard" type="button" title="عرض تفعيلات اليوم">
+ <span class="act-dash-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg></span>
+ <span class="act-dash-main"><strong>تفعيلات اليوم</strong><small id="activationDashStatus">جارٍ التحميل...</small></span>
+ <span class="act-dash-numbers"><strong id="activationDashCount">—</strong><small id="activationDashTotal">— د.ع</small></span>
+</button>
+
 <div class="card global-search-card">
   <div class="card-title">
     <div>
@@ -5818,6 +5824,34 @@ class="zone-grid">
 
 </div>
 
+</section>
+
+<section id="activationsSection" class="section hidden" dir="rtl">
+ <div class="card act-panel">
+  <div class="card-title"><h3>تفعيلات اليوم</h3><button id="activationBack" type="button" class="global-result-btn">الرئيسية</button></div>
+  <p class="act-hint">سجّل المشتركين الذين فعّلت اشتراكهم في بوابة الوكيل. هذا سجل يدوي ولا ينفّذ التفعيل في بوابة الوطني.</p>
+  <form id="activationForm" autocomplete="off">
+   <h4 id="activationFormTitle">إضافة تفعيل</h4>
+   <div class="act-fields">
+    <div class="act-field act-wide"><label for="activationName">اسم المشترك</label><input id="activationName" type="search" placeholder="ابحث بالاسم أو الهاتف" required aria-controls="activationSuggestions"/><div id="activationSuggestions" class="act-suggestions" hidden></div><small id="activationSelection" aria-live="polite">اختر المشترك من النتائج.</small></div>
+    <div class="act-field act-wide"><label for="activationPhone">رقم الهاتف (اختياري)</label><input id="activationPhone" type="tel" dir="ltr" maxlength="40" placeholder="يظهر تلقائياً عند اختيار المشترك"/></div>
+    <div class="act-field"><label for="activationAmount">المبلغ المدفوع (د.ع)</label><input id="activationAmount" type="text" inputmode="numeric" maxlength="20" placeholder="35,000" required/></div>
+    <div class="act-field"><label for="activationDate">تاريخ التفعيل</label><input id="activationDate" type="date" required/></div>
+    <div class="act-field act-wide"><label for="activationNotes">الملاحظات (اختياري)</label><textarea id="activationNotes" rows="2" maxlength="1000" placeholder="أي ملاحظات إضافية"></textarea></div>
+   </div>
+   <div class="act-actions"><button type="submit" id="activationSave" class="primary-btn">حفظ التفعيل</button><button type="button" id="activationCancel" class="global-result-btn" hidden>إلغاء التعديل</button></div>
+  </form>
+  <p id="activationStatus" role="status" aria-live="polite"></p>
+ </div>
+ <div class="card act-panel">
+  <div class="card-title"><h3>سجل التفعيلات</h3><button id="activationToday" class="global-result-btn" type="button">اليوم</button></div>
+  <div class="act-field"><label for="activationFilterDate">تاريخ عرض السجل</label><input type="date" id="activationFilterDate" required/></div>
+  <div class="act-summary"><div><small>عدد التفعيلات</small><strong id="activationCount">—</strong></div><div><small>مجموع المبالغ المدفوعة</small><strong id="activationTotal">—</strong></div></div>
+  <p id="activationListStatus" role="status" aria-live="polite"></p>
+  <div id="activationList" class="act-list"></div>
+  <div class="act-report-actions"><button type="button" id="activationPdf" class="pdf-export-btn" disabled><svg class="action-icon" aria-hidden="true"><use href="#i-pdf"></use></svg>سحب تقرير PDF</button><button type="button" id="activationDeleteDay" disabled>حذف سجل اليوم المحدد</button></div>
+  <p class="act-hint">احفظ تقرير PDF قبل حذف السجل. الحذف نهائي للتفعيلات في التاريخ المحدد فقط.</p>
+ </div>
 </section>
 
 <section id="zoneMapsSection" class="section hidden">
@@ -9566,7 +9600,8 @@ function showSection(...args){
 function showSectionOriginalNav(sectionId){
 if (!teamSectionAllowed(sectionId)) sectionId = 'dashboardSection';
 if (sectionId === 'teamSection') refreshTeamMembers();
-if (sectionId === 'dashboardSection') loadDashboardSignIns();
+if (sectionId === 'dashboardSection') { loadDashboardSignIns(); window.omarActivations?.refreshToday(); }
+if (sectionId === 'activationsSection') window.omarActivations?.open();
 
 document
 .querySelectorAll('.section')
@@ -11611,6 +11646,7 @@ function teamSectionAllowed(section) {
   if (teamProfile?.role === 'owner') return true;
   if (section === 'debtsSection') return Boolean(canEditDashboard() || teamProfile?.view_debts || teamProfile?.view_transfers);
   if (section === 'debtSearchSection') return Boolean(canEditDashboard() || teamProfile?.view_debts);
+  if (section === 'activationsSection') return canEditDashboard();
   if (['teamSection','activitySection','subscriberChangesSection'].includes(section)) return canEditDashboard();
   if (section === 'excelSection') return false;
   if (section === 'addSection') return canEditDashboard();
@@ -11630,6 +11666,7 @@ function applyTeamProfile() {
   }
   $('teamDebtsPanel').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_debts));
   $('dashboardDebtsCard').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_debts));
+  $('dashboardActivationsCard').classList.toggle('team-hidden', !canEditDashboard());
   $('debtTransfersSection').classList.toggle('team-hidden', !(canEditDashboard() || teamProfile.view_transfers));
   for (const button of document.querySelectorAll('[data-quick-action]')) {
     button.classList.toggle('team-hidden', !teamSectionAllowed(button.dataset.quickAction === 'add' ? 'addSection' : 'debtsSection'));
@@ -11909,6 +11946,7 @@ db.auth.onAuthStateChange((event, session)=>{
     appDataReady = false;
     appDataLoading = null;
     teamProfile = null;
+    window.omarActivations?.reset();
     closeFtthInfo();
     transferRemainingBalance = null;
     dashboardSignInsRequest = null;
@@ -12830,6 +12868,8 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
       const section = document.querySelector('.section:not(.hidden)')?.id;
       if(section === 'activitySection') await loadActivityLogs();
       if(section === 'subscriberChangesSection') await loadSubscriberChanges();
+      if(section === 'activationsSection') await window.omarActivations?.reload();
+      else if(section === 'dashboardSection') await window.omarActivations?.refreshToday();
       if(subscribersOk && debtsOk && balanceOk) showToast('تم تحديث البيانات');
     }catch(error){
       console.error('refreshProgramData:', error);
@@ -13753,6 +13793,154 @@ img,svg,video{max-width:100%}
 })();
 </script>
 
+
+<style id="omar-activations-v1-css">
+#app#app#app #dashboardActivationsCard{display:flex!important;align-items:center;gap:12px;text-align:right;width:100%;min-height:80px;padding:12px 14px!important;cursor:pointer;background:linear-gradient(145deg,#fff,#dce7f3 55%,#f5faff)!important;border:1px solid #fff!important;border-radius:19px!important;box-shadow:inset 0 1px 5px #fff,0 2px 9px #395e873b!important;color:#16385d!important;}
+#app#app#app #dashboardActivationsCard.team-hidden{display:none!important;}
+#app #dashboardActivationsCard .act-dash-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#5ccca9,#087c68);color:white;box-shadow:inset 0 1px 3px #fff9;}
+#app #dashboardActivationsCard .act-dash-icon svg{width:25px;height:25px;}
+#app #dashboardActivationsCard .act-dash-main{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;}
+#app #dashboardActivationsCard strong{color:#16385d!important;font-size:17px!important;font-weight:900!important;}
+#app #dashboardActivationsCard small{display:block;color:#365572!important;font-size:11px!important;line-height:1.4;}
+#app #dashboardActivationsCard .act-dash-numbers{text-align:left;min-width:0;overflow-wrap:anywhere;}
+#app#app #activationsSection .act-panel{color:#173650!important;background:linear-gradient(145deg,#fff,#e0e7f2 55%,#f9fbff)!important;border:1px solid white!important;border-radius:18px!important;box-shadow:inset 0 1px 4px #fff,0 4px 14px #324d7724!important;padding:14px!important;}
+#app #activationsSection .act-hint,#app #activationsSection small{color:#3b5671!important;font-size:12px;line-height:1.65;}
+#app #activationsSection .act-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+#app #activationsSection .act-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+#app #activationsSection .act-wide{grid-column:1/-1;}
+#app #activationsSection label{font-size:13px;font-weight:800;color:#203b55;}
+#app#app #activationsSection :is(input,textarea){box-sizing:border-box;width:100%!important;min-width:0!important;min-height:44px;padding:9px 10px!important;border:1px solid #a2b4cc!important;border-radius:11px!important;background:linear-gradient(145deg,#fff,#e8eef7)!important;color:#16324e!important;-webkit-text-fill-color:#16324e!important;font:inherit;}
+#app #activationsSection input[type=date]{direction:ltr;text-align:right;}
+#app #activationsSection .act-suggestions{max-height:220px;overflow:auto;border:1px solid #a7b9cd;border-radius:10px;background:#f7fbff;}
+#app #activationsSection .act-suggestions[hidden],#app #activationsSection [hidden]{display:none!important;}
+#app #activationsSection .act-suggestions button{display:block;width:100%;min-height:44px;text-align:right;padding:8px;border:0;border-bottom:1px solid #d7e2ee;background:#fff!important;color:#173b60!important;cursor:pointer;font:inherit;}
+#app #activationsSection .act-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+#app #activationsSection .act-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
+#app #activationsSection .act-summary>div{background:#f3fbf8;border:1px solid #a1c7bd;border-radius:12px;padding:10px;min-width:0;}
+#app #activationsSection .act-summary strong{display:block;color:#076b53;font-size:18px;font-weight:900;overflow-wrap:anywhere;}
+#app #activationsSection .act-list{display:grid;gap:8px;}
+#app #activationsSection .act-record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;background:#fff;border:1px solid #b7c9da;border-radius:12px;padding:10px;overflow-wrap:anywhere;}
+#app #activationsSection .act-record strong{font-size:15px;color:#163450;}
+#app #activationsSection .act-record .act-money{color:#08724e;font-size:15px;font-weight:900;}
+#app #activationsSection .act-record .act-notes{grid-column:1/-1;white-space:pre-wrap;font-size:12px;}
+#app #activationsSection .act-record .act-actions{grid-column:1/-1;margin:2px 0;}
+#app #activationsSection .act-record button{border:1px solid #a3b7cb;background:#eef5fc;color:#163b60;border-radius:8px;padding:7px 14px;cursor:pointer;}
+#app #activationsSection .act-record button[data-action=delete]{color:#a51b35;background:#fff1f3;border-color:#e4b3bb;}
+#app #activationsSection #activationPdf{background:#dceef9!important;color:#0d4c80!important;border:1px solid #9cbfdb!important;}
+#app#app #activationsSection .act-report-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;}
+#app#app #activationsSection .act-report-actions button{width:100%!important;min-width:0!important;min-height:44px;margin:0!important;white-space:normal!important;font-size:12px!important;}
+#app#app #activationsSection #activationDeleteDay{background:linear-gradient(145deg,#fff4f4,#f9d9df)!important;color:#9f1830!important;border:1px solid #dba2ad!important;border-radius:11px!important;font-weight:800!important;padding:8px!important;cursor:pointer;}
+#app #activationsSection #activationPhone{text-align:right;}
+@media(max-width:360px){#app#app #activationsSection .act-report-actions{grid-template-columns:1fr;}}
+#app #activationsSection :is(#activationStatus,#activationListStatus){font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+#app #activationsSection button:disabled{opacity:.55;cursor:not-allowed;}
+@media(max-width:380px){#app #activationsSection .act-fields{grid-template-columns:1fr;}#app #dashboardActivationsCard{gap:7px!important;padding:10px!important;}#app #dashboardActivationsCard strong{font-size:15px!important;}}
+@media print{#pdfPrintArea .activation-report table{overflow:visible!important;}#pdfPrintArea .activation-report th:nth-child(1),#pdfPrintArea .activation-report td:nth-child(1){width:5%;}#pdfPrintArea .activation-report th:nth-child(2),#pdfPrintArea .activation-report td:nth-child(2){width:25%;}#pdfPrintArea .activation-report th:nth-child(3),#pdfPrintArea .activation-report td:nth-child(3){width:19%;}#pdfPrintArea .activation-report th:nth-child(4),#pdfPrintArea .activation-report td:nth-child(4){width:15%;}#pdfPrintArea .activation-report th:nth-child(5),#pdfPrintArea .activation-report td:nth-child(5){width:16%;}#pdfPrintArea .activation-report th:nth-child(6),#pdfPrintArea .activation-report td:nth-child(6){width:20%;}#pdfPrintArea .activation-report td:nth-child(3){direction:ltr;unicode-bidi:isolate;font-size:8pt;}#pdfPrintArea .activation-report :is(th,td){padding:4px 2px!important;}}
+</style>
+
+<script id="omar-activations-v1-js">
+(function(){
+ 'use strict';
+ const $a=id=>document.getElementById(id);
+ const table='ftth_daily_activations';
+ let selected=null, editing=null, records=[], loadedDate='', request=0, todayRequest=0, busy=false, started=false;
+ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').reduce((o,p)=>(o[p.type]=p.value,o),{}) ;
+ function day(){const t=today();return `${t.year}-${t.month}-${t.day}`;}
+ const allowed=()=>!!teamProfile?.active && canEditDashboard();
+ const digits=v=>String(v??'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+ const normalized=v=>digits(v).trim().toLocaleLowerCase('ar').replace(/[أإآ]/g,'ا').replace(/[\u064b-\u065f\u0640]/g,'').replace(/\s+/g,' ');
+ const phoneOf=r=>String(r?.phone||r?.phone_number||'').trim();
+ const money=v=>formatDebtAmount(v)+' د.ع';
+ const sum=list=>list.reduce((n,r)=>n+BigInt(r.paid_amount),0n).toString();
+ function status(text){$a('activationStatus').textContent=text;}
+ function errorText(e){if(e?.code==='23505')return 'تم تسجيل تفعيل لهذا المشترك في هذا التاريخ مسبقاً. يمكنك تعديله من السجل.';if(['42P01','PGRST205','42501','42703','PGRST204'].includes(e?.code))return 'تعذّر الوصول إلى جدول التفعيلات. تأكد من تنفيذ ملف SQL والصلاحيات.';return 'تعذّرت العملية. تحقق من الاتصال وأعد المحاولة.';}
+ async function fetchDay(date){
+  let out=[];const size=500;
+  for(let offset=0;;offset+=size){const {data,error}=await db.from(table).select('id,subscriber_id,subscriber_name,zone,phone,paid_amount,activation_date,notes').eq('activation_date',date).order('id',{ascending:true}).range(offset,offset+size-1);if(error)throw error;out.push(...(data||[]));if(!data||data.length<size)break;}
+  return out.reverse();
+ }
+ function updateDash(list){$a('activationDashCount').textContent=String(list.length);$a('activationDashTotal').textContent=money(sum(list));$a('activationDashStatus').textContent='عرض سجل اليوم';}
+ async function refreshToday(){
+  if(!allowed())return;const token=++todayRequest,profile=teamProfile,date=day();
+  try{const list=await fetchDay(date);if(token===todayRequest&&profile===teamProfile&&day()===date)updateDash(list);}
+  catch(e){if(token===todayRequest&&profile===teamProfile){$a('activationDashCount').textContent='—';$a('activationDashTotal').textContent='— د.ع';$a('activationDashStatus').textContent='تعذّر التحميل';}}
+ }
+ function render(){
+  const list=$a('activationList');list.replaceChildren();
+  $a('activationCount').textContent=String(records.length);$a('activationTotal').textContent=money(sum(records));
+  $a('activationListStatus').textContent=records.length?'':'لا توجد تفعيلات مسجلة لهذا اليوم.';
+  for(const r of records){const el=document.createElement('article');el.className='act-record';el.innerHTML=`<div><strong>${esc(r.subscriber_name)}</strong><br><small>${esc(r.zone)} · ${esc(r.activation_date)}</small><br><small>الهاتف: <bdi dir="ltr">${esc(r.phone||'—')}</bdi></small></div><span class="act-money">${esc(money(r.paid_amount))}</span>${r.notes?`<div class="act-notes">${esc(r.notes)}</div>`:''}<div class="act-actions"><button type="button" data-action="edit" data-id="${esc(r.id)}">تعديل</button><button type="button" data-action="delete" data-id="${esc(r.id)}">حذف</button></div>`;list.append(el);}
+  $a('activationPdf').disabled=!records.length||busy;
+  $a('activationDeleteDay').disabled=!records.length||busy||!loadedDate;
+ }
+ async function reload(){
+  if(!allowed())return;const date=$a('activationFilterDate').value,profile=teamProfile,token=++request;
+  loadedDate='';records=[];$a('activationList').replaceChildren();$a('activationCount').textContent='—';$a('activationTotal').textContent='—';$a('activationPdf').disabled=true;$a('activationDeleteDay').disabled=true;
+  if(!date){$a('activationListStatus').textContent='اختر تاريخاً.';return;}
+  $a('activationListStatus').textContent='جارٍ تحميل التفعيلات...';
+  try{const list=await fetchDay(date);if(token!==request||profile!==teamProfile)return;records=list;loadedDate=date;render();if(date===day()){++todayRequest;updateDash(list);}}
+  catch(e){if(token===request&&profile===teamProfile)$a('activationListStatus').textContent=errorText(e);}
+ }
+ function resetForm(){selected=null;editing=null;$a('activationForm').reset();$a('activationDate').value=day();$a('activationDate').max=day();$a('activationName').readOnly=false;$a('activationSelection').textContent='اختر المشترك من النتائج.';$a('activationSuggestions').hidden=true;$a('activationSuggestions').replaceChildren();$a('activationFormTitle').textContent='إضافة تفعيل';$a('activationSave').textContent='حفظ التفعيل';$a('activationCancel').hidden=true;}
+ function choose(r){selected={id:String(r.id),name:String(r.subscriber_name||''),zone:String(r.zone||'')};$a('activationName').value=selected.name;$a('activationPhone').value=phoneOf(r);$a('activationSelection').textContent=`${selected.zone} · FAT${r.fat_number||'—'}`;$a('activationSuggestions').hidden=true;$a('activationSuggestions').replaceChildren();$a('activationAmount').focus();}
+ function suggestions(){
+  selected=null;$a('activationPhone').value='';const query=normalized($a('activationName').value),list=$a('activationSuggestions');list.replaceChildren();$a('activationSelection').textContent='اختر المشترك من النتائج.';if(!query){list.hidden=true;return;}
+  const matches=rows.filter(r=>normalized(r.subscriber_name).includes(query)||normalized(r.phone||r.phone_number).includes(query)).slice(0,30);
+  for(const r of matches){const b=document.createElement('button');b.type='button';b.textContent=`${r.subscriber_name} — ${r.zone} · FAT${r.fat_number}`;b.addEventListener('click',()=>choose(r));list.append(b);}
+  if(!matches.length){const m=document.createElement('p');m.textContent='لا توجد نتائج.';m.style.padding='8px';list.append(m);}list.hidden=false;
+ }
+ function open(){if(!allowed())return;if(!started){resetForm();started=true;}$a('activationFilterDate').value=day();status('');reload();}
+ function setBusy(v){busy=v;$a('activationSave').disabled=v;$a('activationCancel').disabled=v;$a('activationPdf').disabled=v||!records.length;$a('activationDeleteDay').disabled=v||!records.length||!loadedDate;$a('activationFilterDate').disabled=v;$a('activationToday').disabled=v;}
+ async function save(e){
+  e.preventDefault();if(busy||!allowed())return;if(!selected){status('يرجى اختيار اسم المشترك من نتائج البحث.');return;}
+  const raw=digits($a('activationAmount').value).replace(/[,٬\s]/g,'');const date=$a('activationDate').value;
+  if(!/^\d{1,10}$/.test(raw)||Number(raw)<0||Number(raw)>1000000000){status('أدخل مبلغاً صحيحاً بالدينار العراقي (من صفر إلى مليار).');return;}
+  if(!date||date>day()){status('اختر تاريخ تفعيل صحيحاً لا يتجاوز اليوم.');return;}
+  const payload={subscriber_id:selected.id,subscriber_name:selected.name,zone:selected.zone,phone:digits($a('activationPhone').value).trim(),paid_amount:Number(raw),activation_date:date,notes:$a('activationNotes').value.trim()};const id=editing,profile=teamProfile;setBusy(true);status('جارٍ الحفظ...');
+  try{const response=await (id?db.from(table).update(payload).eq('id',id):db.from(table).insert(payload)).select('id').single();if(response.error)throw response.error;if(profile!==teamProfile)return;resetForm();$a('activationFilterDate').value=date;status(id?'تم تعديل التفعيل.':'تم حفظ التفعيل.');await reload();if(date!==day())refreshToday();}
+  catch(e){if(profile===teamProfile)status(errorText(e));}finally{if(profile===teamProfile)setBusy(false);}
+ }
+ function edit(r){if(busy||!allowed())return;editing=r.id;selected={id:r.subscriber_id,name:r.subscriber_name,zone:r.zone};$a('activationName').value=r.subscriber_name;$a('activationPhone').value=r.phone||'';$a('activationName').readOnly=true;$a('activationSuggestions').hidden=true;$a('activationSelection').textContent=r.zone;$a('activationAmount').value=String(r.paid_amount);$a('activationDate').value=r.activation_date;$a('activationNotes').value=r.notes||'';$a('activationFormTitle').textContent='تعديل التفعيل';$a('activationSave').textContent='حفظ التعديل';$a('activationCancel').hidden=false;status('');$a('activationForm').scrollIntoView({block:'start',behavior:'smooth'});}
+ async function remove(r){if(busy||!allowed()||!window.confirm('حذف تفعيل '+r.subscriber_name+'؟ لن يتم حذف المشترك.'))return;const profile=teamProfile;setBusy(true);try{const {error}=await db.from(table).delete().eq('id',r.id).select('id').single();if(error)throw error;if(profile!==teamProfile)return;if(editing===r.id)resetForm();status('تم حذف التفعيل.');await reload();if(r.activation_date!==day())refreshToday();}catch(e){if(profile===teamProfile)status(errorText(e));}finally{if(profile===teamProfile)setBusy(false);}}
+ async function removeDay(){
+  const date=loadedDate;
+  if(busy||!allowed()||!date||date!==$a('activationFilterDate').value||!records.length)return;
+  if(!window.confirm(`حذف جميع تفعيلات التاريخ ${date} (${records.length} في السجل المعروض)؟\nالحذف نهائي، ويشمل التفعيلات في هذا التاريخ فقط. تأكد من حفظ تقرير PDF أولاً. لن تُحذف بيانات المشتركين أو سجلات التواريخ الأخرى.`))return;
+  const profile=teamProfile;setBusy(true);status('جارٍ حذف سجل التفعيلات...');
+  try{
+   const {error}=await db.from(table).delete().eq('activation_date',date);
+   if(error)throw error;
+   if(profile!==teamProfile)return;
+   const remaining=await fetchDay(date);
+   if(profile!==teamProfile)return;
+   $a('activationFilterDate').value=date;
+   records=remaining;loadedDate=date;
+   if(date===day()){++todayRequest;updateDash(remaining);}else refreshToday();
+   render();
+   if(remaining.length){status('لم يُفرغ السجل بالكامل؛ تحقق من الصلاحيات أو من تفعيلات أضيفت بالتزامن.');return;}
+   resetForm();status('تم حذف سجل التفعيلات لهذا التاريخ. يمكنك تسجيل تفعيلات جديدة.');
+  }catch(e){if(profile===teamProfile){status(errorText(e));await reload();}}
+  finally{if(profile===teamProfile)setBusy(false);}
+ }
+ function pdf(){if(!allowed()||busy||!records.length||loadedDate!==$a('activationFilterDate').value)return;const area=$a('pdfPrintArea');const list=records.slice();const date=loadedDate;area.innerHTML=`<div class="pdf-report activation-report" style="--pdf-accent:#1683b5;--pdf-dark:#123e66;--pdf-soft:#eef7fc;--pdf-soft-border:#b9d7e8;--pdf-row:#f4f9fc"><div class="pdf-head"><div class="pdf-brand">OMAR FTTH · SUBSCRIBER MANAGEMENT</div><h1>تقرير التفعيلات اليومية</h1><div class="pdf-subtitle">تاريخ التفعيلات: ${esc(date)}</div></div><div class="pdf-summary"><div class="pdf-stat"><span class="pdf-stat-label">عدد التفعيلات</span><span class="pdf-stat-value">${list.length}</span></div><div class="pdf-stat"><span class="pdf-stat-label">المبلغ المدفوع</span><span class="pdf-stat-value">${esc(money(sum(list)))}</span></div></div><table><thead><tr><th>#</th><th>اسم المشترك</th><th>رقم الهاتف</th><th>المبلغ (د.ع)</th><th>تاريخ التفعيل</th><th>الملاحظات</th></tr></thead><tbody>${list.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.subscriber_name)}</td><td>${esc(r.phone||'—')}</td><td>${esc(formatDebtAmount(r.paid_amount))}</td><td>${esc(r.activation_date)}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table><div class="pdf-total">إجمالي المبالغ المدفوعة: ${esc(money(sum(list)))}</div><div class="pdf-footer">OMAR FTTH — تم إنشاء التقرير إلكترونياً</div></div>`;document.body.classList.add('pdf-printing');const clear=()=>{document.body.classList.remove('pdf-printing');area.replaceChildren();};window.addEventListener('afterprint',clear,{once:true});requestAnimationFrame(()=>{try{window.print();}catch(e){clear();status('تعذّر فتح نافذة الطباعة.');}});}
+ function reset(){++request;++todayRequest;records=[];loadedDate='';started=false;busy=false;resetForm();setBusy(false);$a('activationList').replaceChildren();$a('activationCount').textContent='—';$a('activationTotal').textContent='—';$a('activationDashCount').textContent='—';$a('activationDashTotal').textContent='— د.ع';$a('activationDashStatus').textContent='جارٍ التحميل...';$a('activationListStatus').textContent='';status('');}
+ $a('dashboardActivationsCard').addEventListener('click',()=>{if(allowed())showSection('activationsSection');});
+ $a('activationBack').addEventListener('click',()=>showSection('dashboardSection'));
+ $a('activationName').addEventListener('input',suggestions);
+ $a('activationForm').addEventListener('submit',save);
+ $a('activationCancel').addEventListener('click',()=>{resetForm();status('');});
+ $a('activationFilterDate').addEventListener('change',reload);
+ $a('activationToday').addEventListener('click',()=>{$a('activationFilterDate').value=day();reload();});
+ $a('activationList').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const r=records.find(r=>String(r.id)===b.dataset.id);if(r)b.dataset.action==='edit'?edit(r):remove(r);});
+ $a('activationPdf').addEventListener('click',pdf);
+ $a('activationDeleteDay').addEventListener('click',removeDay);
+ function refreshVisible(){if(document.hidden||!allowed()||$a('app').classList.contains('hidden')||busy)return;if(!$a('dashboardSection').classList.contains('hidden'))refreshToday();else if(!$a('activationsSection').classList.contains('hidden')&&!$a('activationForm').contains(document.activeElement))reload();}
+ window.addEventListener('focus',refreshVisible);setInterval(refreshVisible,60000);
+ window.omarActivations={open,reload,refreshToday,reset};
+ if(allowed())refreshToday();
+})();
+
+</script>
 </body>
 
 </html>
