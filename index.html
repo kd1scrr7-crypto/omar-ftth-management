@@ -13330,8 +13330,9 @@ img,svg,video{max-width:100%}
         map.createPane("selectedHomePane"); map.getPane("selectedHomePane").style.zIndex = "640";
         addSatelliteLayer(L);
         geometry = L.geoJSON(null, {filter: f => !fatNumber(f), style:{color:'#facc15',weight:2,fillOpacity:.12}, pointToLayer:(_,ll)=>L.circleMarker(ll,{radius:4,color:'#facc15'})}).addTo(map);
-        fatLayer = L.geoJSON(null, {filter:f=>!!fatNumber(f),pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillOpacity:1}),onEachFeature:(f,layer)=>{
-          layer.on('click',event=>{if(picking||measuring)return;L.DomEvent.stopPropagation(event);showFatPopup(f,layer);});
+        fatLayer = L.geoJSON(null, {filter:f=>!!fatNumber(f),pointToLayer:(f,ll)=>L.marker(ll,{icon:makeFatIcon(f),keyboard:true,riseOnHover:true,bubblingMouseEvents:false}),onEachFeature:(f,layer)=>{
+          layer.on('add',()=>labelFatMarker(layer));
+          layer.on('click',event=>{L.DomEvent.stopPropagation(event);if(picking||measuring){map.fire('click',{latlng:layer.getLatLng()});return;}showFatPopup(f,layer);});
         }}).addTo(map);
         homes = L.layerGroup();
         measurement = L.layerGroup().addTo(map);
@@ -13360,6 +13361,18 @@ img,svg,video{max-width:100%}
 
   function fatNumber(f){const m=String(f?.properties?.label||'').match(/^FAT\s*0*(\d+)$/i);return f?.geometry?.type==='Point'&&m?Number(m[1]):0;}
   function fatInfo(n){const count=rows.filter(r=>normalizeZone(r.zone)===zone&&Number(r.fat_number)===n).length;const cap=getFatCapacity(zone,n);const ratio=count/cap;return {count,cap,ratio,color:!count?'#64748b':ratio<.5?'#16a34a':ratio<.75?'#eab308':ratio<1?'#f97316':'#dc2626'};}
+  // A single clickable marker centered on the original FAT coordinates.
+  function makeFatIcon(f){
+    const n=fatNumber(f),d=fatInfo(n),names=byId('mapNames').checked,counts=byId('mapCounts').checked;
+    const ink=['#eab308','#f97316','#16a34a'].includes(d.color)?'#111827':'#ffffff';
+    const face=document.createElement('div');face.className='omar-fat-face';
+    face.style.setProperty('--fat-fill',d.color);face.style.setProperty('--fat-ink',ink);
+    if(names||!counts){const title=document.createElement('span');title.className='omar-fat-number';title.textContent=names?`FAT${n}`:'FAT';face.append(title);}
+    if(counts){const count=document.createElement('span');count.className='omar-fat-count';count.textContent=`${d.count}/${d.cap}`;face.append(count);}
+    const w=46,h=names&&counts?34:25;
+    return window.L.divIcon({className:'omar-fat-marker',html:face,iconSize:[w,h],iconAnchor:[w/2,h/2],popupAnchor:[0,-h/2]});
+  }
+  function labelFatMarker(layer){const el=layer.getElement();if(!el)return;const n=fatNumber(layer.feature),d=fatInfo(n);el.setAttribute('role','button');el.setAttribute('aria-label',`FAT${n} — ${d.count}/${d.cap}`);}
   function homeCoords(r){if(r?.map_latitude==null||r?.map_longitude==null)return null;const a=Number(r.map_latitude),b=Number(r.map_longitude);return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null;}
   function findFat(n){return fatLayer?.getLayers().find(l=>fatNumber(l.feature)===Number(n));}
   function showFatPopup(f,layer){const n=fatNumber(f),d=fatInfo(n),el=document.createElement('div');el.innerHTML=`<strong>FAT${n} — ${esc(zone)}</strong><br>المشتركون: ${d.count}<br>السعة: ${d.cap}<br>المتاح: ${Math.max(0,d.cap-d.count)}<br>الامتلاء: ${(d.ratio*100).toFixed(1)}%<br>`;const b=document.createElement('button');b.textContent='عرض المشتركين';b.onclick=()=>{selectZone(zone);openFAT(n);};el.append(b);layer.bindPopup(el).openPopup();}
@@ -13370,14 +13383,9 @@ img,svg,video{max-width:100%}
     lastSnapshot=JSON.stringify(rows.map(r=>[r.id,r.zone,r.fat_number,r.slot_number,r.map_latitude,r.map_longitude,r.subscriber_name]));
     fatLayer.eachLayer(l=>{
       const n=fatNumber(l.feature),d=fatInfo(n);
-      l.setStyle({fillColor:d.color});
-      const label=document.createElement('div');
-      if(byId('mapNames').checked){const title=document.createElement('div');title.className='fat-label-number';title.textContent=`FAT${n}`;label.append(title);}
-      if(byId('mapCounts').checked){const count=document.createElement('div');count.className='fat-label-count';count.textContent=`${d.count}/${d.cap}`;label.append(count);}
-      if(label.childElementCount){
-        if(l.getTooltip())l.setTooltipContent(label);
-        else l.bindTooltip(label,{permanent:true,direction:'top',offset:[0,-8],className:'fat-map-label',opacity:1});
-      }else l.unbindTooltip();
+      const key=[n,d.count,d.cap,d.color,byId('mapNames').checked,byId('mapCounts').checked].join('|');
+      if(l._omarFatIconKey!==key){l.setIcon(makeFatIcon(l.feature));l._omarFatIconKey=key;}
+      labelFatMarker(l);
     });
     homes.clearLayers();
     if(byId('mapHomes').checked){for(const r of rows){const ll=homeCoords(r);if(!ll||normalizeZone(r.zone)!==zone||String(r.id)===String(selectedHome))continue;const marker=L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#2563eb',fillOpacity:1});const name=document.createElement('span');name.textContent=r.subscriber_name||'مشترك';marker.bindTooltip(name);marker.on('click',e=>{if(picking||measuring)return;L.DomEvent.stopPropagation(e);selectSubscriber(r.id);});marker.addTo(homes);}}
@@ -13618,6 +13626,13 @@ img,svg,video{max-width:100%}
 #loginPage .login-brand-icon{border:1px solid #ffffffed!important;border-radius:24px!important;background:linear-gradient(145deg,#ffffffb8,#a9bbd43d)!important;box-shadow:inset 0 1px 3px #fff,0 4px 12px #536b8a26!important;}
 #loginPage .login-input-icon,#loginPage .password-toggle{box-sizing:border-box!important;border:1px solid #aabbd0!important;border-radius:8px!important;background:linear-gradient(145deg,#fff9,#b8c9dd55)!important;box-shadow:inset 0 1px 2px #fff,0 2px 5px #536b8a25!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;padding:4px!important;}
 #loginPage .login-input-icon svg,#loginPage .password-toggle svg{width:100%!important;height:100%!important;}
+</style>
+<style id="omar-single-fat-marker">
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker{background:none!important;border:0!important;box-shadow:none!important;cursor:pointer!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face{box-sizing:border-box!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;direction:ltr!important;background:var(--fat-fill)!important;border:1.5px solid #fff!important;border-radius:7px!important;box-shadow:0 1px 4px #0008!important;padding:1px 2px!important;line-height:1.05!important;white-space:nowrap!important;text-align:center!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face span{display:block!important;color:var(--fat-ink)!important;-webkit-text-fill-color:var(--fat-ink)!important;font:800 10px/1.12 Arial,Tahoma,sans-serif!important;text-shadow:none!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face .omar-fat-count{font-size:11px!important;font-weight:900!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important;}
 </style>
 <style id="map-selection-fix">
 #app#app#app#app#app #zoneMapCanvas .leaflet-tooltip.fat-map-label{padding:3px 6px!important;line-height:1.15!important;text-align:center!important;white-space:nowrap!important;}
