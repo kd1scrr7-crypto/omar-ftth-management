@@ -13361,16 +13361,28 @@ img,svg,video{max-width:100%}
 
   function fatNumber(f){const m=String(f?.properties?.label||'').match(/^FAT\s*0*(\d+)$/i);return f?.geometry?.type==='Point'&&m?Number(m[1]):0;}
   function fatInfo(n){const count=rows.filter(r=>normalizeZone(r.zone)===zone&&Number(r.fat_number)===n).length;const cap=getFatCapacity(zone,n);const ratio=count/cap;return {count,cap,ratio,color:!count?'#64748b':ratio<.5?'#16a34a':ratio<.75?'#eab308':ratio<1?'#f97316':'#dc2626'};}
-  // A single clickable marker centered on the original FAT coordinates.
+  // One neon digital pin; its target ring is anchored to the original coordinates.
   function makeFatIcon(f){
     const n=fatNumber(f),d=fatInfo(n),names=byId('mapNames').checked,counts=byId('mapCounts').checked;
-    const ink=['#eab308','#f97316','#16a34a'].includes(d.color)?'#111827':'#ffffff';
+    const ink=['#eab308','#f97316'].includes(d.color)?'#111827':'#ffffff';
     const face=document.createElement('div');face.className='omar-fat-face';
     face.style.setProperty('--fat-fill',d.color);face.style.setProperty('--fat-ink',ink);
-    if(names||!counts){const title=document.createElement('span');title.className='omar-fat-number';title.textContent=names?`FAT${n}`:'FAT';face.append(title);}
-    if(counts){const count=document.createElement('span');count.className='omar-fat-count';count.textContent=`${d.count}/${d.cap}`;face.append(count);}
-    const w=46,h=names&&counts?34:25;
-    return window.L.divIcon({className:'omar-fat-marker',html:face,iconSize:[w,h],iconAnchor:[w/2,h/2],popupAnchor:[0,-h/2]});
+    // Static vector artwork, no external image or network request.
+    face.innerHTML=`<svg class="omar-fat-neon-art" viewBox="0 0 52 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <ellipse cx="26" cy="61" rx="24" ry="7" fill="#0284ff" opacity=".27"/>
+      <ellipse cx="26" cy="61" rx="20" ry="5.4" fill="#002a65" fill-opacity=".65" stroke="#008cff" stroke-width="4"/>
+      <ellipse cx="26" cy="61" rx="20" ry="5.4" fill="none" stroke="#8cf8ff" stroke-width="1.5"/>
+      <ellipse cx="26" cy="61" rx="8" ry="2.5" fill="none" stroke="#c2ffff" stroke-width="1.2"/>
+      <path d="M26 59C20 48 3 36 3 24A23 23 0 1 1 49 24C49 36 32 48 26 59Z" fill="#03113c" stroke="#0065ff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M26 56C19 46 6 35 6 24A20 20 0 1 1 46 24C46 35 33 46 26 56Z" fill="#062565" stroke="#62e8ff" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M26 54C19 44 9 34 9 24A17 17 0 1 1 43 24C43 34 33 44 26 54Z" fill="#06184d" stroke="#f0ffff" stroke-width=".9"/>
+      <g fill="#38bdf8" opacity=".8">${Array.from({length:13},(_,j)=>Array.from({length:11},(_,i)=>{const x=6+i*4,y=5+j*4;return ((y<27 && (x-26)**2+(y-24)**2<15**2)||(y>=27&&y<51&&Math.abs(x-26)<(54-y)*.62))?`<circle cx="${x}" cy="${y}" r=".7"/>`:'';}).join('')).join('')}</g>
+    </svg>`;
+    const labels=document.createElement('div');labels.className='omar-fat-neon-labels';
+    if(names||!counts){const title=document.createElement('span');title.className='omar-fat-number';title.textContent=names?`FAT${n}`:'FAT';labels.append(title);}
+    if(counts){const count=document.createElement('span');count.className='omar-fat-count';count.textContent=`${d.count}/${d.cap}`;labels.append(count);}
+    face.append(labels);
+    return window.L.divIcon({className:'omar-fat-marker',html:face,iconSize:[48,65],iconAnchor:[24,56.64],popupAnchor:[0,-53]});
   }
   function labelFatMarker(layer){const el=layer.getElement();if(!el)return;const n=fatNumber(layer.feature),d=fatInfo(n);el.setAttribute('role','button');el.setAttribute('aria-label',`FAT${n} — ${d.count}/${d.cap}`);}
   function homeCoords(r){if(r?.map_latitude==null||r?.map_longitude==null)return null;const a=Number(r.map_latitude),b=Number(r.map_longitude);return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null;}
@@ -13628,10 +13640,13 @@ img,svg,video{max-width:100%}
 #loginPage .login-input-icon svg,#loginPage .password-toggle svg{width:100%!important;height:100%!important;}
 </style>
 <style id="omar-single-fat-marker">
-#app#app#app#app#app #zoneMapCanvas .omar-fat-marker{background:none!important;border:0!important;box-shadow:none!important;cursor:pointer!important;}
-#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face{box-sizing:border-box!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;direction:ltr!important;background:var(--fat-fill)!important;border:1.5px solid #fff!important;border-radius:7px!important;box-shadow:0 1px 4px #0008!important;padding:1px 2px!important;line-height:1.05!important;white-space:nowrap!important;text-align:center!important;}
-#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face span{display:block!important;color:var(--fat-ink)!important;-webkit-text-fill-color:var(--fat-ink)!important;font:800 10px/1.12 Arial,Tahoma,sans-serif!important;text-shadow:none!important;}
-#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face .omar-fat-count{font-size:11px!important;font-weight:900!important;}
+/* Neon FAT pin only — existing map layers, counters and click handlers remain unchanged. */
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker{background:none!important;border:0!important;box-shadow:none!important;cursor:pointer!important;overflow:visible!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-face{box-sizing:border-box!important;position:relative!important;width:100%!important;height:100%!important;direction:ltr!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-neon-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;filter:drop-shadow(0 0 2px #12a4ff) drop-shadow(0 1px 2px #0009);pointer-events:none!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-neon-labels{position:absolute!important;top:18%!important;left:10%!important;width:80%!important;height:36%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;white-space:nowrap!important;text-align:center!important;pointer-events:none!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-number{display:block!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:900 10px/1.1 Arial,Tahoma,sans-serif!important;text-shadow:0 1px 2px #000,0 0 3px #000!important;}
+#app#app#app#app#app #zoneMapCanvas .omar-fat-marker .omar-fat-count{display:block!important;box-sizing:border-box!important;min-width:30px!important;max-width:100%!important;padding:2px 3px!important;background:var(--fat-fill)!important;color:var(--fat-ink)!important;-webkit-text-fill-color:var(--fat-ink)!important;border-radius:999px!important;font:900 10px/1.05 Arial,Tahoma,sans-serif!important;text-shadow:none!important;box-shadow:0 1px 3px #0008!important;}
 #app#app#app#app#app #zoneMapCanvas .omar-fat-marker:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important;}
 </style>
 <style id="map-selection-fix">
