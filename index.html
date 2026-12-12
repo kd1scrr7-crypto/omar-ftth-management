@@ -5938,6 +5938,16 @@ class="zone-grid">
     </div>
     <div id="agentsDirectory" class="agents-directory"></div>
   </div>
+<div id="monthlyAgentPanel" class="card" hidden dir="rtl">
+ <details id="monthlyDetails"><summary><strong>التفعيلات الشهرية حسب الوكيل</strong><span>مطابقة Excel وتقرير PDF</span></summary>
+ <p>استورد ملف المشتركين المفعّلين فقط. المطابقة للعرض والتقارير، لا تعدّل المشتركين أو الوكلاء. النتائج مؤقتة على هذا الجهاز حتى إعادة تحميل الصفحة.</p>
+ <div class="monthly-fields"><label>شهر التقرير<input id="monthlyMonth" type="month"></label><label>ملف المشتركين المفعّلين<input id="monthlyFile" type="file" accept=".xlsx,.xls,.csv"></label></div>
+ <div id="monthlyConfig" hidden><div class="monthly-fields"><label>ورقة Excel<select id="monthlySheet"></select></label><label>رقم صف العناوين<input id="monthlyHeader" type="number" min="1" value="1"></label></div><div id="monthlyColumns" class="monthly-fields"><label>اسم المشترك<select id="monthlyColname"></select></label><label>Customer ID<select id="monthlyColid"></select></label><label>المنطقة (اختياري)<select id="monthlyColzone"></select></label><label>FAT (اختياري)<select id="monthlyColfat"></select></label></div><button id="monthlyMatch" class="primary-btn" type="button">مطابقة المشتركين</button></div>
+ <button id="monthlyClear" class="global-result-btn" type="button">مسح ملف المطابقة</button><p id="monthlyStatus" role="status" aria-live="polite"></p>
+ <div id="monthlyOutput" hidden><div id="monthlySummary" class="monthly-stats"></div><p>غير المدرجين ضمن المطابقات ليسوا بالضرورة غير مفعّلين؛ راجع الصفوف غير المطابقة أولاً.</p><div id="monthlyAgentTotals" class="monthly-stats"></div><details id="monthlyReviewDetails"><summary>الصفوف التي تحتاج مراجعة</summary><div id="monthlyReview"></div></details><label>اختر الوكيل أو جميع الوكلاء<select id="monthlyAgentSelect"></select></label><button id="monthlyPdf" class="pdf-export-btn global-result-btn" type="button">سحب تقرير PDF</button><div id="monthlyReportRows"></div></div>
+ </details>
+</div>
+
 </section>
 
 <section id="allSubscribersSection" class="section hidden">
@@ -14618,3 +14628,73 @@ html body #loginPage .form-group input{background:var(--omar-glass)!important;bo
 #app#app#app#app#app#app#app#app #dashboardSection #dashboardActivationsCard .act-dash-icon{width:48px!important;height:48px!important;flex:0 0 48px!important;}
 }
 </style>
+
+<style id="monthly-agent-style">
+#monthlyAgentPanel[hidden],#monthlyAgentPanel [hidden]{display:none!important}
+#monthlyAgentPanel{margin-top:12px;color:#163354;overflow:hidden}
+#monthlyAgentPanel summary{cursor:pointer;padding:8px 0;font-size:15px;color:#123963;font-weight:800}
+#monthlyAgentPanel summary span{display:block;font-size:12px;color:#475c79;margin-top:3px}
+#monthlyAgentPanel p{font-size:12px;line-height:1.7;color:#475c79;margin:8px 0}
+#monthlyAgentPanel label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;margin:8px 0;min-width:0}
+#monthlyAgentPanel input,#monthlyAgentPanel select{width:100%;min-width:0;max-width:100%;padding:9px;border:1px solid #b9cadd;border-radius:12px;background:rgba(255,255,255,.7);color:#123963;font:inherit}
+#monthlyAgentPanel .monthly-fields,#monthlyAgentPanel .monthly-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+#monthlyAgentPanel .monthly-stats>div,#monthlyAgentPanel .monthly-agent{display:flex;flex-direction:column;gap:4px;text-align:center;border:1px solid rgba(255,255,255,.95);border-radius:14px;padding:10px 6px;background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(211,224,243,.45));box-shadow:inset 0 1px 5px #fff,0 3px 9px #243b561a;color:#123963;font:inherit}
+#monthlyAgentPanel .monthly-agent{cursor:pointer}#monthlyAgentPanel .monthly-stats strong{font-size:19px;color:#1455a1}#monthlyAgentPanel .monthly-stats small{font-size:11px}
+#monthlyAgentPanel .monthly-table-wrap{overflow-x:auto}#monthlyAgentPanel .monthly-table{border-collapse:collapse;width:100%;font-size:12px;color:#123963}#monthlyAgentPanel .monthly-table th,#monthlyAgentPanel .monthly-table td{padding:7px 4px;border-bottom:1px solid #c8d5e4;overflow-wrap:anywhere;text-align:center}#monthlyAgentPanel h4{margin:12px 0 5px}#monthlyReview{max-height:230px;overflow:auto;font-size:12px;line-height:1.8}
+@media print{#pdfPrintArea .monthly-print h4{break-after:avoid;color:#123963;margin:14px 0 6px}#pdfPrintArea .monthly-print th:nth-child(1),#pdfPrintArea .monthly-print td:nth-child(1){width:7%}#pdfPrintArea .monthly-print th:nth-child(2),#pdfPrintArea .monthly-print td:nth-child(2){width:34%}#pdfPrintArea .monthly-print th:nth-child(3),#pdfPrintArea .monthly-print td:nth-child(3){width:23%}#pdfPrintArea .monthly-print th:nth-child(4),#pdfPrintArea .monthly-print td:nth-child(4){width:12%}#pdfPrintArea .monthly-print th:nth-child(5),#pdfPrintArea .monthly-print td:nth-child(5){width:24%}}
+
+</style>
+<script id="monthly-agent-module">
+(()=>{
+'use strict';
+const q=id=>document.getElementById(id), panel=q('monthlyAgentPanel');
+const allowed=()=>!!teamProfile?.active&&canEditDashboard()&&appDataReady&&!q('app').classList.contains('hidden');
+const digits=v=>String(v??'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+const nameKey=v=>digits(v).normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').trim().replace(/\s+/g,' ').toLowerCase();
+const idKey=v=>digits(v).trim().toLowerCase();
+const zoneKey=v=>normalizeZone(digits(v));
+const fatKey=v=>digits(v).trim().replace(/^fat\s*/i,'').replace(/^0+(?=\d)/,'');
+const headers={name:['اسم المشترك','المشترك','اسم العميل','الاسم','اسم الزبون','customer name','customer_name','subscriber name','subscriber_name','name','full name','fullname','customername','subscribername'],id:['customer id','customerid','customer_id','ftth_customer_id','معرف المشترك','معرف العميل','رقم المشترك','رقم العميل','subscriber id'],zone:['المنطقة','zone','zone name','zone_name','اسم المنطقة'],fat:['fat','fat number','fat_number','رقم fat','رقم الفات','الفات']};
+let book=null,result=null,revision=0,owner='',fileName='';
+const cell=(r,i)=>i<0?'':String(r[i]??'').trim();
+function status(t){q('monthlyStatus').textContent=t;}
+function emptyResults(){result=null;q('monthlyOutput').hidden=true;q('monthlyAgentSelect').replaceChildren();q('monthlyReportRows').replaceChildren();q('monthlyReview').replaceChildren();q('monthlySummary').replaceChildren();}
+function reset(){++revision;book=null;owner='';fileName='';q('monthlyFile').value='';q('monthlyConfig').hidden=true;q('monthlySheet').replaceChildren();emptyResults();status('');}
+function access(){const ok=allowed();panel.hidden=!ok;if(!ok&&owner)reset();}
+function getSheet(){return XLSX.utils.sheet_to_json(book.Sheets[q('monthlySheet').value],{header:1,raw:false,defval:'',blankrows:true});}
+function config(){emptyResults();if(!book)return;const data=getSheet(),n=Number(q('monthlyHeader').value);if(!Number.isInteger(n)||n<1||n>data.length){status('حدد رقم صف عناوين صحيحاً.');q('monthlyColumns').hidden=true;return;}q('monthlyColumns').hidden=false;const row=data[n-1]||[];for(const [kind,aliases] of Object.entries(headers)){const sel=q('monthlyCol'+kind);sel.replaceChildren(new Option('غير موجود / عدم استخدام','-1'),...row.map((v,i)=>new Option(`${i+1} — ${v||'بدون عنوان'}`,String(i))));const i=row.findIndex(v=>aliases.some(a=>nameKey(v)===nameKey(a)));sel.value=String(i); }status('تأكد من الأعمدة قبل المطابقة. استخدم معرّف المشترك إن كان موجوداً في الملف والبرنامج.');}
+function groupMatches(source,records,cols){
+ const agents=new Map(),byId=new Map(),byName=new Map(),seen=new Set(),review=[];let duplicates=0,matched=0,nonblank=0;
+ const add=(map,k,r)=>{if(k){if(!map.has(k))map.set(k,[]);map.get(k).push(r);}};
+ const agentOf=r=>String(r.agent_name??'').trim()||'غير محدد الوكيل';
+ for(const r of records){const a=agentOf(r);if(!agents.has(a))agents.set(a,{name:a,total:0,items:[]});agents.get(a).total++;add(byId,idKey(r.ftth_customer_id),r);add(byName,nameKey(r.subscriber_name),r);}
+ for(const [i,line] of source.entries()){
+  if(!line.some(v=>String(v??'').trim()))continue;nonblank++;
+  const id=cell(line,cols.id),name=cell(line,cols.name),z=cell(line,cols.zone),f=cell(line,cols.fat);
+  let candidates=[],reason='';
+  if(id){candidates=byId.get(idKey(id))||[];if(!candidates.length)reason='معرّف غير موجود';}
+  else if(name){candidates=byName.get(nameKey(name))||[];if(!candidates.length)reason='اسم غير مطابق';}
+  else reason='لا يوجد اسم أو معرّف';
+  if(candidates.length&&z)candidates=candidates.filter(r=>zoneKey(r.zone)===zoneKey(z));
+  if(candidates.length&&f)candidates=candidates.filter(r=>fatKey(r.fat_number)===fatKey(f));
+  if(id&&name&&candidates.length&&!candidates.some(r=>nameKey(r.subscriber_name)===nameKey(name))){reason='المعرّف والاسم مختلفان';candidates=[];}
+  else if(id&&name&&candidates.length>1)candidates=candidates.filter(r=>nameKey(r.subscriber_name)===nameKey(name));
+  if(candidates.length!==1){review.push({row:i+cols.header+1,name,id,reason:reason||(candidates.length?'أكثر من مشترك مطابق':'المنطقة أو FAT غير متطابق')});continue;}
+  const r=candidates[0];if(seen.has(String(r.id))){duplicates++;continue;}seen.add(String(r.id));matched++;agents.get(agentOf(r)).items.push(r);
+ }
+ return {agents:[...agents.values()].sort((a,b)=>a.name.localeCompare(b.name,'ar')),matched,duplicates,review,nonblank,total:records.length};
+}
+function match(){if(!allowed()||!book)return;emptyResults();const header=Number(q('monthlyHeader').value);const cols={header};for(const k of Object.keys(headers))cols[k]=Number(q('monthlyCol'+k).value);if(cols.name<0&&cols.id<0){status('اختر عمود اسم المشترك أو Customer ID.');return;}const selected=Object.keys(headers).map(k=>cols[k]).filter(n=>n>=0);if(new Set(selected).size!==selected.length){status('لا تستخدم العمود نفسه لأكثر من حقل.');return;}if(!q('monthlyMonth').value){status('اختر الشهر أولاً.');return;}const sheet=getSheet();if(!Number.isInteger(header)||header<1||header>sheet.length)return;result=groupMatches(sheet.slice(header),rows,cols);result.month=q('monthlyMonth').value;result.file=fileName;render();status('تمت المطابقة للعرض فقط، دون تعديل أي بيانات.');}
+function stats(r){return [['إجمالي المشتركين',r.total],['صفوف الملف',r.nonblank],['مطابقون فريدون',r.matched],['غير مدرجين ضمن المطابقات',r.total-r.matched],['صفوف مكررة مستبعدة',r.duplicates],['صفوف تحتاج مراجعة',r.review.length]];}
+function render(){const r=result;if(!r)return;q('monthlyOutput').hidden=false;q('monthlySummary').innerHTML=stats(r).map(([a,b])=>`<div><small>${esc(a)}</small><strong>${b}</strong></div>`).join('');const sel=q('monthlyAgentSelect');sel.replaceChildren(new Option('جميع الوكلاء','all'),...r.agents.map((a,i)=>new Option(`${a.name} — ${a.items.length} / ${a.total}`,String(i))));q('monthlyAgentTotals').innerHTML=r.agents.map((a,i)=>`<button type="button" class="monthly-agent" data-monthly-agent="${i}"><b>${esc(a.name)}</b><strong>${a.items.length} / ${a.total}</strong><small>مطابق من الإجمالي</small></button>`).join('');q('monthlyReview').innerHTML=r.review.length?r.review.map(v=>`<div>صف ${v.row} · ${esc(v.name||v.id||'—')} · ${esc(v.reason)}</div>`).join(''):'لا توجد صفوف تحتاج مراجعة.';q('monthlyReviewDetails').hidden=!r.review.length;renderList();}
+function groups(){if(!result)return [];const val=q('monthlyAgentSelect').value;return val==='all'?result.agents:[result.agents[Number(val)]].filter(Boolean);}
+function table(g,print=false){const rs=g.items;return `<h4>${esc(g.name)} — ${rs.length} من ${g.total}</h4>${rs.length?`<div class="${print?'':'monthly-table-wrap'}"><table class="monthly-table"><thead><tr><th>#</th><th>اسم المشترك</th><th>المنطقة</th><th>FAT</th><th>الهاتف</th></tr></thead><tbody>${rs.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.subscriber_name)}</td><td>${esc(r.zone)}</td><td>${esc(r.fat_number?'FAT'+r.fat_number:'—')}</td><td dir="ltr">${esc(r.phone||r.phone_number||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد مطابقات لهذا الوكيل.</p>'}`;}
+function renderList(){if(!allowed()||!result)return;q('monthlyReportRows').innerHTML=groups().map(g=>table(g)).join('');}
+function pdf(){if(!allowed()||!result)return;const gs=groups(),area=q('pdfPrintArea');if(!area||!gs.length)return;const count=gs.reduce((n,g)=>n+g.items.length,0),total=gs.reduce((n,g)=>n+g.total,0);area.innerHTML=`<div class="pdf-report monthly-print" style="--pdf-accent:#1684b7;--pdf-dark:#123963;--pdf-soft:#eaf7ff;--pdf-soft-border:#c2deec;--pdf-row:#f3f9fc"><div class="pdf-head" style="background:#123963"><div class="pdf-brand">OMAR FTTH</div><h1>تقرير التفعيلات الشهرية</h1><div class="pdf-subtitle">الشهر: ${esc(result.month)} — ${gs.length===1?esc(gs[0].name):'جميع الوكلاء'}</div><div class="pdf-date">المصدر: ${esc(result.file)}</div></div><div class="pdf-summary"><div class="pdf-stat">المطابقون: ${count}</div><div class="pdf-stat">الإجمالي: ${total}</div></div>${gs.map(g=>table(g,true)).join('')}<div class="pdf-footer">المطابقة بحسب الملف المستورد؛ عدم الإدراج لا يؤكد عدم التفعيل. صفوف الملف التي تحتاج مراجعة: ${result.review.length}.</div></div>`;document.body.classList.add('pdf-printing');const done=()=>{document.body.classList.remove('pdf-printing');area.innerHTML='';window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done,{once:true});try{window.print();}catch(e){done();status('تعذّر فتح نافذة الطباعة.');}}
+q('monthlyFile').addEventListener('change',async()=>{const f=q('monthlyFile').files[0];const token=++revision;book=null;emptyResults();q('monthlyConfig').hidden=true;if(!f||!allowed())return;owner=teamProfile.user_id;fileName=f.name;status('جارٍ قراءة Excel...');try{await loadSpreadsheetLibrary();const bytes=await f.arrayBuffer();if(token!==revision||!allowed()||owner!==teamProfile.user_id)return;book=XLSX.read(bytes,{type:'array'});if(!book.SheetNames.length)throw Error('الملف لا يحتوي على أوراق.');q('monthlySheet').replaceChildren(...book.SheetNames.map(s=>new Option(s,s)));q('monthlyHeader').value='1';q('monthlyConfig').hidden=false;config();}catch(e){if(token===revision){book=null;status('تعذّرت قراءة الملف: '+e.message);}}});
+q('monthlySheet').addEventListener('change',config);q('monthlyHeader').addEventListener('change',config);q('monthlyMonth').addEventListener('change',emptyResults);for(const k of Object.keys(headers))q('monthlyCol'+k).addEventListener('change',emptyResults);q('monthlyMatch').addEventListener('click',match);q('monthlyAgentSelect').addEventListener('change',renderList);q('monthlyAgentTotals').addEventListener('click',e=>{const b=e.target.closest('[data-monthly-agent]');if(b&&allowed()){q('monthlyAgentSelect').value=b.dataset.monthlyAgent;renderList();}});q('monthlyPdf').addEventListener('click',pdf);q('monthlyClear').addEventListener('click',reset);
+const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit'}).formatToParts(new Date());q('monthlyMonth').value=t.find(x=>x.type==='year').value+'-'+t.find(x=>x.type==='month').value;
+new MutationObserver(access).observe(q('app'),{attributes:true,attributeFilter:['class']});new MutationObserver(access).observe(q('agentsSection'),{attributes:true,attributeFilter:['class']});access();
+})();
+
+</script>
