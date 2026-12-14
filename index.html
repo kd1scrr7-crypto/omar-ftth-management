@@ -14699,6 +14699,7 @@ function omarFullNameKey(value){
 }
 async function omarReadAllSubscribers(){const list=[];let expected=null;for(let offset=0;;){const {data,error,count}=await db.from('subscribers').select('*',{count:'exact'}).order('id',{ascending:true}).range(offset,offset+499);if(error)throw error;if(!Array.isArray(data)||!Number.isSafeInteger(count)||count<0)throw Error('تعذر التأكد من العدد الكامل للمشتركين');if(expected===null)expected=count;if(count!==expected)throw Error('تغير عدد المشتركين أثناء القراءة. أعد المطابقة.');list.push(...data);if(list.length===expected)break;if(!data.length||list.length>expected)throw Error('لم تكتمل قراءة جميع المشتركين');offset+=data.length;}if(new Set(list.map(r=>String(r.id))).size!==list.length||list.some(r=>r.id==null))throw Error('تغيرت بيانات المشتركين أثناء القراءة. أعد المطابقة.');return list;}
 function omarMonthlyNameKey(value){return omarFullNameKey(value);}
+function omarMonthlyFallbackKey(value){const parts=omarMonthlyNameKey(value).split(' ');return parts.length>=5?JSON.stringify([...parts.slice(0,3),parts.at(-1)]):'';}
 (()=>{
 'use strict';
 const q=id=>document.getElementById(id), panel=q('monthlyAgentPanel');
@@ -14719,7 +14720,7 @@ function invalidate(){++revision;busy=false;emptyResults();syncControls();}
 function reset(){clearMonthlyArchive();q('monthlyArchiveSelect').replaceChildren();q('monthlyArchiveStatus').textContent='';q('monthlyArchiveBox').open=false;invalidate();book=null;owner='';fileName='';q('monthlyFile').value='';q('monthlyConfig').hidden=true;q('monthlySheet').replaceChildren();status('');}
 function access(){const ok=allowed();panel.hidden=!ok;if((!ok||owner&&owner!==teamProfile?.user_id)&&owner)reset();else if(!ok){clearMonthlyArchive();q('monthlyArchiveSelect').replaceChildren();q('monthlyArchiveBox').open=false;}}
 function getSheet(){return XLSX.utils.sheet_to_json(book.Sheets[q('monthlySheet').value],{header:1,raw:false,defval:'',blankrows:true});}
-function config(){invalidate();if(!book)return;const data=getSheet(),n=Number(q('monthlyHeader').value);if(!Number.isInteger(n)||n<0||n>data.length){status('حدد رقم صف عناوين صحيحاً.');q('monthlyColumns').hidden=true;return;}q('monthlyColumns').hidden=false;const row=n===0?Array.from({length:Math.max(1,...data.slice(0,100).map(r=>r.length))},(_,i)=>'عمود '+(i+1)):data[n-1]||[];for(const [kind,aliases] of Object.entries(headers)){const sel=q('monthlyCol'+kind);sel.replaceChildren(new Option('غير موجود / عدم استخدام','-1'),...row.map((v,i)=>new Option(`${i+1} — ${v||'بدون عنوان'}`,String(i))));const i=row.findIndex(v=>aliases.some(a=>nameKey(v)===nameKey(a)));sel.value=String(kind==='name'?(i>=0?i:row.length===1?0:-1):-1);}status('تأكد من اختيار عمود الاسم. المطابقة تعتمد على الاسم الكامل بجميع أجزائه وبالترتيب.');}
+function config(){invalidate();if(!book)return;const data=getSheet(),n=Number(q('monthlyHeader').value);if(!Number.isInteger(n)||n<0||n>data.length){status('حدد رقم صف عناوين صحيحاً.');q('monthlyColumns').hidden=true;return;}q('monthlyColumns').hidden=false;const row=n===0?Array.from({length:Math.max(1,...data.slice(0,100).map(r=>r.length))},(_,i)=>'عمود '+(i+1)):data[n-1]||[];for(const [kind,aliases] of Object.entries(headers)){const sel=q('monthlyCol'+kind);sel.replaceChildren(new Option('غير موجود / عدم استخدام','-1'),...row.map((v,i)=>new Option(`${i+1} — ${v||'بدون عنوان'}`,String(i))));const i=row.findIndex(v=>aliases.some(a=>nameKey(v)===nameKey(a)));sel.value=String(kind==='name'?(i>=0?i:row.length===1?0:-1):-1);}status('تأكد من اختيار عمود الاسم. المطابقة بالاسم الكامل أولاً، ثم أول ثلاثة أسماء والاسم الأخير للأسماء من خمسة أجزاء فأكثر.');}
 function groupMatches(source,records,cols){
  const agents=new Map(),byName=new Map(),seen=new Set(),ambiguous=new Set(),sourceKeys=new Set(),review=[];let duplicates=0,matched=0,nonblank=0;
  const agentOf=r=>String(r.agent_name??'').trim()||'عمر لازم';
@@ -14730,11 +14731,12 @@ function groupMatches(source,records,cols){
   const name=cell(line,cols.name), key=omarMonthlyNameKey(name);
   if(!key){review.push({row:i+cols.header+1,name,reason:'اسم فارغ؛ تحقق من عمود الاسم والملف',blocking:true});continue;}
   if(sourceKeys.has(key)){duplicates++;continue;}sourceKeys.add(key);
-  const candidates=byName.get(key)||[];
+  let candidates=byName.get(key)||[];
+  if(!candidates.length){const fallback=omarMonthlyFallbackKey(name);if(fallback)candidates=records.filter(r=>omarMonthlyFallbackKey(r.subscriber_name)===fallback);}
   if(candidates.length&&!candidates.some(r=>agentOf(r)!=='عمر لازم'))continue;
-  if(candidates.length>1){for(const r of candidates)if(agentOf(r)!=='عمر لازم')ambiguous.add(String(r.id));review.push({row:i+cols.header+1,name,reason:'أكثر من مشترك يحمل الاسم الكامل نفسه؛ راجع قبل اعتماد المستحقات: '+candidates.map(r=>String(r.subscriber_name)+' ('+agentOf(r)+' / '+String(r.zone||'—')+')').join('، '),blocking:true});continue;}
+  if(candidates.length>1){for(const r of candidates)if(agentOf(r)!=='عمر لازم')ambiguous.add(String(r.id));review.push({row:i+cols.header+1,name,reason:'أكثر من مشترك يطابق الاسم الكامل أو أول ثلاثة أسماء والاسم الأخير؛ راجع قبل اعتماد المستحقات: '+candidates.map(r=>String(r.subscriber_name)+' ('+agentOf(r)+' / '+String(r.zone||'—')+')').join('، '),blocking:true});continue;}
   if(!candidates.length){review.push({row:i+cols.header+1,name,reason:'اسم غير موجود في البرنامج',blocking:false});continue;}
-  seen.add(String(candidates[0].id));matched++;
+  const id=String(candidates[0].id);if(seen.has(id)){duplicates++;continue;}seen.add(id);matched++;
  }
  if(!nonblank)review.push({row:'—',name:'',reason:'ملف المفعلين فارغ؛ تحقق من الورقة وصف العناوين قبل الاعتماد',blocking:true});
  for(const r of included){const g=agents.get(agentOf(r)),active=seen.has(String(r.id));g.items.push({...r,active,ambiguous:ambiguous.has(String(r.id))});if(active)g.active++;}
