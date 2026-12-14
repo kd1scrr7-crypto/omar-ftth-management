@@ -6696,7 +6696,8 @@ class="section hidden">
 <section id="duplicateNamesSection" class="section hidden" dir="rtl">
  <div class="card omar-duplicates-card">
   <div class="card-title"><h3>الأسماء المكررة</h3><button type="button" id="omarDuplicatesRefresh" class="global-result-btn">تحديث الفحص</button></div>
-  <p>يتم فحص جميع المشتركين حسب الاسم الكامل وبترتيبه، مع تجاهل المسافات الزائدة والفواصل والتشكيل. اختلاف الاسم الرابع أو اللقب لا يُعد تكراراً. تشابه الاسم لا يثبت أن الشخص نفسه؛ تحقق من المنطقة والهاتف والفتحة قبل الحذف.</p>
+  <p>اختر نوع الفحص. تشابه الأسماء لا يثبت أن الشخص نفسه؛ تحقق من المنطقة والهاتف والفتحة قبل التعديل أو الحذف.</p>
+  <label>نوع الفحص <select id="omarDuplicatesMode"><option value="three">تطابق أول ثلاثة أسماء</option><option value="full">تطابق الاسم الكامل</option></select></label>
   <div class="omar-dup-summary"><div><small>الأسماء المتكررة</small><strong id="omarDuplicatesGroups">—</strong></div><div><small>السجلات ضمن المكررات</small><strong id="omarDuplicatesRecords">—</strong></div></div>
   <p id="omarDuplicatesStatus" role="status" aria-live="polite"></p>
   <div id="omarDuplicatesList"></div>
@@ -14835,20 +14836,39 @@ q('omarOwnerSetup').addEventListener('click',async()=>{if(!owner()||configuring)
 const q=id=>document.getElementById(id),section=q('duplicateNamesSection'),list=q('omarDuplicatesList'),button=q('omarDuplicatesRefresh');
 const allowed=()=>!!teamProfile?.active&&canEditDashboard()&&appDataReady&&!q('app').classList.contains('hidden');
 let groups=[],busy=false,seq=0,lastProfile=null;
-function groupDuplicates(records){const map=new Map();for(const r of records){const k=omarFullNameKey(r.subscriber_name);if(!k)continue;if(!map.has(k))map.set(k,[]);map.get(k).push(r);}return [...map.entries()].filter(([,items])=>items.length>1).sort((a,b)=>a[0].localeCompare(b[0],'ar'));}
+const mode=q("omarDuplicatesMode");
+const keyOf=name=>mode.value==="three"?omarMonthlyNameKey(name):omarFullNameKey(name);
+function groupDuplicates(records){const map=new Map();for(const r of records){const k=keyOf(r.subscriber_name);if(!k)continue;if(!map.has(k))map.set(k,[]);map.get(k).push(r);}return [...map.entries()].filter(([,items])=>items.length>1).sort((a,b)=>a[0].localeCompare(b[0],'ar'));}
 const status=t=>q('omarDuplicatesStatus').textContent=t;
 function clear(){groups=[];list.replaceChildren();q('omarDuplicatesGroups').textContent='—';q('omarDuplicatesRecords').textContent='—';}
-function lock(v){busy=v;button.disabled=v;for(const b of list.querySelectorAll('button'))b.disabled=v;}
-function render(records){groups=groupDuplicates(records);q('omarDuplicatesGroups').textContent=String(groups.length);q('omarDuplicatesRecords').textContent=String(groups.reduce((n,[,a])=>n+a.length,0));list.replaceChildren();for(const [key,items] of groups){const group=document.createElement('article');group.className='omar-dup-group';const h=document.createElement('h4');h.textContent=key+' — '+items.length+' سجلات';group.append(h);for(const r of items){const row=document.createElement('div');row.className='omar-dup-row';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=r.subscriber_name;info.append(name);for(const t of ['المنطقة: '+(r.zone||'—')+' | FAT '+(r.fat_number??'—')+' | الفتحة '+(r.slot_number??'—'),'الهاتف: '+(r.phone||'—'),'الوكيل: '+(r.agent_name||'غير محدد الوكيل')]){const line=document.createElement('small');line.textContent=t;info.append(line);}const b=document.createElement('button');b.type='button';b.className='omar-dup-delete';b.textContent='حذف';b.disabled=busy;b.addEventListener('click',()=>remove(r));row.append(info,b);group.append(row);}list.append(group);}status(groups.length?'اختر السجل الذي تريد حذفه بعد التحقق من معلوماته.':'لا توجد أسماء كاملة مكررة.');}
+function lock(v){busy=v;button.disabled=v;mode.disabled=v;for(const b of list.querySelectorAll('button'))b.disabled=v;}
+function render(records){groups=groupDuplicates(records);q('omarDuplicatesGroups').textContent=String(groups.length);q('omarDuplicatesRecords').textContent=String(groups.reduce((n,[,a])=>n+a.length,0));list.replaceChildren();for(const [key,items] of groups){const group=document.createElement('article');group.className='omar-dup-group';const h=document.createElement('h4');h.textContent=key+' — '+items.length+' سجلات';group.append(h);for(const r of items){const row=document.createElement('div');row.className='omar-dup-row';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=r.subscriber_name;info.append(name);for(const t of ['المنطقة: '+(r.zone||'—')+' | FAT '+(r.fat_number??'—')+' | الفتحة '+(r.slot_number??'—'),'الهاتف: '+(r.phone||'—'),'الوكيل: '+(r.agent_name||'غير محدد الوكيل')]){const line=document.createElement('small');line.textContent=t;info.append(line);}const b=document.createElement('button');b.type='button';b.className='omar-dup-delete';b.textContent='حذف';b.disabled=busy;b.addEventListener('click',()=>remove(r));const edit=document.createElement('button');edit.type='button';edit.className='omar-dup-delete';edit.style.setProperty('color','#17558b','important');edit.textContent='تعديل الاسم';edit.disabled=busy;edit.addEventListener('click',()=>rename(r));row.append(info,edit,b);group.append(row);}list.append(group);}status(groups.length?'اختر السجل الذي تريد تعديله أو حذفه بعد التحقق من معلوماته.':'لا توجد أسماء مكررة حسب نوع الفحص المحدد.');}
 async function refresh(){if(!allowed()||busy)return;const t=++seq,p=teamProfile;lock(true);clear();status('جارٍ فحص جميع المشتركين من قاعدة البيانات...');try{const records=await omarReadAllSubscribers();if(t!==seq||p!==teamProfile||!allowed())return;render(records);}catch(e){if(t===seq&&p===teamProfile){clear();status('تعذّر إكمال الفحص. أعد المحاولة: '+(e.message||'خطأ الاتصال'));}}finally{if(t===seq)lock(false);}}
+async function rename(selected){
+ if(!allowed()||busy)return;const p=teamProfile,t=++seq;lock(true);let saved=false;
+ try{
+ if(!await window.omarProtection.requireUnlock()||p!==teamProfile||!allowed())return;
+ const input=window.prompt('تعديل اسم المشترك فقط — '+selected.zone+' | FAT '+selected.fat_number+' | الفتحة '+selected.slot_number,selected.subscriber_name);
+ if(input===null)return;const name=input.trim().replace(/\s+/g,' ');if(!omarMonthlyNameKey(name)){status('أدخل اسماً يتضمن ثلاثة أجزاء على الأقل.');return;}if(name===selected.subscriber_name)return;
+ const records=await omarReadAllSubscribers();if(t!==seq||p!==teamProfile||!allowed())return;
+ const r=records.find(x=>String(x.id)===String(selected.id));const fields=['subscriber_name','zone','fat_number','slot_number','phone','agent_name'];
+ if(!r||fields.some(k=>String(r[k]??'')!==String(selected[k]??''))||records.filter(x=>keyOf(x.subscriber_name)===keyOf(selected.subscriber_name)).length<2){render(records);status('تغير السجل أو لم يعد مكرراً. أعد المراجعة.');return;}
+ if(records.some(x=>String(x.id)!==String(r.id)&&omarFullNameKey(x.subscriber_name)===omarFullNameKey(name))){status('الاسم الكامل الجديد موجود مسبقاً.');return;}
+ if(!window.confirm('تأكيد تغيير الاسم من '+r.subscriber_name+' إلى '+name+'؟'))return;
+ let request=db.from('subscribers').update({subscriber_name:name}).eq('id',r.id);for(const k of fields)request=r[k]==null?request.is(k,null):request.eq(k,r[k]);
+ const {data,error}=await request.select('id');if(error)throw error;if(!Array.isArray(data)||data.length!==1||String(data[0].id)!==String(r.id))throw Error('لم يؤكد الخادم التعديل');saved=true;window.dispatchEvent(new Event('omar-duplicate-subscriber-deleted'));
+ if(p!==teamProfile||!allowed())return;await logActivity('تعديل مشترك',r.subscriber_name+' ← '+name+' — من قسم الأسماء المكررة');if(p!==teamProfile||!allowed())return;
+ const ok=await loadRows();if(p!==teamProfile||!allowed())return;if(selectedFat)renderDetails();if(!ok)throw Error('تعذر تحديث البيانات');const latest=await omarReadAllSubscribers();if(t===seq&&p===teamProfile&&allowed()){render(latest);status('تم تعديل الاسم وتحديث القائمة. أعد المطابقة الشهرية.');}
+ }catch(e){if(t===seq&&p===teamProfile){clear();status((saved?'تم التعديل ولكن تعذر تحديث القائمة. ':'تعذر تأكيد التعديل. أعد الفحص. ')+(e.message||''));}}finally{if(t===seq)lock(false);}
+}
 async function remove(selected){if(!allowed()||busy)return;const p=teamProfile,t=++seq;lock(true);let deleted=false;try{
  if(!await window.omarProtection.requireUnlock()||p!==teamProfile||!allowed())return;
  const msg='هل تريد حذف هذا السجل نهائياً؟\n'+selected.subscriber_name+'\nالمنطقة: '+selected.zone+' | FAT '+selected.fat_number+' | الفتحة '+selected.slot_number+'\nالهاتف: '+(selected.phone||'—')+'\nالوكيل: '+(selected.agent_name||'—');
  if(!window.confirm(msg))return;
  const records=await omarReadAllSubscribers();if(t!==seq||p!==teamProfile||!allowed())return;
- const r=records.find(x=>String(x.id)===String(selected.id));const key=omarFullNameKey(selected.subscriber_name);
+ const r=records.find(x=>String(x.id)===String(selected.id));const key=keyOf(selected.subscriber_name);
  const fields=['subscriber_name','zone','fat_number','slot_number','phone','agent_name'];
- if(!r||fields.some(k=>String(r[k]??'')!==String(selected[k]??''))||records.filter(x=>omarFullNameKey(x.subscriber_name)===key).length<2){render(records);status('تغير السجل أو لم يعد الاسم مكرراً؛ لم يتم الحذف. راجع القائمة.');return;}
+ if(!r||fields.some(k=>String(r[k]??'')!==String(selected[k]??''))||records.filter(x=>keyOf(x.subscriber_name)===key).length<2){render(records);status('تغير السجل أو لم يعد الاسم مكرراً؛ لم يتم الحذف. راجع القائمة.');return;}
  let request=db.from('subscribers').delete().eq('id',r.id);for(const k of fields){request=r[k]==null?request.is(k,null):request.eq(k,r[k]);}
  const {data,error}=await request.select('id');if(error)throw error;if(!Array.isArray(data)||data.length!==1||String(data[0].id)!==String(r.id))throw Error('لم يؤكد الخادم حذف السجل المحدد');deleted=true;window.dispatchEvent(new Event('omar-duplicate-subscriber-deleted'));
  if(p!==teamProfile||!allowed())return;
@@ -14858,7 +14878,7 @@ async function remove(selected){if(!allowed()||busy)return;const p=teamProfile,t
  if(!ok)throw Error('تعذّر تحديث بيانات البرنامج بعد الحذف');
  const latest=await omarReadAllSubscribers();if(t===seq&&p===teamProfile&&allowed()){render(latest);status('تم حذف السجل المحدد وتحديث قائمة المكررات.');showToast('تم حذف المشترك');}
  }catch(e){if(t===seq&&p===teamProfile){clear();status((deleted?'تم الحذف ولكن تعذّر تحديث القائمة. ':'تعذّر تأكيد الحذف. لا تكرر العملية قبل تحديث القائمة. ')+(e.message||''));}}finally{if(t===seq)lock(false);}}
-q('omarDuplicatesShortcut').addEventListener('click',()=>{if(allowed())showSection('duplicateNamesSection');});button.addEventListener('click',refresh);
+q('omarDuplicatesShortcut').addEventListener('click',()=>{if(allowed())showSection('duplicateNamesSection');});button.addEventListener('click',refresh);mode.addEventListener('change',refresh);
 function access(){if(lastProfile!==teamProfile||!allowed()){lastProfile=teamProfile;++seq;lock(false);clear();status('');}}
 new MutationObserver(access).observe(q('app'),{attributes:true,attributeFilter:['class']});window.omarDuplicateNames={refresh};
 })();
