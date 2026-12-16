@@ -7613,6 +7613,8 @@ html += `
 data-fat="${n}"
 class="${buttonClass}">
 
+<span class="fat-visual-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34"><path d="M8 40 L20 27" stroke="#342052" stroke-width="10" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-width="2.5"><path d="M20 27 Q25 12 39 5" stroke="#9254ff"/><path d="M20 27 Q33 20 45 15" stroke="#ba70ff"/><path d="M20 27 Q22 10 27 3" stroke="#7046d9"/><path d="M20 27 Q35 29 45 25" stroke="#9a62ed"/></g></svg></span>
+<span class="fat-visual-ring" style="--fat-pct:${percentage}%" aria-hidden="true"><span>${Math.round(percentage)}%</span></span>
 <span class="fat-name">
 FAT${n}
 </span>
@@ -15007,3 +15009,22 @@ const d=by('teamDebtsPanel'),t=by('debtTransfersSection');
 function update(){const a=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_debts),b=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_transfers);by('financeOverview').hidden=!(a||b);for(const id of ['financeDebtMetric','financeDebtJump'])by(id).hidden=!a;for(const id of ['financeTransferMetric','financeTransferJump'])by(id).hidden=!b;by('financeRecords').querySelector('strong').textContent=(a?debts.length:0)+(b?transfers.length:0);by('financeDebtMetric').querySelector('strong').textContent=a?formatDebtAmount(debts.reduce((n,r)=>n+Number(r.amount||0),0)):'';by('financeTransferMetric').querySelector('strong').textContent=b?formatDebtAmount(transfers.reduce((n,r)=>n+Number(r.amount||0),0)):'';}
 by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollIntoView({behavior:'smooth',block:'start'});};by('financeTransferJump').onclick=()=>{if(!by('financeTransferJump').hidden)t.scrollIntoView({behavior:'smooth',block:'start'});};const ob=new MutationObserver(update);for(const id of ['debtsCount','transfersCount','debtsTotal','transfersTotal'])ob.observe(by(id),{childList:true,subtree:true,characterData:true});for(const el of [d,t,by('app')])ob.observe(el,{attributes:true,attributeFilter:['class','hidden']});update();})();
 </script>
+
+<style id="fat-pearl-purple-compact">
+
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;gap:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat]{--fat-accent:#e9a016;position:relative!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) 42px!important;grid-template-rows:24px 20px 6px 19px 16px!important;align-items:center!important;gap:3px 4px!important;direction:ltr!important;min-height:112px!important;height:auto!important;padding:8px!important;border-radius:17px!important;border:1px solid #fff!important;background:linear-gradient(145deg,#fff 0%,#f2eaff 48%,#d9c6f4 100%)!important;box-shadow:inset 0 0 0 1px #fff9,inset 0 -4px 12px #a78bd33b,0 3px 9px #69469d35!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button.fat-empty{--fat-accent:#16a34a;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button.fat-full{--fat-accent:#dc1639;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat]::before,#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat]::after{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-visual-icon{grid-column:1;grid-row:1/3;display:grid!important;place-items:center;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-visual-ring{grid-column:3;grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid!important;place-items:center;background:conic-gradient(var(--fat-accent) var(--fat-pct),#ded4ec 0)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-visual-ring span{display:grid!important;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff!important;color:#38205c!important;font-size:10px!important;font-weight:800!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-name{grid-column:2;grid-row:1;justify-self:stretch;text-align:center!important;background:linear-gradient(120deg,#492078,#9b4de0)!important;color:white!important;border-radius:9px!important;padding:3px 2px!important;font-size:14px!important;line-height:18px!important;margin:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-count{grid-column:2;grid-row:2;direction:ltr!important;text-align:center!important;font-size:13px!important;color:#28163f!important;margin:0!important;white-space:nowrap;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-progress{grid-column:1/4;grid-row:3;width:100%!important;height:6px!important;margin:0!important;background:#d5c9e6!important;border:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-progress-fill{background:var(--fat-accent)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-status-label{grid-column:1/4;grid-row:4;direction:rtl;text-align:center!important;font-size:10px!important;margin:0!important;color:#4b306b!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats button[data-fat] .fat-empty-count{grid-column:1/4;grid-row:5;direction:rtl;text-align:center!important;font-size:10px!important;margin:0!important;color:#38205c!important;}
+@media(max-width:600px){#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #fatsSection #fats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}}
+</style>
