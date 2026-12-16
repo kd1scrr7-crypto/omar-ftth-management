@@ -6271,6 +6271,7 @@ class="primary-btn">
 id="debtsSection"
 class="section hidden">
 
+<div id="financeOverview" class="finance-overview"><div class="finance-banner">▤ قائمة الديون والترحيلات<small>إدارة ديون المشتركين ومبالغ الترحيل</small></div><div class="finance-metrics"><div id="financeRecords">عدد السجلات<strong>0</strong></div><div id="financeDebtMetric">إجمالي الديون<strong>0</strong></div><div id="financeTransferMetric">مبالغ الترحيل<strong>0</strong></div></div><div class="finance-nav"><button type="button" id="financeDebtJump">قائمة الديون</button><button type="button" id="financeTransferJump">سجل الترحيلات</button></div></div>
 <div id="teamDebtsPanel" class="card debts-card">
 
 <div class="card-title">
@@ -6327,6 +6328,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 
 </div>
 
+<div class="form-field finance-date"><label for="debtEntryDate">تاريخ الدين</label><input id="debtEntryDate" type="date" required></div>
 <div class="form-field">
 
 <label>
@@ -6345,9 +6347,7 @@ placeholder="مثال: 35,000">
 
 <div class="form-field">
 
-<label>
-الملاحظات
-</label>
+<label>الملاحظات</label>
 
 <input
 id="debtNotes"
@@ -6395,7 +6395,7 @@ type="button">
 <th>الاسم</th>
 <th>المنطقة</th>
 <th>المبلغ المطلوب (دينار عراقي)</th>
-<th>الملاحظات</th>
+<th>التاريخ</th><th>الملاحظات</th>
 <th>الإجراء</th>
 </tr>
 </thead>
@@ -6478,6 +6478,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 </select>
 </div>
 
+<div class="form-field finance-date"><label for="transferEntryDate">تاريخ الترحيل</label><input id="transferEntryDate" type="date" required></div>
 <div class="form-field">
 <label>مبلغ الترحيل (دينار عراقي)</label>
 <input
@@ -6549,7 +6550,7 @@ type="button">
 <th>الاسم</th>
 <th>المنطقة</th>
 <th>مبلغ الترحيل (دينار عراقي)</th>
-<th>الملاحظات</th>
+<th>التاريخ</th><th>الملاحظات</th>
 <th>الإجراء</th>
 </tr>
 </thead>
@@ -10016,7 +10017,8 @@ async function loadDebts({migrateLocal = true, rowsReady = null} = {}){
     zone: normalizeZone(item.zone),
     amount: Number(item.amount || 0),
     phone: cleanText(item.phone || ''),
-    notes: cleanText(item.notes || '')
+    entry_date: item.entry_date || '',
+      notes: cleanText(item.notes || '')
   }));
 
   if(transferError){
@@ -10030,6 +10032,7 @@ async function loadDebts({migrateLocal = true, rowsReady = null} = {}){
       zone: normalizeZone(item.zone),
       amount: Number(item.amount || 0),
       phone: cleanText(item.phone || ''),
+      entry_date: item.entry_date || '',
       notes: cleanText(item.notes || '')
     }));
   }
@@ -10090,7 +10093,8 @@ async function loadDebts({migrateLocal = true, rowsReady = null} = {}){
               zone: normalizeZone(item.zone),
               amount: Number(item.amount || 0),
               phone: cleanText(item.phone || ''),
-              notes: cleanText(item.notes || '')
+              entry_date: item.entry_date || '',
+      notes: cleanText(item.notes || '')
             }));
           }
         }
@@ -10250,6 +10254,7 @@ function renderDebts(){
         ${formatDebtAmount(debt.amount)} دينار عراقي
       </td>
 
+      <td class="finance-date-cell">${esc(debt.entry_date || "—")}</td>
       <td class="debt-notes-cell">
         ${esc(debt.notes || '—')}
       </td>
@@ -10305,7 +10310,10 @@ async function addDebt(){
     return;
   }
 
+  const entryDate = $('debtEntryDate').value;
+  if(!entryDate){ showToast('حدد التاريخ'); return; }
   const payload = {
+    entry_date:entryDate,
     subscriber_name:name,
     zone:selectedZone,
     amount:amountNumber,
@@ -10336,6 +10344,7 @@ async function addDebt(){
   $('debtName').value = '';
   $('debtAmount').value = '';
   $('debtNotes').value = '';
+  $('debtEntryDate').value = financeToday();
 
   showToast('تمت إضافة الدين وحفظه في قاعدة البيانات');
   await logActivity('إضافة دين', `${name} — ${formatDebtAmount(amountNumber)} دينار عراقي${notes ? ` — ${notes}` : ''}`);
@@ -10621,7 +10630,8 @@ function renderTransfers(){
         <td class="transfer-name-cell">${esc(transfer.name)}</td>
         <td class="transfer-zone-cell">${esc(transfer.zone || 'غير محددة')}</td>
         <td class="transfer-amount-cell">${formatDebtAmount(transfer.amount)} دينار عراقي</td>
-        <td class="transfer-notes-cell">${esc(transfer.notes || '—')}</td>
+        <td class="finance-date-cell">${esc(transfer.entry_date || "—")}</td>
+      <td class="transfer-notes-cell">${esc(transfer.notes || '—')}</td>
         <td>
           <button
             type="button"
@@ -10666,7 +10676,10 @@ async function addTransfer(){
     return;
   }
 
+  const entryDate = $('transferEntryDate').value;
+  if(!entryDate){ showToast('حدد التاريخ'); return; }
   const payload = {
+    entry_date:entryDate,
     subscriber_name:name,
     zone:selectedZone,
     amount:amountNumber,
@@ -10689,6 +10702,7 @@ async function addTransfer(){
   $('transferName').value = '';
   $('transferAmount').value = '';
   $('transferNotes').value = '';
+  $('transferEntryDate').value = financeToday();
 
   renderTransfers();
 
@@ -10954,6 +10968,7 @@ function exportListToPdf(type){
       <td>${esc(cleanText(item.subscriber_name || item.name || ''))}</td>
       <td>${esc(normalizeZone(item.zone || ''))}</td>
       <td>${esc(formatDebtAmount(item.amount))}</td>
+      <td>${esc(item.entry_date || "—")}</td>
       <td>${esc(cleanText(item.notes || '—'))}</td>
     </tr>`).join('');
   const area = $('pdfPrintArea');
@@ -10974,8 +10989,8 @@ function exportListToPdf(type){
         ${!isDebt ? `<div class="pdf-stat"><span class="pdf-stat-label">الرصيد المتبقي</span><span class="pdf-stat-value">${formatDebtAmount(remainingBalance)} د.ع</span></div>` : ''}
       </div>
       <table>
-        <thead><tr><th>#</th><th>الاسم</th><th>المنطقة</th><th>${amountLabel} (دينار عراقي)</th><th>الملاحظات</th></tr></thead>
-        <tbody>${rowsHtml || '<tr><td colspan="5">لا توجد بيانات</td></tr>'}</tbody>
+        <thead><tr><th>#</th><th>الاسم</th><th>المنطقة</th><th>${amountLabel} (دينار عراقي)</th><th>التاريخ</th><th>الملاحظات</th></tr></thead>
+        <tbody>${rowsHtml || '<tr><td colspan="6">لا توجد بيانات</td></tr>'}</tbody>
       </table>
       <div class="pdf-total">إجمالي ${isDebt ? 'الديون' : 'مبالغ الترحيل'}: ${formatDebtAmount(total)} دينار عراقي</div>
       ${!isDebt ? `<div class="pdf-remaining">رصيد FTTH المتبقي: ${formatDebtAmount(remainingBalance)} دينار عراقي</div>` : ''}
@@ -14936,3 +14951,42 @@ q('omarOwnerSetup').addEventListener('click',async()=>{if(!owner()||configuring)
 @media (prefers-reduced-motion:reduce) { #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after { animation:none!important; } }
 }
 </style>
+
+<style id="finance-approved-v1">
+@media screen {
+#financeOverview{display:grid;gap:10px;margin-bottom:14px;direction:rtl;color:#fff;}
+#financeOverview .finance-banner{background:linear-gradient(125deg,#402078,#9146df);border:2px solid #e7caff;border-radius:20px;padding:18px 12px;text-align:center;font-size:clamp(18px,5vw,26px);font-weight:900;box-shadow:inset 0 0 12px #ffffff70,0 5px 15px #7944b840;}
+#financeOverview small{display:block;font-size:12px;font-weight:500;margin-top:5px;color:white;}
+#financeOverview .finance-metrics,#financeOverview .finance-nav{display:flex;gap:7px;}
+#financeOverview .finance-metrics>div{flex:1;min-width:0;background:linear-gradient(145deg,#26a9b8,#00677e);border:2px solid #c2f9ff;border-radius:16px;padding:12px 4px;text-align:center;font-size:12px;font-weight:800;box-shadow:inset 0 0 9px #ffffff60;}
+#financeOverview #financeDebtMetric{background:linear-gradient(145deg,#a66bf0,#5922a5);border-color:#ecd8ff;}
+#financeOverview strong{display:block;font-size:clamp(13px,3.8vw,22px);margin-top:6px;overflow-wrap:anywhere;}
+#financeOverview .finance-nav button{flex:1;border-radius:14px;background:linear-gradient(145deg,#a66bf0,#5922a5);color:white;border:1px solid #ead6ff;padding:10px;font-weight:800;}
+#financeOverview .finance-nav button:last-child{background:linear-gradient(145deg,#26a9b8,#00677e);}
+#financeOverview [hidden]{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .card-title{background:linear-gradient(130deg,#884bd1,#50218f)!important;border-radius:18px!important;padding:14px!important;color:white!important;box-shadow:inset 0 0 10px #ffffff55!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .card-title :is(h3,.debt-search-subtitle,.transfer-subtitle){color:white!important;text-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .card-title :is(h3){font-size:21px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .debt-add-btn{background:linear-gradient(130deg,#884bd1,#50218f)!important;color:white!important;min-height:44px!important;border-radius:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .debt-table th{background:#f0e5ff!important;color:#50218f!important;font-size:12px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .debt-table td{background:#faf9ff!important;color:#20213c!important;font-size:12px!important;padding:7px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .debt-table-wrap{overflow-x:auto!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .finance-date input{min-height:42px!important;width:100%!important;color:#20213c!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #teamDebtsPanel .finance-date-cell{white-space:nowrap;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .card-title{background:linear-gradient(130deg,#1aa8b7,#00677e)!important;border-radius:18px!important;padding:14px!important;color:white!important;box-shadow:inset 0 0 10px #ffffff55!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .card-title :is(h3,.debt-search-subtitle,.transfer-subtitle){color:white!important;text-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .card-title :is(h3){font-size:21px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .transfer-add-btn{background:linear-gradient(130deg,#1aa8b7,#00677e)!important;color:white!important;min-height:44px!important;border-radius:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .transfer-table th{background:#dff8fa!important;color:#00677e!important;font-size:12px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .transfer-table td{background:#faf9ff!important;color:#20213c!important;font-size:12px!important;padding:7px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .transfer-table-wrap{overflow-x:auto!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .finance-date input{min-height:42px!important;width:100%!important;color:#20213c!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtTransfersSection .finance-date-cell{white-space:nowrap;}
+}</style>
+<script id="finance-approved-js">
+function financeToday(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()); const v=k=>parts.find(p=>p.type===k).value; return `${v('year')}-${v('month')}-${v('day')}`;}
+(()=>{const by=id=>document.getElementById(id); for(const id of ['debtEntryDate','transferEntryDate'])by(id).value=financeToday();
+const d=by('teamDebtsPanel'),t=by('debtTransfersSection');
+function update(){const a=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_debts),b=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_transfers);by('financeOverview').hidden=!(a||b);for(const id of ['financeDebtMetric','financeDebtJump'])by(id).hidden=!a;for(const id of ['financeTransferMetric','financeTransferJump'])by(id).hidden=!b;by('financeRecords').querySelector('strong').textContent=(a?debts.length:0)+(b?transfers.length:0);by('financeDebtMetric').querySelector('strong').textContent=a?formatDebtAmount(debts.reduce((n,r)=>n+Number(r.amount||0),0)):'';by('financeTransferMetric').querySelector('strong').textContent=b?formatDebtAmount(transfers.reduce((n,r)=>n+Number(r.amount||0),0)):'';}
+by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollIntoView({behavior:'smooth',block:'start'});};by('financeTransferJump').onclick=()=>{if(!by('financeTransferJump').hidden)t.scrollIntoView({behavior:'smooth',block:'start'});};const ob=new MutationObserver(update);for(const id of ['debtsCount','transfersCount','debtsTotal','transfersTotal'])ob.observe(by(id),{childList:true,subtree:true,characterData:true});for(const el of [d,t,by('app')])ob.observe(el,{attributes:true,attributeFilter:['class','hidden']});update();})();
+</script>
