@@ -14888,3 +14888,48 @@ q('omarOwnerSetup').addEventListener('click',async()=>{if(!owner()||configuring)
   renderZonesView();renderFinance();
 })();
 </script>
+
+<!-- OMAR FTTH: animated home card rims, visual-only override -->
+<style id="omar-home-neon-rim-v1">
+@property --omar-rim-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes omarHomeRimOrbit { to { --omar-rim-angle: 360deg; } }
+@media screen {
+#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance) {
+  border-radius:22px!important;
+  border-color:#c7e8ff!important;
+  box-shadow:inset 0 0 5px #fff, 0 3px 9px #6157c63b,0 0 6px #49aaff36!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after {
+  content:""!important; position:absolute!important; inset:0!important;
+  border-radius:inherit!important; border:2px solid #80b8f4!important;
+  box-sizing:border-box!important; padding:0!important;
+  background:none!important; pointer-events:none!important; z-index:5!important;
+}
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after {
+    border:0!important; padding:4px!important;
+    background:conic-gradient(from var(--omar-rim-angle,0deg), #bdf8ff 0deg,#17bfff 42deg,#236cff 90deg,#8857f7 140deg,#d897ff 190deg,#9e4df9 242deg,#416ef1 298deg,#bdf8ff 360deg)!important;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
+    -webkit-mask-composite:xor!important; mask-composite:exclude!important;
+    box-shadow:inset 0 0 2px #fff!important;
+    animation:omarHomeRimOrbit 6s linear infinite!important;
+  }
+}
+#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #dashboardActivationsCard .act-dash-icon::before {
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2365caff%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%230a64d6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23073e98%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23bb9aff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236533c7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22w%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c9e8ff%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2370ef82%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23079d38%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff47d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff9b09%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%229%22%20y%3D%2216%22%20width%3D%2272%22%20height%3D%2270%22%20rx%3D%2213%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2223%22%20width%3D%2260%22%20height%3D%2257%22%20rx%3D%229%22%20fill%3D%22url%28%23w%29%22%2F%3E%3Cpath%20d%3D%22M15%2037V31q0-10%209-10h42q9%200%209%2010v6Z%22%20fill%3D%22url%28%23p%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23344a79%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M28%2012v16M61%2012v16%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23eff9ff%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M27%2011v15M60%2011v15%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2379b6eb%22%3E%3Crect%20x%3D%2222%22%20y%3D%2243%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2260%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2260%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2258%22%20y%3D%2243%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M48%2036%2034%2056h12l-5%2020%2022-29H51l7-11Z%22%20fill%3D%22url%28%23y%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2274%22%20r%3D%2216%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22m69%2074%205%205%209-10%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")!important;
+  background-size:contain!important; background-repeat:no-repeat!important; background-position:center!important;
+  width:52px!important; height:52px!important; flex:0 0 52px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #dashboardActivationsCard .act-dash-icon {width:52px!important;height:52px!important;flex:0 0 52px!important;}
+@media (max-width:1000px) {
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard) {min-height:140px!important;padding:8px 6px!important;gap:3px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#omarHomeZone281,#omarHomeZone284) {min-height:126px!important;padding:8px 6px!important;gap:3px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring {width:88px!important;height:88px!important;max-width:100%!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring-center .stat-value {font-size:24px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#dashboardMapsCard,#dashboardAgentsCard) {min-height:100px!important;padding:8px 6px!important;gap:3px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance {min-height:86px!important;padding:8px 10px!important;}
+}
+@media (prefers-reduced-motion:reduce) { #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after { animation:none!important; } }
+}
+</style>
