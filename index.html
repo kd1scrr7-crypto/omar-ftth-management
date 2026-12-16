@@ -5486,6 +5486,23 @@ html body #loginPage .login-box{background:var(--omar-glass)!important;box-shado
 @media(max-width:380px){#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2{gap:8px!important;}#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(.stat-card,#dashboardActivationsCard,.omar-shortcut){padding:10px 4px!important;}}
 }
 </style>
+<style>
+@media print {
+ #pdfPrintArea .finance-print table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; overflow:visible !important; }
+ #pdfPrintArea .finance-print th, #pdfPrintArea .finance-print td { box-sizing:border-box !important; padding:4px 3px !important; height:auto !important; min-height:0 !important; font-size:9pt !important; line-height:1.35 !important; white-space:normal !important; word-break:normal !important; overflow-wrap:break-word !important; }
+ #pdfPrintArea .finance-print th:nth-child(1), #pdfPrintArea .finance-print td:nth-child(1) { width:5% !important; }
+ #pdfPrintArea .finance-print th:nth-child(2), #pdfPrintArea .finance-print td:nth-child(2) { width:28% !important; }
+ #pdfPrintArea .finance-print th:nth-child(3), #pdfPrintArea .finance-print td:nth-child(3) { width:17% !important; }
+ #pdfPrintArea .finance-print th:nth-child(4), #pdfPrintArea .finance-print td:nth-child(4) { width:17% !important; }
+ #pdfPrintArea .finance-print th:nth-child(5), #pdfPrintArea .finance-print td:nth-child(5) { width:15% !important; }
+ #pdfPrintArea .finance-print th:nth-child(6), #pdfPrintArea .finance-print td:nth-child(6) { width:18% !important; }
+ #pdfPrintArea .finance-print td[colspan="6"] { width:100% !important; }
+ #pdfPrintArea .finance-print .pdf-head { padding:10px 12px !important; margin-bottom:8px !important; }
+ #pdfPrintArea .finance-print .pdf-summary { margin-bottom:8px !important; }
+ #pdfPrintArea .finance-print .pdf-stat { padding:6px 8px !important; }
+ #pdfPrintArea .finance-print .pdf-total { padding:7px 9px !important; }
+}
+</style>
 </head>
 
 <body>
@@ -10976,7 +10993,7 @@ function exportListToPdf(type){
     ? 'style="--pdf-accent:#dc2626;--pdf-dark:#7f1d1d;--pdf-soft:#fff1f2;--pdf-soft-border:#fecaca;--pdf-row:#fff7f7"'
     : 'style="--pdf-accent:#16a34a;--pdf-dark:#14532d;--pdf-soft:#f0fdf4;--pdf-soft-border:#bbf7d0;--pdf-row:#f5fff8"';
   area.innerHTML = `
-    <div class="pdf-report" ${pdfTheme}>
+    <div class="pdf-report finance-print" ${pdfTheme}>
       <div class="pdf-head">
         <div class="pdf-brand">OMAR FTTH · SUBSCRIBER MANAGEMENT</div>
         <h1>${title}</h1>
