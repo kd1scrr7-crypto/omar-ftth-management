@@ -14895,24 +14895,27 @@ q('omarOwnerSetup').addEventListener('click',async()=>{if(!owner()||configuring)
 @keyframes omarHomeRimOrbit { to { --omar-rim-angle: 360deg; } }
 @media screen {
 #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance) {
-  border-radius:22px!important;
-  border-color:#c7e8ff!important;
+  position:relative!important; isolation:isolate!important;
+  border-radius:22px!important; border-color:#c7e8ff!important;
   box-shadow:inset 0 0 5px #fff, 0 3px 9px #6157c63b,0 0 6px #49aaff36!important;
 }
 #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after {
-  content:""!important; position:absolute!important; inset:0!important;
-  border-radius:inherit!important; border:2px solid #80b8f4!important;
-  box-sizing:border-box!important; padding:0!important;
-  background:none!important; pointer-events:none!important; z-index:5!important;
+  all:initial!important;
+  content:""!important; display:block!important; position:absolute!important;
+  inset:0!important; width:auto!important; height:auto!important;
+  min-width:0!important; min-height:0!important; max-width:none!important; max-height:none!important;
+  margin:0!important; transform:none!important; translate:none!important; scale:none!important;
+  box-sizing:border-box!important; border-radius:inherit!important;
+  border:2px solid #80b8f4!important; padding:0!important;
+  pointer-events:none!important; z-index:5!important;
 }
 @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
   #app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after {
-    border:0!important; padding:4px!important;
+    border:0!important; padding:3px!important;
     background:conic-gradient(from var(--omar-rim-angle,0deg), #bdf8ff 0deg,#17bfff 42deg,#236cff 90deg,#8857f7 140deg,#d897ff 190deg,#9e4df9 242deg,#416ef1 298deg,#bdf8ff 360deg)!important;
     -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
     mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
     -webkit-mask-composite:xor!important; mask-composite:exclude!important;
-    box-shadow:inset 0 0 2px #fff!important;
     animation:omarHomeRimOrbit 6s linear infinite!important;
   }
 }
