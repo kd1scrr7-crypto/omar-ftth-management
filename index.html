@@ -14803,3 +14803,88 @@ q('omarOwnerSetup').addEventListener('click',async()=>{if(!owner()||configuring)
 <script id="omar-total-ring-js">
 (()=>{const n=document.getElementById('totalSubscribers'),arc=document.getElementById('omarTotalArc'),note=document.getElementById('omarTotalRatio');function refresh(){const total=Number(n.textContent),capacity=getTotalCapacity();const pct=capacity>0?100*total/capacity:0;arc.setAttribute('stroke-dasharray',`${Math.max(0,Math.min(100,pct))} 100`);note.textContent=`إشغال الشبكة ${Math.round(pct)}%`; }new MutationObserver(refresh).observe(n,{childList:true,characterData:true,subtree:true});refresh();})();
 </script>
+
+<!-- OMAR FTTH: approved home dashboard visual layer; original code preserved -->
+<style id="omar-home-approved-css">
+
+@media screen {
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(.fat-count-stat-card,#dashboardDebtsCard,#omarTransfersShortcut,#omarUsedPorts,#omarFreePorts,#omarActivationShortcut,.team-hidden,[hidden]){display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection > .card:has(> #dashboardZones){display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,.omar-home-zone,#dashboardMapsCard,#dashboardAgentsCard){grid-column:span 1!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #totalSubscribersCard{order:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #dashboardActivationsCard{order:1!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeZone281{order:2!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeZone284{order:3!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #dashboardMapsCard{order:4!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #dashboardAgentsCard{order:5!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance{order:6!important;grid-column:1/-1!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone{min-height:142px!important;gap:4px!important;padding:8px 4px!important;cursor:pointer!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone .stat-label{font-size:clamp(12px,3.5vw,16px)!important;direction:ltr;white-space:nowrap!important;line-height:1.15!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone .stat-label::before{display:none!important;content:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone .omar-ring{width:108px;height:108px;max-width:100%;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone .omar-ring-center .stat-value{font-size:26px!important;line-height:1.1!important;margin:0!important;color:#17232e!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > .omar-home-zone .omar-ring-center small{color:#233b59!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeZone281 .omar-ring{--ring:#079fea;--track:#d8e7f4;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeZone284 .omar-ring{--ring:#8543ed;--track:#e6def6;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance{min-height:94px!important;padding:10px 12px!important;flex-direction:row!important;direction:ltr!important;gap:14px!important;justify-content:center!important;cursor:pointer!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .omar-finance-art{width:76px!important;height:62px!important;flex:0 0 76px!important;filter:drop-shadow(0 2px 2px #264c7433);}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .omar-finance-copy{display:flex;direction:rtl;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .stat-label{font-size:15px!important;line-height:1.3!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .stat-label::before{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .stat-note{font-size:11px!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .omar-finance-count{font-size:19px!important;line-height:1.1!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance .omar-finance-count[hidden]{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(.omar-home-zone,#omarHomeFinance):focus-visible{outline:2px solid #0874cf!important;outline-offset:2px;}
+@media (min-width:1001px){
+ #app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+ #app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,.omar-home-zone){min-height:158px!important;}
+ #app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(#dashboardMapsCard,#dashboardAgentsCard){grid-column:span 1!important;}
+ #app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > #omarHomeFinance{grid-column:span 2!important;}
+}
+}
+</style>
+<script id="omar-home-approved-js">
+
+(()=>{
+  'use strict';
+  const by=id=>document.getElementById(id);
+  const home=by('dashboardSection'),grid=home?.querySelector('.dashboard-stats-v2');
+  const summary=by('dashboardZones'),debt=by('dashboardDebtsCard'),transfer=by('omarTransfersShortcut');
+  if(!grid||!summary||!debt||!transfer||by('omarHomeFinance'))return;
+  // Existing dashboard elements stay mounted for the original counters and permissions.
+  const zoneCards=[['FNS0281-3','omarHomeZone281'],['FNS0284-3','omarHomeZone284']].map(([zone,id])=>{
+    const card=document.createElement('button');card.type='button';card.id=id;card.className='stat-card omar-home-zone';
+    card.innerHTML=`<span class="stat-label">${zone}</span><div class="omar-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="omar-track" cx="60" cy="60" r="49"/><circle class="omar-arc" cx="60" cy="60" r="49" pathLength="100" stroke-dasharray="0 100"/></svg><div class="omar-ring-center"><span class="stat-value" aria-live="polite">—</span><small>مشترك</small></div></div>`;
+    card.addEventListener('click',()=>{if(teamSectionAllowed('fatsSection'))selectZone(zone);});
+    grid.append(card);return {zone,card,count:card.querySelector('.stat-value'),arc:card.querySelector('.omar-arc')};
+  });
+  const finance=document.createElement('button');finance.type='button';finance.id='omarHomeFinance';finance.className='stat-card';finance.hidden=true;
+  finance.innerHTML=`<svg class="omar-finance-art" viewBox="0 0 100 80" aria-hidden="true"><defs><linearGradient id="ohCoin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e6d9ff"/><stop offset=".34" stop-color="#9b65e9"/><stop offset=".72" stop-color="#5021a5"/><stop offset="1" stop-color="#ad78ff"/></linearGradient><linearGradient id="ohTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8d6ff"/><stop offset=".55" stop-color="#9251df"/><stop offset="1" stop-color="#5822b8"/></linearGradient><linearGradient id="ohGreen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#99ffb5"/><stop offset="1" stop-color="#06a84e"/></linearGradient><linearGradient id="ohBlue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9ff4ff"/><stop offset="1" stop-color="#008bd8"/></linearGradient></defs><g stroke="#f2eaff" stroke-width="1.6"><path d="M8 49v14c0 8 13 14 28 14s28-6 28-14V49Z" fill="url(#ohCoin)"/><ellipse cx="36" cy="49" rx="28" ry="12" fill="url(#ohTop)"/><path d="M8 30v14c0 8 13 14 28 14s28-6 28-14V30Z" fill="url(#ohCoin)"/><ellipse cx="36" cy="30" rx="28" ry="12" fill="url(#ohTop)"/></g><path d="M51 16h26V5l21 19-21 19V32H51Z" fill="url(#ohGreen)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M96 48H74v-11L52 56l22 19V64h22Z" fill="url(#ohBlue)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="omar-finance-copy"><span class="stat-label">الديون والترحيلات</span><span class="stat-value omar-finance-count" hidden></span><span class="stat-note">عرض التفاصيل</span></span>`;
+  grid.append(finance);
+  const count=finance.querySelector('.omar-finance-count');
+  const access=()=>({debt:!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_debts),transfer:!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_transfers)});
+  function renderFinance(){
+    const a=access();finance.hidden=!(a.debt||a.transfer);
+    count.hidden=!a.debt;
+    count.textContent=a.debt?`${by('dashboardDebtsCount').textContent} ديون`:'';
+  }
+  finance.addEventListener('click',()=>{const a=access();if(a.debt)debt.click();else if(a.transfer)transfer.click();});
+  function renderZonesView(){
+    for(const item of zoneCards){
+      const n=rows.filter(r=>normalizeZone(r.zone)===item.zone).length;
+      const cap=getZoneCapacity(item.zone);
+      const pct=cap>0?Math.max(0,Math.min(100,n*100/cap)):0;
+      item.count.textContent=String(n);
+      item.arc.setAttribute('stroke-dasharray',`${pct} 100`);
+      item.card.setAttribute('aria-label',`${item.zone}، ${n} مشترك، عرض المنطقة`);
+    }
+  }
+  new MutationObserver(renderZonesView).observe(summary,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(renderZonesView).observe(by('totalSubscribers'),{childList:true,subtree:true,characterData:true});
+  const observer=new MutationObserver(renderFinance);
+  for(const el of [debt,transfer,by('teamDebtsPanel'),by('debtTransfersSection'),by('app')])if(el)observer.observe(el,{attributes:true,attributeFilter:['class','hidden']});
+  observer.observe(by('dashboardDebtsCount'),{childList:true,characterData:true,subtree:true});
+  renderZonesView();renderFinance();
+})();
+</script>
