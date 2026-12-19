@@ -13135,7 +13135,8 @@ kbd{border:1px solid #ccd9e8;border-bottom-width:2px;background:#f5f8fc;border-r
       if(x.type==='fat') return `<div class="global-result"><div class="global-result-main"><div class="global-result-name">FAT${x.fat}</div><div class="global-result-meta">${esc(x.zone)} · ${x.count} مشترك</div></div><button class="global-result-btn" type="button" data-global-fat="${x.fat}" data-global-zone="${esc(x.zone)}">فتح FAT</button></div>`;
       const r=x.row; const id=esc(r.id); const fat=normalizeFat(r.fat_number); const zoneValue=normalizeZone(r.zone); const z=esc(zoneValue);
       const canOpen=fat && isValidZone(zoneValue) && fat<=getMaxFatForZone(zoneValue);
-      return `<div class="global-result global-subscriber-result"><div class="global-subscriber-head"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div><div class="global-result-meta">${z||'منطقة غير محددة'} · ${fat?'FAT'+fat:'بدون FAT'}</div><div class="global-result-meta">رقم الهاتف: <bdi dir="ltr">${esc(cleanText(r.phone||r.phone_number)||'غير متوفر')}</bdi></div><div class="global-result-meta">الوكيل: ${esc(cleanText(r.agent_name)||'غير محدد')}</div></div>${canOpen?`<button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat}">فتح FAT</button>`:''}</div></div>`;
+      const canRenew=r.id!=null && canEditDashboard() && teamSectionAllowed('activationsSection');
+      return `<div class="global-result global-subscriber-result"><div class="global-subscriber-head"><div class="global-result-main"><div class="global-result-name">${esc(r.subscriber_name||r.name||'بدون اسم')}</div><div class="global-result-meta">${z||'منطقة غير محددة'} · ${fat?'FAT'+fat:'بدون FAT'}</div><div class="global-result-meta">رقم الهاتف: <bdi dir="ltr">${esc(cleanText(r.phone||r.phone_number)||'غير متوفر')}</bdi></div><div class="global-result-meta">الوكيل: ${esc(cleanText(r.agent_name)||'غير محدد')}</div></div><div class="global-subscriber-actions">${canOpen?`<button class="global-result-btn" type="button" data-global-subscriber="${id}" data-global-zone="${z}" data-global-fat="${fat}">فتح FAT</button>`:''}${canRenew?`<button class="global-result-btn global-renew-btn" type="button" data-global-renew="${id}">تجديد</button>`:''}</div></div></div>`;
     }).join('');
   }
   qs('globalSearchBtn')?.addEventListener('click',runGlobalSearch);
@@ -15066,6 +15067,12 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
 </style>
 
 <style id="omar-voice-style">
+#app#app #dashboardSection .global-subscriber-actions{display:flex;flex:0 0 auto;gap:6px;align-items:center;justify-content:flex-end;max-width:100%;flex-wrap:wrap;}
+#app#app #dashboardSection .global-subscriber-actions:empty{display:none;}
+#app#app#app#app#app#app #dashboardSection .global-subscriber-actions .global-renew-btn{background:linear-gradient(145deg,#50b985,#168052 55%,#10663e)!important;color:#fff!important;border:2px solid #fff!important;min-height:36px;padding:7px 12px!important;white-space:nowrap;}
+#app#app #dashboardSection .global-subscriber-actions .global-result-btn{width:auto;min-height:36px;}
+@media(max-width:700px){#app#app #dashboardSection .global-subscriber-actions{flex-direction:column;align-items:stretch;justify-content:center;gap:5px;}#app#app #dashboardSection .global-subscriber-actions .global-result-btn{width:100%;}}
+
 #app #dashboardSection #omarVoiceMic{flex:0 0 39px!important;width:39px!important;height:43px!important;min-height:43px!important;min-width:39px!important;margin:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid #eee5ff!important;border-radius:15px!important;background:linear-gradient(145deg,#f7f2ff,#c9b5f1)!important;color:#59319c!important;box-shadow:inset 0 1px 2px white,0 3px 8px #59319c25!important;cursor:pointer;}
 #app #dashboardSection #omarVoiceMic[aria-pressed="true"]{background:linear-gradient(145deg,#a889e8,#7149b3)!important;color:white!important;}
 #omarVoiceMic svg{width:23px!important;height:23px!important;stroke:currentColor!important}
@@ -15214,6 +15221,17 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   if(!window.isSecureContext){s.wants=false;message('يحتاج الميكروفون إلى فتح البرنامج برابط HTTPS آمن.','error');return;}
   armIdle(s);startRecognition(s);
  }
+ // Typed search renewal uses the exact selected subscriber and the existing voice activation form.
+ function openSearchRenewal(id){
+  if(!canAdd()||session?.saving)return;
+  const matches=(Array.isArray(rows)?rows:[]).filter(r=>r.id!=null&&String(r.id)===String(id));
+  if(matches.length!==1)return;
+  stop();primeAudio();panel.hidden=false;
+  const s={profile:teamProfile,selected:null,candidates:[],saving:false,wants:false,manual:true,lang:'ar-IQ',emptyRuns:0};session=s;
+  save.textContent='تفعيل';resume.textContent='متابعة الاستماع';
+  choose(s,matches[0]);
+  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
  function startRecognition(s){
   if(!active(s)||!s.wants||s.saving||rec)return;
   try{
@@ -15233,7 +15251,8 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   details.textContent=[String(row.zone||'')+' · FAT '+String(row.fat_number||'—'),'رقم الهاتف: '+(phone(row)||'غير متوفر'),'الوكيل: '+(row.agent_name||'غير محدد')].join('\n');
   amount.value='35000';amount.disabled=false;save.disabled=false;resetDates();
   const perm=canAdd();amountLabel.hidden=!perm;amount.hidden=!perm;save.hidden=!perm;
-  message(perm?'تم العثور على المشترك. قل «تفعيل» بعد مراجعة المبلغ والاسم.':'تم العثور على المشترك. صلاحيتك تسمح بالبحث فقط.','good');
+  if(s.manual)note.hidden=true;
+  message(perm?(s.manual?'راجع اسم المشترك والمبلغ ثم اضغط «تفعيل».':'تم العثور على المشترك. قل «تفعيل» بعد مراجعة المبلغ والاسم.'):'تم العثور على المشترك. صلاحيتك تسمح بالبحث فقط.','good');
   cue();
  }
  function find(s,text){
@@ -15265,7 +15284,7 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
  }
  async function confirmActivation(s){
   if(!active(s)||s.saving||!s.selected||!canAdd())return;
-  if(Date.now()<s.confirmAfter){message('راجع الاسم والمبلغ ثم قل «تفعيل» مرة أخرى.');return;}
+  if(Date.now()<s.confirmAfter){message(s.manual?'راجع الاسم والمبلغ ثم اضغط «تفعيل» مرة أخرى.':'راجع الاسم والمبلغ ثم قل «تفعيل» مرة أخرى.');return;}
   const raw=formatAmount(amount.value);if(!/^\d{1,10}$/.test(raw)||Number(raw)>1000000000){message('أدخل مبلغاً صحيحاً بالدينار العراقي قبل التفعيل.','error');return;}
   s.saving=true;save.disabled=true;amount.disabled=true;resume.hidden=true;abortRecognition();message('جارٍ التحقق من المشترك وحفظ التفعيل...');
   let response;try{response=await window.omarActivations.registerVoiceActivation(s.selected,raw,()=>active(s)&&s.saving);}catch(_){response={ok:false,message:'تعذّر تأكيد الحفظ. راجع سجل اليوم قبل المحاولة مجدداً.'};}
@@ -15273,7 +15292,7 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   s.saving=false;
   if(response.ok){s.wants=false;clearTimeout(idleTimer);message(response.message,'good');cue();const savedRow=s.selected;s.selected=null;amount.disabled=true;save.disabled=true;save.textContent='تم التفعيل';save.classList.add('ov-activated');presentSuccess(savedRow,raw,response.date);resume.hidden=true;return;}
   // Do not automatically retry a financial write with an uncertain result.
-  s.wants=false;clearTimeout(idleTimer);message(response.message,'error');save.disabled=true;amount.disabled=true;resume.hidden=false;resume.textContent='بحث صوتي جديد';
+  s.wants=false;clearTimeout(idleTimer);message(response.message,'error');save.disabled=true;amount.disabled=true;resume.hidden=!!s.manual;resume.textContent='بحث صوتي جديد';
  }
  function handle(s,raw){
   if(!active(s)||s.saving)return;
@@ -15288,6 +15307,11 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   if(change){if(!s.selected||!canAdd()){message('اختر مشتركاً أولاً.');return;}const n=parseAmount(change[1]);if(Number.isInteger(n)&&n>=0&&n<=1000000000){amount.value=String(n);s.confirmAfter=Date.now()+650;message('أصبح المبلغ '+n.toLocaleString('en-US')+' دينار. قل «تفعيل» للتأكيد.');}else message('لم يُفهم المبلغ. عدّله كتابةً قبل التفعيل.','error');return;}
   find(s,raw);
  }
+ $v('globalSearchResults')?.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-global-renew]');
+  if(!button)return;
+  openSearchRenewal(button.dataset.globalRenew);
+ });
  mic.addEventListener('click',()=>{if(session?.saving)return;if(session?.wants&&active(session)){stop();return;}save.textContent='تفعيل';resume.textContent='متابعة الاستماع';begin();});
  closeButton.addEventListener('click',()=>{if(!session?.saving)stop();});
  resume.addEventListener('click',()=>{const s=session;if(!active(s))return;if(!s.selected||amount.disabled){save.textContent='تفعيل';resume.textContent='متابعة الاستماع';begin();return;}primeAudio();s.wants=true;s.emptyRuns=0;armIdle(s);startRecognition(s);});
