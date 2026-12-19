@@ -14035,12 +14035,14 @@ img,svg,video{max-width:100%}
  function voiceSubscriberFingerprint(r){
   return JSON.stringify([String(r?.id??''),String(r?.subscriber_name??'').trim(),normalizeZone(r?.zone),Number(normalizeFat(r?.fat_number)),Number(normalizeSlot(r?.slot_number)),phoneOf(r),String(r?.agent_name??'').trim()]);
  }
- async function registerVoiceActivation(expected,amount,stillConfirmed){
+ async function registerVoiceActivation(expected,amount,stillConfirmed,renewalNote=''){
   const fail=message=>({ok:false,message});
   if(!allowed())return fail('لا توجد صلاحية لإضافة تفعيلات اليوم.');
   if(busy)return fail('توجد عملية تفعيل أخرى قيد التنفيذ. حاول لاحقاً.');
   const raw=digits(amount).replace(/[,٬\s]/g,'');
   if(!/^\d{1,10}$/.test(raw)||Number(raw)<0||Number(raw)>1000000000)return fail('أدخل مبلغاً صحيحاً بالدينار العراقي.');
+  const notes=String(renewalNote??'').trim();
+  if(notes&&(notes.length>500||Number(raw)!==35000))return fail('التجديد مع ملاحظة يجب أن يكون بقيمة 35,000 د.ع وبملاحظة لا تتجاوز 500 حرف.');
   if(!expected?.id||typeof stillConfirmed!=='function'||!stillConfirmed())return fail('اختر المشترك وأكد التفعيل أولاً.');
   const date=day(),profile=teamProfile;
   const canProceed=()=>profile===teamProfile&&allowed()&&day()===date&&stillConfirmed();
@@ -14057,13 +14059,34 @@ img,svg,video{max-width:100%}
    if(!canProceed())return fail('انتهت جلسة التأكيد. لم يُحفظ التفعيل.');
    const payload={subscriber_id:String(current.id),subscriber_name:String(current.subscriber_name),zone:String(current.zone),phone:digits(phoneOf(current)).trim(),paid_amount:Number(raw),activation_date:date,notes:''};
    attemptingInsert=true;
-   const response=await db.from(table).insert(payload).select('id').single();
-   if(response.error)throw response.error;
+   let response;
+   if(notes){
+    const snapshot=Object.fromEntries(['subscriber_name','zone','fat_number','slot_number','phone','phone_number','agent_name'].map(k=>[k,current[k]??null]));
+    response=await db.rpc('omar_renew_with_debt_v1',{p_subscriber_id:String(current.id),p_expected:snapshot,p_notes:notes,p_day:date});
+    if(response.error)throw response.error;
+    if(response.data?.ok!==true||response.data?.debt_added!==true||response.data?.date!==date)throw Error('OMAR_RENEW_UNCERTAIN');
+   }else{
+    response=await db.from(table).insert(payload).select('id').single();
+    if(response.error)throw response.error;
+   }
    if(profile===teamProfile){refreshToday().catch(()=>{});if(!$a('activationsSection').classList.contains('hidden')&&$a('activationFilterDate').value===date)reload().catch(()=>{});}
-   return {ok:true,message:'تم تسجيل المشترك في تفعيلات اليوم.',date};
+   if(notes&&profile===teamProfile){
+    // No local-data migration; refresh the debt and activation counters from Supabase.
+    loadDebts({migrateLocal:false}).catch(()=>{});
+    logActivity('إضافة دين',String(current.subscriber_name)+' — 35,000 د.ع — '+notes).catch(()=>{});
+   }
+   return {ok:true,message:notes?'تم تسجيل المشترك في الديون وتفعيلات اليوم.':'تم تسجيل المشترك في تفعيلات اليوم.',date,debtAdded:!!notes};
   }catch(e){
-   if(e?.code==='23505'||String(e?.message).includes('OMAR_ALREADY_ARCHIVED')||['42P01','PGRST205','42501','42703','PGRST204'].includes(e?.code))return fail(errorText(e));
-   return fail(attemptingInsert?'لم يصل تأكيد الحفظ. راجع تفعيلات اليوم قبل المحاولة مجدداً.':errorText(e));
+   const reason=String(e?.message||'');
+   if(notes){
+    if(e?.code==='PGRST202'||e?.code==='42883')return fail('خيار الملاحظات يحتاج تنفيذ ملف SQL الخاص بالتجديد أولاً. لم يتم حفظ سجل.');
+    if(reason.includes('OMAR_RENEW_EXISTING_DEBT'))return fail('يوجد دين مسجل لهذا المشترك اليوم. راجعه قبل التجديد؛ لم يتم إضافة تفعيل أو دين مكرر.');
+    if(reason.includes('OMAR_RENEW_ALREADY_ACTIVATED'))return fail('هذا المشترك مفعّل اليوم مسبقاً. لم يتم إضافة سجل آخر.');
+    if(reason.includes('OMAR_RENEW_CHANGED')||reason.includes('OMAR_RENEW_INVALID'))return fail('تغيرت البيانات أو تاريخ اليوم. أعد البحث والمراجعة قبل التأكيد.');
+    if(e?.code==='42501')return fail('لا توجد صلاحية للحفظ في الديون والتفعيلات. لم يتم إضافة سجل.');
+   }
+   if(e?.code==='23505'||reason.includes('OMAR_ALREADY_ARCHIVED')||['42P01','PGRST205','42501','42703','PGRST204'].includes(e?.code))return fail(errorText(e));
+   return fail(attemptingInsert?(notes?'لم يصل تأكيد الحفظ. راجع الديون وتفعيلات اليوم قبل المحاولة مجدداً.':'لم يصل تأكيد الحفظ. راجع تفعيلات اليوم قبل المحاولة مجدداً.'):errorText(e));
   }finally{if(profile===teamProfile)setBusy(false);}
  }
 
@@ -15067,6 +15090,13 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
 </style>
 
 <style id="omar-voice-style">
+#app #dashboardSection #omarVoicePanel .ov-renew-note{display:grid;gap:6px;margin:8px 0 10px;}
+#app #dashboardSection #omarVoicePanel .ov-renew-note label{font-weight:800;color:#34264a;}
+#app #dashboardSection #omarVoicePanel #omarRenewNotes{width:100%;box-sizing:border-box;resize:vertical;min-height:65px;padding:10px;border:1px solid #cbb6ef!important;border-radius:12px;background:#f9f6ff!important;color:#29213e!important;font:inherit;font-size:15px;outline:none;}
+#app #dashboardSection #omarVoicePanel .ov-debt-hint{font-size:12px;color:#905c13;background:#fff6df;border:1px solid #eed9a0;border-radius:9px;padding:6px 8px;}
+#app #dashboardSection #omarVoicePanel #omarVoiceAmount[readonly]{background:#edf8ef!important;color:#166b44!important;}
+#app #dashboardSection #omarVoicePanel .ov-success-note{padding:9px;border-radius:11px;background:#fff6df;color:#744d14;border:1px solid #f1e3bb;overflow-wrap:anywhere;font-size:13px;white-space:pre-wrap;}
+
 #app#app #dashboardSection .global-subscriber-actions{display:flex;flex:0 0 auto;gap:6px;align-items:center;justify-content:flex-end;max-width:100%;flex-wrap:wrap;}
 #app#app #dashboardSection .global-subscriber-actions:empty{display:none;}
 #app#app#app#app#app#app #dashboardSection .global-subscriber-actions .global-renew-btn{background:linear-gradient(145deg,#50b985,#168052 55%,#10663e)!important;color:#fff!important;border:2px solid #fff!important;min-height:36px;padding:7px 12px!important;white-space:nowrap;}
@@ -15155,7 +15185,13 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
  const amountLabel=make('label','ov-amount-label','المبلغ المدفوع بالدينار العراقي');amountLabel.htmlFor='omarVoiceAmount';
  const amount=make('input');amount.id='omarVoiceAmount';amount.type='text';amount.inputMode='numeric';amount.autocomplete='off';amount.value='35000';
  const save=make('button','ov-save','تفعيل');save.type='button';
- card.append(name,details,dates,amountLabel,amount,save);
+ const noteWrap=make('div','ov-renew-note');noteWrap.hidden=true;
+ const noteLabel=make('label',null,'الملاحظات (اختياري)');noteLabel.htmlFor='omarRenewNotes';
+ const renewNotes=make('textarea');renewNotes.id='omarRenewNotes';renewNotes.maxLength=500;renewNotes.rows=2;renewNotes.placeholder='اكتب الملاحظة هنا إن وجدت';
+ const debtHint=make('div','ov-debt-hint','عند كتابة ملاحظة، يسجّل البرنامج ديناً بقيمة 35,000 د.ع بالإضافة إلى تفعيل اليوم.');debtHint.hidden=true;
+ noteWrap.append(noteLabel,renewNotes,debtHint);
+ renewNotes.addEventListener('input',()=>{debtHint.hidden=!renewNotes.value.trim();});
+ card.append(name,details,dates,amountLabel,amount,noteWrap,save);
  const resume=make('button','ov-listen','متابعة الاستماع');resume.type='button';resume.hidden=true;
  const note=make('div','ov-note','قد يرسل المتصفح صوتك إلى خدمة التعرف الصوتي. يعمل البحث الكتابي كما كان.');
  const successView=make('div','ov-success-card');successView.hidden=true;successView.setAttribute('role','status');successView.setAttribute('aria-live','polite');
@@ -15187,18 +15223,18 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   startDate.dateTime=iso;endDate.dateTime=end.toISOString().slice(0,10);
   startDate.textContent=display(start);endDate.textContent=display(end);dates.hidden=false;
  }
- function presentSuccess(row,raw,iso){
+ function presentSuccess(row,raw,iso,notes='',manual=false){
   showActivationDates(iso);
   const header=make('div','ov-success-header');
   const tick=make('span','ov-success-tick','✓');tick.setAttribute('aria-hidden','true');
-  const heading=make('div','ov-success-heading');heading.append(make('strong',null,'تم التفعيل بنجاح'),make('small',null,'OMAR VOICE'));
+  const heading=make('div','ov-success-heading');heading.append(make('strong',null,manual?'تم تجديد الاشتراك بنجاح':'تم التفعيل بنجاح'),make('small',null,'OMAR VOICE'));
   header.append(tick,heading,make('span','ov-success-badge','مفعّل'));
   const displayName=make('div','ov-success-name',row.subscriber_name||'بدون اسم');
   const grid=make('div','ov-success-grid');
   const field=(label,value,ltr=false)=>{const tile=make('div','ov-success-field');const val=make('strong',null,value||'غير محدد');if(ltr)val.dir='ltr';tile.append(make('span',null,label),val);return tile;};
   grid.append(field('المنطقة',String(row.zone||''),true),field('FAT','FAT '+String(row.fat_number||'—'),true),field('رقم الهاتف',phone(row),true),field('الوكيل',String(row.agent_name||'')));
   const moneyBox=make('div','ov-success-money');const value=make('strong',null,Number(raw).toLocaleString('en-US')+' د.ع');
-  moneyBox.append(make('span',null,'المبلغ المدفوع'),value);
+  moneyBox.append(make('span',null,manual?'مبلغ التفعيل':'المبلغ المدفوع'),value);
   const children=[header,displayName,grid,moneyBox];
   if(!dates.hidden){
    const range=make('div','ov-success-range');
@@ -15206,12 +15242,13 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
    const arrow=make('span','ov-success-arrow','←');arrow.setAttribute('aria-hidden','true');
    range.append(dateTile('تاريخ التفعيل',startDate.textContent,startDate.dateTime),arrow,dateTile('الانتهاء المتوقع',endDate.textContent,endDate.dateTime));children.push(range);
   }
+  if(notes)children.push(make('div','ov-success-note','تم تسجيل دين بقيمة 35,000 د.ع في قسم الديون.\nالملاحظة: '+notes));
   children.push(make('div','ov-success-footer','✓ تم التفعيل لمدة 30 يوماً'));
   successView.replaceChildren(...children);
   status.hidden=true;heard.hidden=true;card.hidden=true;list.hidden=true;note.hidden=true;successView.hidden=false;
  }
- function resetSelection(s){s.selected=null;s.candidates=[];list.replaceChildren();list.hidden=true;card.hidden=true;amount.value='35000';resetDates();}
- function stop(clear=true){const s=session;if(s)s.wants=false;abortRecognition();clearTimeout(idleTimer);session=null;if(clear){panel.hidden=true;heard.hidden=true;heard.textContent='';list.replaceChildren();list.hidden=true;card.hidden=true;resume.hidden=true;amount.value='35000';resetDates();}}
+ function resetSelection(s){s.selected=null;s.candidates=[];list.replaceChildren();list.hidden=true;card.hidden=true;amount.value='35000';renewNotes.value='';debtHint.hidden=true;noteWrap.hidden=true;resetDates();}
+ function stop(clear=true){const s=session;if(s)s.wants=false;abortRecognition();clearTimeout(idleTimer);session=null;if(clear){panel.hidden=true;heard.hidden=true;heard.textContent='';list.replaceChildren();list.hidden=true;card.hidden=true;resume.hidden=true;amount.value='35000';renewNotes.value='';debtHint.hidden=true;noteWrap.hidden=true;resetDates();}}
  function begin(){
   if(!visible())return;
   stop();primeAudio();panel.hidden=false;
@@ -15251,6 +15288,9 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
   details.textContent=[String(row.zone||'')+' · FAT '+String(row.fat_number||'—'),'رقم الهاتف: '+(phone(row)||'غير متوفر'),'الوكيل: '+(row.agent_name||'غير محدد')].join('\n');
   amount.value='35000';amount.disabled=false;save.disabled=false;resetDates();
   const perm=canAdd();amountLabel.hidden=!perm;amount.hidden=!perm;save.hidden=!perm;
+  amount.readOnly=!!s.manual;
+  amountLabel.textContent=s.manual?'مبلغ التفعيل الثابت (د.ع)':'المبلغ المدفوع بالدينار العراقي';
+  renewNotes.value='';renewNotes.disabled=false;noteWrap.hidden=!(perm&&s.manual);debtHint.hidden=true;
   if(s.manual)note.hidden=true;
   message(perm?(s.manual?'راجع اسم المشترك والمبلغ ثم اضغط «تفعيل».':'تم العثور على المشترك. قل «تفعيل» بعد مراجعة المبلغ والاسم.'):'تم العثور على المشترك. صلاحيتك تسمح بالبحث فقط.','good');
   cue();
@@ -15285,12 +15325,12 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
  async function confirmActivation(s){
   if(!active(s)||s.saving||!s.selected||!canAdd())return;
   if(Date.now()<s.confirmAfter){message(s.manual?'راجع الاسم والمبلغ ثم اضغط «تفعيل» مرة أخرى.':'راجع الاسم والمبلغ ثم قل «تفعيل» مرة أخرى.');return;}
-  const raw=formatAmount(amount.value);if(!/^\d{1,10}$/.test(raw)||Number(raw)>1000000000){message('أدخل مبلغاً صحيحاً بالدينار العراقي قبل التفعيل.','error');return;}
-  s.saving=true;save.disabled=true;amount.disabled=true;resume.hidden=true;abortRecognition();message('جارٍ التحقق من المشترك وحفظ التفعيل...');
-  let response;try{response=await window.omarActivations.registerVoiceActivation(s.selected,raw,()=>active(s)&&s.saving);}catch(_){response={ok:false,message:'تعذّر تأكيد الحفظ. راجع سجل اليوم قبل المحاولة مجدداً.'};}
+  const raw=s.manual?'35000':formatAmount(amount.value);const notes=s.manual?renewNotes.value.trim():'';if(!/^\d{1,10}$/.test(raw)||Number(raw)>1000000000){message('أدخل مبلغاً صحيحاً بالدينار العراقي قبل التفعيل.','error');return;}
+  s.saving=true;save.disabled=true;amount.disabled=true;renewNotes.disabled=true;resume.hidden=true;abortRecognition();message(notes?'جارٍ حفظ التفعيل والدين معاً...':'جارٍ التحقق من المشترك وحفظ التفعيل...');
+  let response;try{response=await window.omarActivations.registerVoiceActivation(s.selected,raw,()=>active(s)&&s.saving,notes);}catch(_){response={ok:false,message:'تعذّر تأكيد الحفظ. راجع سجل اليوم قبل المحاولة مجدداً.'};}
   if(!active(s))return;
   s.saving=false;
-  if(response.ok){s.wants=false;clearTimeout(idleTimer);message(response.message,'good');cue();const savedRow=s.selected;s.selected=null;amount.disabled=true;save.disabled=true;save.textContent='تم التفعيل';save.classList.add('ov-activated');presentSuccess(savedRow,raw,response.date);resume.hidden=true;return;}
+  if(response.ok){s.wants=false;clearTimeout(idleTimer);message(response.message,'good');cue();const savedRow=s.selected;s.selected=null;amount.disabled=true;save.disabled=true;save.textContent='تم التفعيل';save.classList.add('ov-activated');presentSuccess(savedRow,raw,response.date,response.debtAdded?notes:'',!!s.manual);resume.hidden=true;return;}
   // Do not automatically retry a financial write with an uncertain result.
   s.wants=false;clearTimeout(idleTimer);message(response.message,'error');save.disabled=true;amount.disabled=true;resume.hidden=!!s.manual;resume.textContent='بحث صوتي جديد';
  }
