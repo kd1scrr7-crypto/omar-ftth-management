@@ -16330,4 +16330,181 @@ body {background-color:var(--tia-bg)!important;}
 }
 }
 
+
+/* Titanium contrast v4 — screen-only. No markup, event or data changes. */
+@media screen {
+  :root {
+    --tia-background:linear-gradient(145deg,#18222d,#35424e 48%,#18242e 76%,#303e4b);
+    --tia-panel:linear-gradient(150deg,#3e4b58,#273440 42%,#222e39 75%,#354451);
+    --tia-tile:linear-gradient(145deg,#3d4b58,#27333f 42%,#202c37 75%,#354351);
+    --tia-metal:linear-gradient(150deg,#526271,#354350 32%,#293642 75%,#465765);
+    --tia-border:#8293a4;
+    --tia-rim:inset 0 1px 1px #d9e7f02b,0 3px 9px #08111b50;
+    --tia-light-rim:inset 0 1px 1px #d9e7f025,0 2px 5px #08111b40;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app {
+    --ti-metal:var(--tia-metal)!important;
+    --ti-surface:var(--tia-tile)!important;
+    --ti-shadow:var(--tia-rim)!important;
+    background:var(--tia-background)!important;
+  }
+  html body:has(#app:not(.hidden)),html body:has(#loginPage:not(.hidden)) {
+    background:var(--tia-background)!important;
+    color:var(--tia-ink)!important;
+  }
+  /* Keep the coloured icon artwork intact; soften just the enclosing rims. */
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(.stat-card,.omar-shortcut,#dashboardActivationsCard) {
+    border-color:#8396a7!important;
+    box-shadow:var(--tia-rim)!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection .dashboard-stats-v2 > :is(.stat-card,.omar-shortcut,#dashboardActivationsCard)::after {
+    border-color:#b8cbd526!important;
+    box-shadow:none!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.global-search-box,#omarWallet,#omarBottomNav,#mobileMenuBtn,#refreshProgramBtn,#teamBell) {
+    border-color:#879bab!important;
+    box-shadow:var(--tia-rim)!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarBottomNav button[aria-current="page"] {
+    box-shadow:inset 0 1px 2px #b3d8f035,0 2px 5px #07142155!important;
+    border-color:#7cb9d9!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .app-header .brand-title {
+    color:#f3f7fc!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-shadow:0 1px 2px #101922!important;
+  }
+  /* Silver fields with dark type are readable even if iOS keeps its native
+     yellow autofill background. No autofill behaviour is disabled. */
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage .login-box {
+    border-color:#879bad!important;
+    box-shadow:var(--tia-rim),0 12px 28px #0b142271!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(.pearl-login-wordmark,.login-signature,.login-box h2) {
+    color:#f3f7fc!important;
+    -webkit-text-fill-color:#f3f7fc!important;
+    background:none!important;
+    text-shadow:0 1px 2px #14202b!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword) {
+    background:#e4ebf2!important;
+    color:#182737!important;
+    -webkit-text-fill-color:#182737!important;
+    caret-color:#182737!important;
+    color-scheme:light!important;
+    border-color:#a7b7c6!important;
+    box-shadow:inset 0 1px 3px #18273725!important;
+    text-shadow:none!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword)::placeholder {
+    color:#536579!important;
+    -webkit-text-fill-color:#536579!important;
+    opacity:1!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):-webkit-autofill,
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):-webkit-autofill:hover,
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):-webkit-autofill:focus,
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):-webkit-autofill:active {
+    -webkit-box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    color:#182737!important;
+    -webkit-text-fill-color:#182737!important;
+    caret-color:#182737!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):autofill {
+    box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    color:#182737!important;
+    -webkit-text-fill-color:#182737!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(.login-input-icon,.password-toggle) {
+    color:#344a60!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(.login-btn,#forgotOwnerPassword) {
+    box-shadow:var(--tia-rim)!important;
+    border-color:#879bad!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #loginPage#loginPage#loginPage#loginPage#loginPage#loginPage :is(#loginEmail,#loginPassword):focus-visible {
+    outline:2px solid #7ed1ff!important;
+    outline-offset:2px!important;
+  }
+  /* All ordinary autofilled fields: a pale neutral fill plus dark text. */
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(input,textarea):-webkit-autofill,
+  #ownerRecoveryDialog input:-webkit-autofill {
+    -webkit-box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    color:#182737!important;
+    -webkit-text-fill-color:#182737!important;
+    caret-color:#182737!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(input,textarea):autofill,
+  #ownerRecoveryDialog input:autofill {
+    box-shadow:0 0 0 1000px #e4ebf2 inset!important;
+    color:#182737!important;
+    -webkit-text-fill-color:#182737!important;
+    caret-color:#182737!important;
+  }
+  /* Voice name and details are direct strong/div nodes, not only spans. */
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-card,.ov-choice,.ov-heard,.ov-dates) {
+    background:#263542!important;
+    border-color:#758b9f!important;
+    box-shadow:var(--tia-light-rim)!important;
+    color:#f7faff!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-card > strong,.ov-details,.ov-choice > b,.ov-title,.ov-amount-label,.ov-renew-note label,.ov-date-row,.ov-date-row span,.ov-date-row time,.ov-heard,.ov-note) {
+    color:#f7faff!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-shadow:none!important;
+    opacity:1!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel .ov-details {
+    color:#e2ebf5!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-status,.ov-status span) {
+    color:#e3edf8!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-status.ov-good,.ov-expiry-row time) {color:#8ff3ab!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel .ov-status.ov-error {color:#ffadb6!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-debt-hint,.ov-success-note) {
+    background:#43381e!important;color:#ffe4a0!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-success-card,.ov-success-header,.ov-success-heading,.ov-success-heading strong,.ov-success-heading small,.ov-success-name,.ov-success-range,.ov-success-range span,.ov-success-range time,.ov-success-field,.ov-success-field strong,.ov-success-field span,.ov-success-money,.ov-success-money span,.ov-success-badge,.ov-success-footer) {
+    color:#f0fff4!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-shadow:none!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel .ov-success-money strong {
+    color:#8ff3ab!important;-webkit-text-fill-color:currentColor!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-close,.ov-save,.ov-listen) {
+    -webkit-text-fill-color:currentColor!important;
+    box-shadow:var(--tia-light-rim)!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults :is(.global-subscriber-field,.global-subscriber-field :where(span,strong,b,small,bdi),.global-result-name,.global-result-meta,.global-result-meta :where(span,b,strong,small,bdi),.global-subscriber-note,.global-search-empty) {
+    color:#f3f7fc!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-subscriber-field.is-up,
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-subscriber-field.is-up :where(span,strong,b,small,bdi) {color:#bafbd1!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-subscriber-field.is-down,
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-subscriber-field.is-down :where(span,strong,b,small,bdi) {color:#ffd9de!important;}
+  /* Internal section labels/values on explicitly dark surfaces, excluding icons,
+     controls, map tiles, progress graphics and semantic status badges. */
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.card-title,.details-title,.fat-summary-label,.fat-summary-value,.all-subscribers-title,.all-subscribers-subtitle,.all-subscriber-label,.all-subscriber-field,.all-subscriber-name,.slot-name,.slot-phone,.subscriber-agent,.zone-name,.zone-info,.zone-footer,.result-name,.result-info,.activity-user,.activity-time,.activity-details,.debt-name-cell,.transfer-name-cell,.monthly-label,.monthly-details,.monthly-stat-label,.monthly-totals,.act-notes,.act-hint,.debt-hint,.transfer-hint,.form-field label,.excel-box label) {
+    color:#f3f7fc!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.all-subscriber-field,.all-subscriber-name,.slot-name,.slot-phone,.subscriber-agent,.result-info,.activity-details,.debt-name-cell,.transfer-name-cell,.monthly-label,.monthly-details,.act-notes) :where(span,strong,bdi,b,small,em,time):not(:where(svg *,button *,[class*="icon"],[class*="icon"] *,[class*="badge"],[class*="badge"] *,.monthly-active,.monthly-inactive)) {
+    color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  }
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.monthly-active,.monthly-active :where(span,strong,b)) {color:#8ff3ab!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.monthly-inactive,.monthly-inactive :where(span,strong,b)) {color:#ffadb6!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.debt-amount-cell,.transfer-amount-cell,.debt-amount-cell :where(span,strong,b),.transfer-amount-cell :where(span,strong,b)) {color:#ffe077!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.act-money,.transfer-remaining-summary .summary-value) {color:#8ff3ab!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) .slot-card.used .slot-status {color:#8ff3ab!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) .slot-card.empty .slot-status {color:#d5e0ed!important;-webkit-text-fill-color:currentColor!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.fat-empty .fat-status-label,.fat-full .fat-status-label,.fat-partial .fat-status-label) {-webkit-text-fill-color:currentColor!important;}
+}
 </style>
