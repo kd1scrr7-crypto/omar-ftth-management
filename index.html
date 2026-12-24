@@ -16272,3 +16272,62 @@ body {background-color:var(--tia-bg)!important;}
 }
 
 </style>
+
+<style id="omar-titanium-readable-text-fix-v3">
+/* Contrast correction: preserve all prior code and designs; target actual text elements. */
+@media screen {
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-name,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-name :is(span,bdi,b,strong) {
+  color:#f7faff!important;
+  -webkit-text-fill-color:#f7faff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-meta,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-meta :is(span,bdi,b,strong,small,i,em) {
+  color:#f0f5fc!important;
+  -webkit-text-fill-color:#f0f5fc!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-meta {
+  font-weight:700!important;
+  border-bottom-color:#9aafc4!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #globalSearchResults .global-result-meta svg {
+  color:#98c7f1!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+
+/* Legacy pearl theme targets spans, divs and labels directly. A parent colour alone
+   cannot override those directly applied declarations. Let actual text descendants
+   inherit the Titanium colour of their surface, not the previous pearl colour. This
+   fallback is deliberately weaker than the explicit Titanium semantic colour rules.
+   The coloured icon elements and map graphics are excluded. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :where(.card,.zone-card,.slot-card,.fat-card,.global-result,.result-item,.all-subscriber-item,.excel-box,.details-header,.fat-summary-card,.act-record,.monthly-agent,.monthly-stats,.omar-archive-box,.omar-protection-box,.finance-overview,.debt-summary-head,.transfer-summary-head,.debt-bottom-summary,.transfer-bottom-summary,.transfer-remaining-summary,.transfer-balance-entry,.team-form)
+ :where(h1,h2,h3,h4,h5,p,label,small,strong,b,span,div,bdi,em,output,time,summary,legend):not(:where(svg,svg *,#zoneMapCanvas,#zoneMapCanvas *,img,.menu-icon,.menu-icon *,.empty-slot-icon,.empty-slot-icon *,.fat-visual-icon,.fat-visual-icon *,.fat-status-dot,.summary-icon,.summary-icon *,.remaining-icon,.remaining-icon *,.activity-icon,.activity-icon *,.activity-svg,.activity-svg *,.monthly-icon,.monthly-icon *,.ftth-line-icon,.ftth-line-icon *,.map-legend span,.omar-ring svg,.omar-ring svg *,.zone-progress,.zone-progress *,.fat-progress,.fat-progress *,.fat-details-progress,.fat-details-progress *,.ux-toast-icon,.ux-toast-icon *,.all-search-icon,.all-search-icon *)) {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;
+}
+/* The actual values inside subscriber detail rows must inherit the bright text
+   rather than receiving the generic old blue. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.all-subscriber-field,.slot-phone,.slot-name,.subscriber-agent,.result-info,.result-name,.global-result-meta,.global-result-name,.zone-name,.zone-info,.activity-user,.activity-time,.activity-details,.fat-summary-label,.fat-summary-value,.fat-count,.fat-empty-count,.fat-status-label,.summary-label,.summary-value,.debt-name-cell,.transfer-name-cell,.debt-amount-cell,.transfer-amount-cell,.monthly-agent,.monthly-totals,.month-label,.act-record,.act-summary,.act-notes,.act-money)
+ :is(bdi,b,strong,span,small,time,em):not(:where(svg *,button *,[class*="icon"],[class*="icon"] *,[class*="badge"],.fat-visual-ring span,.monthly-active,.monthly-inactive,.slot-status,.fat-status-label,.act-money,.summary-value,.debt-amount-cell,.transfer-amount-cell)) {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.all-subscriber-field,.slot-phone,.subscriber-agent,.fat-summary-value,.result-info,.result-name,.zone-info,.activity-user,.activity-time,.activity-details) {
+  color:#edf3fc!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app .section:not(#dashboardSection) :is(.monthly-active,.monthly-inactive,.slot-status,.fat-status-label,.act-money) {
+  -webkit-text-fill-color:currentColor!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #dashboardSection #omarVoicePanel :is(.ov-card,.ov-heard,.ov-dates,.ov-choice,.ov-success-card,.ov-success-field,.ov-success-money,.ov-success-range) :is(span,bdi,b,strong,small,label,time,em):not(:where(button *,svg *,[class*="icon"],[class*="icon"] *,.ov-success-arrow,.ov-success-tick)) {
+  -webkit-text-fill-color:currentColor!important;
+}
+}
+
+</style>
