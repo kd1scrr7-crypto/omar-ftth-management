@@ -15672,3 +15672,225 @@ by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollInto
  }
 }
 </style>
+
+<style id="omar-titanium-dashboard-v1">
+/* Titanium: home-screen appearance only. Existing DOM, handlers, counters, permissions,
+   requests and calculations are intentionally untouched. */
+@media screen {
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) {
+  --ti-white:#f5f8fc;
+  --ti-muted:#d6e0eb;
+  --ti-gold:#ffde3e;
+  --ti-green:#6eff24;
+  --ti-cyan:#0aebfa;
+  --ti-magenta:#e136ed;
+  --ti-metal:linear-gradient(155deg,#9daab8 0%,#48525f 8%,#222a33 24%,#19212a 55%,#35404b 80%,#68798a 96%,#b6c6d5 100%);
+  --ti-surface:
+    radial-gradient(ellipse at -8% -12%,#e8f4ffe0 0%,#8a9dad65 15%,transparent 37%),
+    radial-gradient(ellipse at 106% 115%,#e0f0ffcd 0%,#7c90a45e 18%,transparent 39%),
+    linear-gradient(151deg,#52606d 0%,#252e38 25%,#19222d 55%,#293540 79%,#708193 100%);
+  --ti-shadow:inset 0 1px 3px #f4faffd9,inset 0 0 0 2px #d4e4f244,inset 0 -3px 8px #b0c2d977,0 4px 12px #040a1270;
+  background:
+    linear-gradient(138deg,transparent 0 7%,#7d93a230 8%,#c9e7fcb0 10%,#f0f7ffca 10.4%,#8197a933 11.5%,transparent 14%),
+    linear-gradient(151deg,transparent 0 67%,#8299b02c 68%,#c0d9f18c 69%,#f3f9ffbd 69.5%,#657e9638 71%,transparent 74%),
+    radial-gradient(ellipse at 12% 63%,#62738780,transparent 33%),
+    radial-gradient(ellipse at 85% 35%,#4c617a70,transparent 42%),
+    linear-gradient(135deg,#10171f 0%,#323c48 45%,#101923 76%,#35424f 100%) !important;
+  background-attachment:fixed!important;
+  color:var(--ti-white)!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .main {background:transparent!important;box-shadow:none!important;border:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header {
+  background:linear-gradient(155deg,#101720f2 3%,#303c49fa 61%,#141c26f2 100%)!important;
+  border:0!important;border-bottom:1px solid #a6b7c956!important;
+  border-radius:0 0 18px 18px!important;box-shadow:0 3px 14px #101720aa!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-brand {gap:5px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .brand-mark {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .fiber-logo {filter:grayscale(.9) brightness(1.7) drop-shadow(0 1px 2px #070e17)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .brand-title {
+  color:#edf3f9!important;
+  font-weight:900!important;letter-spacing:1px!important;
+  text-shadow:0 1px 0 #fff9,0 2px 1px #8698a8,0 4px 6px #000!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .brand-title::after {
+  display:block!important;content:""!important;height:3px!important;width:78%!important;
+  margin:3px auto 0!important;transform:rotate(-2deg)!important;
+  background:linear-gradient(90deg,transparent,#ecd2a2 33%,#fff4d2 62%,transparent)!important;
+  box-shadow:0 1px 5px #ffce7860!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) :is(#mobileMenuBtn,#refreshProgramBtn,#teamBell):not([hidden]) {
+  background:var(--ti-metal)!important;color:var(--ti-white)!important;
+  border:1.5px solid #c4d4e4!important;border-radius:13px!important;
+  box-shadow:var(--ti-shadow)!important;text-shadow:0 1px 3px #000!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) :is(#refreshProgramBtn,#teamBell) svg {color:#f1f7ff!important;stroke:currentColor!important;filter:drop-shadow(0 2px 2px #070d14)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill {
+  background:transparent!important;box-shadow:none!important;border:0!important;color:#f5f8fc!important;
+  text-shadow:0 1px 2px #000!important;padding:2px 0!important;gap:4px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #headerServerText {color:#f5f8fc!important;font-weight:800!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill svg {display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill::before {
+  content:""!important;display:block!important;width:7px!important;height:7px!important;
+  flex:0 0 7px!important;border-radius:50%!important;background:#52ed49!important;box-shadow:0 0 6px #52ed4999!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill.busy::before {background:#ffc64f!important;box-shadow:0 0 6px #ffc64f88!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill.offline::before {background:#ff6464!important;box-shadow:0 0 6px #ff646488!important;}
+
+/* Narrow single-row balance; real balance and edit permissions remain the source of truth. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet:not([hidden]) {
+  color:var(--ti-white)!important;background:var(--ti-metal)!important;
+  border:1.5px solid #d3dfec!important;border-radius:999px!important;
+  box-shadow:var(--ti-shadow)!important;text-shadow:0 1px 2px #000!important;
+  width:clamp(250px,29vw,355px)!important;max-width:95%!important;
+  min-height:40px!important;height:40px!important;padding:3px 8px!important;gap:6px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet::before, #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet::after {display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet > svg:first-child {color:var(--ti-gold)!important;filter:drop-shadow(0 1px 2px #111)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletText {flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-width:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletLabel {font-size:clamp(10px,2.8vw,12px)!important;color:#f5f8fc!important;white-space:nowrap!important;line-height:1.2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletValue {font-size:clamp(13px,4vw,18px)!important;color:var(--ti-green)!important;white-space:nowrap!important;overflow-wrap:normal!important;font-weight:900!important;line-height:1.1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet[data-negative="true"]:not([hidden]) {border-color:#ff9b9d!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWallet[data-negative="true"] #omarWalletValue {color:#ff8f9a!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletEdit:not([hidden]) {
+  width:24px!important;height:24px!important;padding:5px!important;color:#fff!important;
+  background:var(--ti-metal)!important;border:1px solid #e1ebf4!important;
+  box-shadow:inset 0 1px 3px #e5f1ff88,0 2px 5px #10151caa!important;
+}
+
+/* Search retains its real buttons, input and results. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection {gap:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .global-search-card {order:-2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .global-search-box {
+  background:linear-gradient(160deg,#657481 0%,#242e39 22%,#202a35 70%,#3f4e5e 100%)!important;
+  border:1.5px solid #cbd9e8!important;border-radius:24px!important;
+  box-shadow:var(--ti-shadow)!important;gap:4px!important;padding:3px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #globalSearchInput {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  color:#fff!important;font-weight:700!important;
+  min-width:0!important;font-size:clamp(12px,3.7vw,16px)!important;min-height:40px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #globalSearchInput::placeholder {color:#e4ecf5!important;opacity:1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection :is(.global-search-btn,#omarVoiceMic) {
+  background:var(--ti-metal)!important;border:1px solid #b9cadb!important;
+  color:#fff!important;box-shadow:inset 0 1px 3px #deeaff9e,0 2px 5px #0b131b!important;
+  border-radius:50%!important;width:39px!important;min-width:39px!important;
+  height:39px!important;min-height:39px!important;flex:0 0 39px!important;padding:0!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .global-search-btn {font-size:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .global-search-btn svg {display:block!important;width:21px!important;height:21px!important;color:white!important;stroke:currentColor!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarVoiceMic[aria-pressed="true"] {background:#248aaa!important;color:white!important;box-shadow:0 0 8px #17c9f4aa!important;}
+/* Results retain their existing light-glass cards and readable original actions. */
+
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 {gap:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance) {
+  background:var(--ti-surface)!important;
+  border:1.7px solid #c9d6e4!important;border-radius:23px!important;
+  box-shadow:var(--ti-shadow),0 0 11px #bfd6ef28!important;
+  color:var(--ti-white)!important;
+  text-shadow:0 1px 2px #071019!important;
+  isolation:isolate!important;overflow:hidden!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::before {
+  content:""!important;position:absolute!important;display:block!important;inset:0!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  border-radius:inherit!important;transform:none!important;margin:0!important;border:0!important;
+  background:
+    radial-gradient(ellipse 125% 84% at 48% -8%,transparent 67%,#e1f0ff26 68%,#e1f0ff0d 69%,transparent 70%),
+    linear-gradient(146deg,transparent 58%,#d0e4f219 77%,transparent 78%)!important;
+  box-shadow:none!important;opacity:1!important;z-index:-1!important;pointer-events:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance)::after {
+  all:initial!important;content:""!important;position:absolute!important;inset:2px!important;
+  display:block!important;border:1px solid #f2f8ff28!important;border-radius:inherit!important;
+  box-shadow:inset 0 0 7px #d1e5fa32!important;pointer-events:none!important;z-index:4!important;
+  animation:none!important;mask:none!important;-webkit-mask:none!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard,#omarHomeZone281,#omarHomeZone284,#dashboardMapsCard,#dashboardAgentsCard,#omarHomeFinance) :is(.stat-label,.stat-note,.omar-ring-center small,.act-dash-main strong,.act-dash-main small,.act-dash-numbers small) {
+  color:var(--ti-white)!important;text-shadow:0 1px 2px #101923!important;opacity:1!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring-center .stat-value {
+  color:#fff!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;text-shadow:0 2px 4px #121820!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring-center small {color:var(--ti-muted)!important;font-size:11px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #totalSubscribersCard .omar-ring {--ring:#63f325;--track:#65717e;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeZone281 .omar-ring {--ring:#08e6f3;--track:#526571;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeZone284 .omar-ring {--ring:#e32eea;--track:#685674;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-arc {filter:drop-shadow(0 1px 3px var(--ring))!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-track {stroke:var(--track)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #totalSubscribersCard #omarTotalRatio {color:var(--ti-muted)!important;font-weight:700!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #activationDashCount {color:var(--ti-cyan)!important;font-size:28px!important;text-shadow:0 2px 3px #112231!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #activationDashTotal {color:var(--ti-white)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#dashboardMapsCard,#dashboardAgentsCard) .stat-value,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeFinance .omar-finance-count {color:var(--ti-gold)!important;font-weight:900!important;font-size:26px!important;text-shadow:0 2px 3px #101820!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeFinance .omar-finance-copy {border-left:1px solid #e0ebf88c!important;padding-left:14px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeFinance .omar-finance-art {filter:drop-shadow(0 3px 3px #080e15)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohCoin stop:nth-child(1) {stop-color:#f5fbff;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohCoin stop:nth-child(2) {stop-color:#a4b3c2;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohCoin stop:nth-child(3) {stop-color:#3b4a58;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohCoin stop:nth-child(4) {stop-color:#a1b2c2;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohTop stop:nth-child(1) {stop-color:#f9fdff;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohTop stop:nth-child(2) {stop-color:#c1cfdc;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarHomeFinance #ohTop stop:nth-child(3) {stop-color:#667888;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#dashboardMapsCard,#dashboardAgentsCard) .stat-label::before {filter:drop-shadow(0 2px 3px #070e17)!important;}
+
+/* Preserve the existing five navigation actions, just restyle their container. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav {
+  background:var(--ti-metal)!important;border:1.5px solid #d1dfec!important;
+  box-shadow:var(--ti-shadow),0 -5px 18px #050c13aa!important;
+  border-radius:25px!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav button {
+  color:#f5f8fc!important;text-shadow:0 1px 2px #0b141f!important;
+  font-size:11px!important;font-weight:800!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav button svg {color:inherit!important;filter:drop-shadow(0 1px 1px #101820)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav button[aria-current="page"] {
+  color:#f4fbff!important;background:radial-gradient(ellipse at 50% 110%,#27c4ff 0%,#206598 20%,#1a2c41 55%,#486278 100%)!important;
+  border:1.5px solid #a9e2ff!important;border-radius:18px!important;
+  box-shadow:inset 0 1px 4px #ddf5ffba,inset 0 -2px 6px #24d2ff,0 0 8px #43baf6a6!important;
+}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) :is(button,[role="button"]):focus-visible {outline:2px solid #8ae7ff!important;outline-offset:2px!important;}
+@media(max-width:1000px) {
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible {--wallet-card-height:40px;--wallet-header-height:112px;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible .app-header {height:var(--wallet-header-height)!important;min-height:var(--wallet-header-height)!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible .main {padding-top:calc(var(--wallet-header-height) + 9px)!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible .sidebar {top:var(--wallet-header-height)!important;height:calc(100dvh - var(--wallet-header-height))!important;max-height:calc(100dvh - var(--wallet-header-height))!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible #teamBellDialog {inset:calc(var(--wallet-header-height) + 6px) 0 auto;max-height:calc(100dvh - var(--wallet-header-height) - 27px);}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible #omarWallet:not([hidden]) {top:64px!important;width:min(86%,340px)!important;height:40px!important;min-height:40px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .brand-title {font-size:clamp(17px,5.6vw,24px)!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-brand {left:43%!important;right:auto!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-brand .brand-mark {display:grid!important;place-items:center!important;flex:0 0 25px!important;width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-brand .fiber-logo {width:25px!important;height:25px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-user {right:8px!important;left:auto!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #syncStatusPill {font-size:9px!important;top:37px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#dashboardActivationsCard) {min-height:132px!important;gap:3px!important;padding:8px 4px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#omarHomeZone281,#omarHomeZone284) {min-height:117px!important;gap:3px!important;padding:7px 4px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring {width:82px!important;height:82px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#totalSubscribersCard,#omarHomeZone281,#omarHomeZone284) .omar-ring-center .stat-value {font-size:23px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > :is(#dashboardMapsCard,#dashboardAgentsCard) {min-height:101px!important;padding:7px 5px!important;gap:3px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > #omarHomeFinance {min-height:80px!important;padding:6px 9px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection #omarHomeFinance .omar-finance-art {width:67px!important;height:56px!important;flex-basis:67px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > #dashboardActivationsCard .act-dash-icon,
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 > #dashboardActivationsCard .act-dash-icon::before {width:45px!important;height:45px!important;flex-basis:45px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav {left:8px!important;right:8px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;padding:5px!important;gap:2px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav button {min-height:51px!important;}
+}
+@media(max-width:360px) {
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header .brand-title {font-size:17px!important;letter-spacing:.3px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) .app-header-brand .brand-mark {display:none!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)).wallet-visible #omarWallet:not([hidden]) {width:94%!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletText {gap:4px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletLabel {font-size:10px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarWalletValue {font-size:13px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #dashboardSection .dashboard-stats-v2 {gap:7px!important;}
+  #app#app#app#app#app#app#app#app#app#app#app#app#app#app:has(#dashboardSection:not(.hidden)) #omarBottomNav button {font-size:10px!important;}
+}
+}
+
+</style>
