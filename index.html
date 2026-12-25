@@ -6296,40 +6296,39 @@ class="primary-btn">
 
 <section
 id="debtsSection"
-class="section hidden">
+class="section hidden" data-finance-view="overview">
 
-<div id="financeOverview" class="finance-overview"><div class="finance-banner">▤ قائمة الديون والترحيلات<small>إدارة ديون المشتركين ومبالغ الترحيل</small></div><div class="finance-metrics"><div id="financeRecords">عدد السجلات<strong>0</strong></div><div id="financeDebtMetric">إجمالي الديون<strong>0</strong></div><div id="financeTransferMetric">مبالغ الترحيل<strong>0</strong></div></div><div class="finance-nav"><button type="button" id="financeDebtJump">قائمة الديون</button><button type="button" id="financeTransferJump">سجل الترحيلات</button></div></div>
+<div id="financeOverview" class="finance-overview">
+  <div class="finance-banner">الديون والترحيلات<small>اختر القسم المطلوب</small></div>
+  <div class="finance-nav">
+    <button type="button" id="financeDebtJump"><svg aria-hidden="true"><use href="#i-debt"></use></svg><span>قائمة الديون</span><span id="financeDebtMetric">إجمالي الديون<strong>0</strong></span></button>
+    <button type="button" id="financeTransferJump"><svg aria-hidden="true"><use href="#i-transfer"></use></svg><span>قائمة الترحيلات</span><span id="financeTransferMetric">إجمالي الترحيلات<strong>0</strong></span></button>
+  </div>
+  <div id="financeRecords">عدد السجلات<strong>0</strong></div>
+</div>
 <div id="teamDebtsPanel" class="card debts-card">
 
 <div class="card-title">
 
 <div>
-<h3>
-الديون
-</h3>
-<div class="debt-search-subtitle">
-الديون محفوظة في قاعدة البيانات وتظهر على جميع الأجهزة
-</div>
+<h3 id="financeDebtHeading">قائمة الديون</h3>
+<div class="debt-search-subtitle" id="financeDebtSubtitle">عرض ومتابعة ديون المشتركين</div>
 </div>
 
-<div class="debt-summary-head">
-<span id="debtsCount">
-0 دين
-</span>
-<span id="debtsTotal">
-المجموع: 0 دينار عراقي
-</span>
-</div>
 
+
+<svg class="finance-heading-icon" aria-hidden="true"><use href="#i-debt"></use></svg>
+</div>
+<div class="finance-view-tabs" role="group" aria-label="طريقة العرض">
+  <button type="button" data-finance-open="debt-list" aria-pressed="true">القائمة</button>
+  <button type="button" data-finance-open="debt-form" aria-pressed="false">＋ إضافة دين</button>
 </div>
 
 <div class="debt-form">
 
 <div class="form-field debt-name-field">
 
-<label>
-الاسم
-</label>
+<label for="debtName">الاسم</label>
 
 <input
 id="debtName"
@@ -6344,9 +6343,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 
 <div class="form-field">
 
-<label>
-المنطقة
-</label>
+<label for="debtZone">المنطقة</label>
 
 <select id="debtZone">
 <option value="FNS0281-3">FNS0281-3</option>
@@ -6358,9 +6355,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 <div class="form-field finance-date"><label for="debtEntryDate">تاريخ الدين</label><input id="debtEntryDate" type="date" required></div>
 <div class="form-field">
 
-<label>
-المبلغ المطلوب (دينار عراقي)
-</label>
+<label for="debtAmount">المبلغ المطلوب (دينار عراقي)</label>
 
 <input
 id="debtAmount"
@@ -6374,7 +6369,7 @@ placeholder="مثال: 35,000">
 
 <div class="form-field">
 
-<label>الملاحظات</label>
+<label for="debtNotes">الملاحظات</label>
 
 <input
 id="debtNotes"
@@ -6444,6 +6439,15 @@ class="debts-empty">
  <button id="exportDebtsPdfBtn" type="button" class="pdf-export-btn debt-pdf-btn"><svg class="action-icon" aria-hidden="true"><use href="#i-pdf"></use></svg><span>سحب قائمة الديون PDF</span></button>
 </div>
 
+<div class="finance-summary-title">ملخص الديون</div>
+<div class="debt-summary-head">
+<span id="debtsCount">
+0 دين
+</span>
+<span id="debtsTotal">
+المجموع: 0 دينار عراقي
+</span>
+</div>
 <div class="debt-bottom-summary">
  <div class="summary-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-debt"></use></svg></div>
  <div style="flex:1;">
@@ -6465,29 +6469,23 @@ class="transfer-section">
 <div class="card-title">
 
 <div>
-<h3 class="transfer-title">
-مبالغ الترحيل
-</h3>
-<div class="transfer-subtitle">
-المبالغ المرحّلة محفوظة في قاعدة البيانات وتظهر على جميع الأجهزة
-</div>
+<h3 class="transfer-title" id="financeTransferHeading">قائمة الترحيلات</h3>
+<div class="transfer-subtitle" id="financeTransferSubtitle">عرض ومتابعة مبالغ الترحيل</div>
 </div>
 
-<div class="transfer-summary-head">
-<span id="transfersCount">
-0 ترحيل
-</span>
-<span id="transfersTotal">
-مجموع مبلغ الترحيل: 0 دينار عراقي
-</span>
-</div>
 
+
+<svg class="finance-heading-icon" aria-hidden="true"><use href="#i-transfer"></use></svg>
+</div>
+<div class="finance-view-tabs" role="group" aria-label="طريقة العرض">
+  <button type="button" data-finance-open="transfer-list" aria-pressed="true">القائمة</button>
+  <button type="button" data-finance-open="transfer-form" aria-pressed="false">＋ إضافة ترحيل</button>
 </div>
 
 <div class="transfer-form">
 
 <div class="form-field">
-<label>الاسم</label>
+<label for="transferName">الاسم</label>
 <input
 id="transferName"
 type="text"
@@ -6498,7 +6496,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 </div>
 
 <div class="form-field">
-<label>المنطقة</label>
+<label for="transferZone">المنطقة</label>
 <select id="transferZone">
 <option value="FNS0281-3">FNS0281-3</option>
 <option value="FNS0284-3">FNS0284-3</option>
@@ -6507,7 +6505,7 @@ placeholder="اختر من أسماء المشتركين أو اكتب اسمً�
 
 <div class="form-field finance-date"><label for="transferEntryDate">تاريخ الترحيل</label><input id="transferEntryDate" type="date" required></div>
 <div class="form-field">
-<label>مبلغ الترحيل (دينار عراقي)</label>
+<label for="transferAmount">مبلغ الترحيل (دينار عراقي)</label>
 <input
 id="transferAmount"
 type="number"
@@ -6518,7 +6516,7 @@ placeholder="مثال: 35,000">
 </div>
 
 <div class="form-field">
-<label>الملاحظات</label>
+<label for="transferNotes">الملاحظات</label>
 <input
 id="transferNotes"
 type="text"
@@ -6528,7 +6526,7 @@ placeholder="ملاحظات اختيارية">
 
 <div class="transfer-balance-entry">
   <div class="form-field" style="margin:0;flex:1;">
-    <label>رصيد FTTH المتبقي (دينار عراقي)</label>
+    <label for="transferRemainingBalance">رصيد FTTH المتبقي (دينار عراقي)</label>
     <input
       id="transferRemainingBalance"
       type="text"
@@ -6595,6 +6593,15 @@ class="transfer-empty">
  <button id="exportTransfersPdfBtn" type="button" class="pdf-export-btn transfer-pdf-btn"><svg class="action-icon" aria-hidden="true"><use href="#i-pdf"></use></svg><span>سحب قائمة الترحيل PDF</span></button>
 </div>
 
+<div class="finance-summary-title">ملخص الترحيلات</div>
+<div class="transfer-summary-head">
+<span id="transfersCount">
+0 ترحيل
+</span>
+<span id="transfersTotal">
+مجموع مبلغ الترحيل: 0 دينار عراقي
+</span>
+</div>
 <div class="transfer-bottom-summary">
  <div class="summary-icon"><svg class="summary-svg" aria-hidden="true"><use href="#i-transfer"></use></svg></div>
  <div style="flex:1;">
@@ -9714,6 +9721,8 @@ section.classList.remove(
 
 }
 
+if(sectionId === 'debtsSection') window.omarFinanceView?.set('overview');
+
 document.addEventListener('click',event => {
   const button = event.target.closest('[data-whatsapp-search-name]');
   if(!button){ return; }
@@ -10192,7 +10201,7 @@ function openDebtWhatsApp(index){
     showToast('أضف رقم الهاتف أولًا لإرسال رسالة واتساب');
     return;
   }
-  const message = `السلام عليكم ${debt.name}،\nنود تذكيركم بأن المبلغ المستحق عليكم هو ${formatDebtAmount(debt.amount)} دينار عراقي.\nيرجى التفضل بتسديد المبلغ.\nشكرًا لتعاونكم 🌹`;
+  const message = `السلام عليكم ورحمة الله وبركاته\n\nالمشترك: ${debt.name}\n\nنود تذكيركم بالمبلغ المستحق عن اشتراك الإنترنت، والبالغ ${formatDebtAmount(debt.amount)} دينار عراقي.\n\nيرجى التفضل بتسديد المبلغ في أقرب وقت ممكن، نظراً لالتزامنا بتسديد مستحقات تفعيل الاشتراكات في مواعيدها المحددة.\n\nشاكرين لكم حسن تعاونكم وتفهمكم.\n\nمكتب الوطني لخدمات الإنترنت – FTTH`;
   window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`,'_blank');
 }
 
@@ -10271,24 +10280,24 @@ function renderDebts(){
 
   list.innerHTML = filteredDebts.map(({debt,index}) => `
     <tr class="debt-highlight-row">
-      <td class="debt-name-cell">
+      <td class="debt-name-cell" data-finance-label="اسم المشترك">
         ${esc(debt.name)}
       </td>
 
-      <td class="debt-zone-cell">
+      <td class="debt-zone-cell" data-finance-label="المنطقة">
         ${esc(debt.zone || 'غير محددة')}
       </td>
 
-      <td class="debt-amount-cell">
+      <td class="debt-amount-cell" data-finance-label="المبلغ">
         ${formatDebtAmount(debt.amount)} دينار عراقي
       </td>
 
-      <td class="finance-date-cell">${esc(debt.entry_date || "—")}</td>
-      <td class="debt-notes-cell">
+      <td class="finance-date-cell" data-finance-label="التاريخ">${esc(debt.entry_date || "—")}</td>
+      <td class="debt-notes-cell" data-finance-label="الملاحظات">
         ${esc(debt.notes || '—')}
       </td>
 
-      <td>
+      <td class="finance-actions-cell" data-finance-label="الإجراء">
         <button
           type="button"
           class="debt-whatsapp-btn"
@@ -10656,12 +10665,12 @@ function renderTransfers(){
   list.innerHTML = filtered.map(({transfer,index}) => {
     return `
       <tr class="transfer-highlight-row">
-        <td class="transfer-name-cell">${esc(transfer.name)}</td>
-        <td class="transfer-zone-cell">${esc(transfer.zone || 'غير محددة')}</td>
-        <td class="transfer-amount-cell">${formatDebtAmount(transfer.amount)} دينار عراقي</td>
-        <td class="finance-date-cell">${esc(transfer.entry_date || "—")}</td>
-      <td class="transfer-notes-cell">${esc(transfer.notes || '—')}</td>
-        <td>
+        <td class="transfer-name-cell" data-finance-label="اسم المشترك">${esc(transfer.name)}</td>
+        <td class="transfer-zone-cell" data-finance-label="المنطقة">${esc(transfer.zone || 'غير محددة')}</td>
+        <td class="transfer-amount-cell" data-finance-label="المبلغ">${formatDebtAmount(transfer.amount)} دينار عراقي</td>
+        <td class="finance-date-cell" data-finance-label="التاريخ">${esc(transfer.entry_date || "—")}</td>
+      <td class="transfer-notes-cell" data-finance-label="الملاحظات">${esc(transfer.notes || '—')}</td>
+        <td class="finance-actions-cell" data-finance-label="الإجراء">
           <button
             type="button"
             class="transfer-delete-btn"
@@ -10874,12 +10883,12 @@ function renderDebtSearch(){
 
   list.innerHTML = results.map(debt => `
     <tr class="debt-highlight-row">
-      <td class="debt-name-cell">${esc(debt.name)}</td>
-      <td class="debt-zone-cell">${esc(debt.zone || 'غير محددة')}</td>
-      <td class="debt-amount-cell">${formatDebtAmount(debt.amount)} دينار عراقي</td>
-      <td class="debt-phone-cell">${esc(debt.phone || getSubscriberPhoneForDebt(debt) || 'غير موجود')}</td>
-      <td class="debt-notes-cell">${esc(debt.notes || '—')}</td>
-      <td>
+      <td class="debt-name-cell" data-finance-label="اسم المشترك">${esc(debt.name)}</td>
+      <td class="debt-zone-cell" data-finance-label="المنطقة">${esc(debt.zone || 'غير محددة')}</td>
+      <td class="debt-amount-cell" data-finance-label="المبلغ">${formatDebtAmount(debt.amount)} دينار عراقي</td>
+      <td class="debt-phone-cell" data-finance-label="رقم الهاتف">${esc(debt.phone || getSubscriberPhoneForDebt(debt) || 'غير موجود')}</td>
+      <td class="debt-notes-cell" data-finance-label="الملاحظات">${esc(debt.notes || '—')}</td>
+      <td class="finance-actions-cell" data-finance-label="الإجراء">
         <button type="button" class="debt-edit-phone-btn" data-edit-search-debt-name="${esc(debt.name)}">
           📞 ${debt.phone || getSubscriberPhoneForDebt(debt) ? 'تعديل الرقم' : 'إضافة رقم'}
         </button>
@@ -11157,6 +11166,7 @@ if(saveTransferRemainingBalanceBtn){
 const editTransferRemainingBalanceBtn = $('editTransferRemainingBalanceBtn');
 if(editTransferRemainingBalanceBtn){
   editTransferRemainingBalanceBtn.addEventListener('click', () => {
+    window.omarFinanceView?.open('transfer-form');
     const input = $('transferRemainingBalance');
     input.scrollIntoView({ block: 'center' });
     input.focus({ preventScroll: true });
@@ -13843,9 +13853,10 @@ img,svg,video{max-width:100%}
     if(section==='fatsSection')Object.assign(state,{zone, fat:!byId('fatDetailsCard').classList.contains('hidden')?selectedFat:null,slot:highlightedSlot});
     if(section==='allSubscribersSection')Object.assign(state,{agent:selectedSubscriberAgent,query:byId('allSubscribersSearch').value});
     if(section==='searchSection')state.query=byId('searchInput').value;
+    if(section==='debtsSection')state.finance=byId('debtsSection').dataset.financeView||'overview';
     return state;
   }
-  const key=s=>s?JSON.stringify([s.section,s.zone||'',s.fat||0,s.slot||0,s.agent||'']):'';
+  const key=s=>s?JSON.stringify([s.section,s.zone||'',s.fat||0,s.slot||0,s.agent||'',s.finance||'']):'';
   function allowed(s){return s&&byId(s.section)&&teamSectionAllowed(s.section);}
   function update(){
     const state=snapshot();
@@ -13884,6 +13895,7 @@ img,svg,video{max-width:100%}
         byId('allSubscribersSearch').value=target.query||'';renderAllSubscribers(target.query||'');
       }
       showSection(target.section);
+      if(target.section==='debtsSection')window.omarFinanceView?.set(target.finance||'overview');
       if(target.section==='searchSection'){byId('searchInput').value=target.query||'';searchSubs();}
       if(target.section==='agentsSection')renderAgentsDirectory();
       if(target.section==='zoneMapsSection')document.dispatchEvent(new Event('omar:map-return'));
@@ -14127,7 +14139,7 @@ img,svg,video{max-width:100%}
   const activation=by('dashboardActivationsCard');if(activation){grid.append(activation);const icon=activation.querySelector('.act-dash-icon');if(icon)icon.innerHTML=special.bolt;}
   const fat=grid.querySelector('.fat-count-stat-card');if(fat){fat.setAttribute('role','button');fat.tabIndex=0;fat.addEventListener('click',()=>goto('fatsSection'));fat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto('fatsSection');}});}
   function shortcut(id,label,icon,action){const el=document.createElement('button');el.type='button';el.id=id;el.className='omar-shortcut team-hidden';el.innerHTML=art(icon)+`<span>${label}</span>`;el.addEventListener('click',action);grid.append(el);return el;}
-  const transfers=shortcut('omarTransfersShortcut','مبالغ الترحيل','i-transfer',()=>{if(!transferAllowed())return;goto('debtsSection');requestAnimationFrame(()=>by('debtTransfersSection')?.scrollIntoView({block:'start',behavior:'smooth'}));});
+  const transfers=shortcut('omarTransfersShortcut','مبالغ الترحيل','i-transfer',()=>{if(!transferAllowed())return;goto('debtsSection');window.omarFinanceView?.open('transfer-list');});
   const act=shortcut('omarActivationShortcut','تفعيلات اليوم','i-save',()=>invoke('dashboardActivationsCard'));
   function transferAllowed(){try{return typeof canEditDashboard==='function'&&(canEditDashboard()||!!teamProfile?.view_transfers);}catch(_){return false;}}
   function updateAccess(){transfers.classList.toggle('team-hidden',!transferAllowed());act.classList.toggle('team-hidden',!allowed('activationsSection'));}
@@ -14160,6 +14172,116 @@ img,svg,video{max-width:100%}
 })();
 </script>
 
+<style id="omar-finance-mobile-approved-v2">
+/* OMAR FTTH: approved finance-only layout. All original records, inputs and controls remain mounted. */
+@media screen {
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection:not(.hidden){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;direction:rtl!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection > :is(#financeOverview,#teamDebtsPanel,#debtTransfersSection){min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection:not([data-finance-view="overview"]) > #financeOverview,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection:not([data-finance-view^="debt-"]) > #teamDebtsPanel,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection:not([data-finance-view^="transfer-"]) > #debtTransfersSection,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection > :is(#teamDebtsPanel,#debtTransfersSection).team-hidden,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection [hidden]{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview:not([hidden]){display:grid!important;gap:12px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-banner{background:linear-gradient(145deg,#253c4c,#0b1929)!important;border:1px solid #9bbad1!important;border-radius:19px!important;padding:16px 10px!important;font-size:21px!important;font-weight:900!important;box-shadow:inset 0 1px 5px #cce7ff36!important;color:#f4f8ff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-banner small{font-size:13px!important;color:#d6e4f2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-nav button:not([hidden]){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:126px!important;padding:13px 5px!important;border-radius:17px!important;border:1px solid var(--fin-rim)!important;background:var(--fin-glass)!important;box-shadow:inset 0 1px 7px #fff3,0 3px 10px #0002!important;color:#fff!important;white-space:normal!important;text-align:center!important;font-size:14px!important;line-height:1.45!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview :is(#financeDebtJump,#financeTransferJump) svg{width:33px!important;height:33px!important;flex:none!important;color:#fff!important;filter:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-nav button > span:not([id]){font-size:16px!important;font-weight:900!important;color:#fff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview :is(#financeDebtMetric,#financeTransferMetric){background:transparent!important;border:0!important;box-shadow:none!important;font-size:11px!important;color:#e6eaf3!important;max-width:100%!important;overflow-wrap:anywhere!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview :is(#financeDebtMetric,#financeTransferMetric) strong{display:block!important;font-size:19px!important;line-height:1.3!important;color:var(--fin-light)!important;margin-top:3px!important;font-variant-numeric:tabular-nums!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview #financeRecords{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;border:1px solid #839eb5!important;background:#192c3d!important;padding:10px 14px!important;border-radius:13px!important;color:#e3ecf7!important;font-size:14px!important;font-weight:750!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview #financeRecords strong{margin:0!important;color:#f2f8ff!important;font-size:19px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-nav:has(button[hidden]){grid-template-columns:minmax(0,1fr)!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#teamDebtsPanel,#debtSearchSection,#financeDebtJump){--fin-rim:#b994e9;--fin-light:#e4c6ff;--fin-glass:linear-gradient(145deg,#7350a5,#302045 70%,#4b3269);--fin-panel:#262438;--fin-row:linear-gradient(145deg,#25283c,#1d2032);--fin-soft:#a58acb;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtTransfersSection,#financeTransferJump){--fin-rim:#79d7dd;--fin-light:#a6f7f9;--fin-glass:linear-gradient(145deg,#21818b,#123e4b 70%,#1d5964);--fin-panel:#1d333d;--fin-row:linear-gradient(145deg,#203640,#142a35);--fin-soft:#72b4c0;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(#teamDebtsPanel,#debtTransfersSection .transfer-card),
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtSearchSection .debts-card{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;width:100%!important;margin:0!important;padding:9px!important;overflow:visible!important;background:linear-gradient(150deg,#142737,#0c1a28 70%,#17293a)!important;border:1px solid #7892a8!important;border-radius:19px!important;box-shadow:inset 0 1px 5px #b8d6ef23!important;color:#f4f8ff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(#teamDebtsPanel,#debtTransfersSection) .card-title,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtSearchSection .card-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 10px!important;padding:12px!important;border:1px solid var(--fin-rim)!important;border-radius:15px!important;background:var(--fin-glass)!important;color:#fff!important;box-shadow:inset 0 1px 7px #fff3!important;overflow:visible!important;min-width:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .card-title > div{min-width:0!important;flex:1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .card-title::after,
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .card-title h3::before{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .card-title h3{font-size:clamp(19px,5vw,23px)!important;line-height:1.35!important;font-weight:900!important;min-width:0!important;margin:0!important;color:#fff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .card-title :is(.debt-search-subtitle,.transfer-subtitle){font-size:12px!important;line-height:1.6!important;margin:4px 0 0!important;color:#e7e8f7!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-heading-icon{width:42px!important;height:42px!important;padding:8px!important;box-sizing:border-box!important;flex:none!important;border:1px solid var(--fin-rim)!important;border-radius:12px!important;color:#fff!important;background:var(--fin-glass)!important;box-shadow:inset 0 1px 5px #fff3!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-view-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 11px!important;padding:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-view-tabs:has(button[hidden]){grid-template-columns:1fr!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-view-tabs button:not([hidden]){min-width:0!important;min-height:40px!important;border:1px solid #7291aa!important;padding:7px 5px!important;border-radius:11px!important;background:#1c3345!important;color:#ecf4fa!important;font-size:14px!important;font-weight:800!important;white-space:normal!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-view-tabs button[aria-pressed="true"]{background:var(--fin-glass)!important;border-color:var(--fin-rim)!important;color:#fff!important;box-shadow:inset 0 1px 5px #fff2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection[data-finance-view$="-form"] :is(.debt-inline-search,.transfer-inline-search,.debt-table-wrap,.transfer-table-wrap,.pdf-buttons-row),
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection[data-finance-view$="-list"] :is(.debt-form,.transfer-form,.debt-hint,.transfer-hint),
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-bottom-summary,.transfer-bottom-summary){display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection[data-finance-view$="-form"] :is(.debt-form,.transfer-form){box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:11px!important;background:linear-gradient(145deg,#22394a,#101f2d)!important;border:1px solid #829fb5!important;border-radius:16px!important;box-shadow:inset 0 1px 6px #b4d3ea27!important;}
+body.team-readonly #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form){display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) > .form-field{min-width:0!important;max-width:100%!important;display:grid!important;grid-template-columns:minmax(100px,31%) minmax(0,1fr)!important;align-items:center!important;gap:7px 9px!important;margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;grid-column:1/-1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) .form-field label{font-size:13px!important;font-weight:800!important;white-space:normal!important;line-height:1.45!important;margin:0!important;display:block!important;color:#f3f7fc!important;text-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) .form-field label::before{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) .form-field :is(input,select){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;min-height:42px!important;height:42px!important;padding:7px 9px!important;font-size:16px!important;line-height:1.35!important;border:1px solid #809cb4!important;border-radius:10px!important;background:#102333!important;color:#f2f7fc!important;-webkit-text-fill-color:currentColor!important;box-shadow:inset 0 1px 4px #0003!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) input[type="date"]{color-scheme:dark!important;direction:ltr!important;text-align:right!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) .subscriber-suggestions{grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-add-btn,.transfer-add-btn){grid-column:1/-1!important;width:100%!important;min-width:0!important;min-height:45px!important;padding:9px!important;margin:2px 0 0!important;border-radius:12px!important;color:#fff!important;border:1px solid var(--fin-rim)!important;background:var(--fin-glass)!important;font-size:16px!important;font-weight:900!important;box-shadow:inset 0 1px 6px #fff3!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-hint,.transfer-hint){margin:8px 0 0!important;padding:8px 10px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12px!important;line-height:1.6!important;color:#d1dfed!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-balance-entry{grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:4px 0 0!important;padding:9px!important;border:1px solid var(--fin-rim)!important;border-radius:12px!important;background:#122d37!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-balance-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-balance-actions button{width:100%!important;min-height:36px!important;padding:6px 4px!important;font-size:12px!important;white-space:normal!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection #transferRemainingBalanceStatus{grid-column:1/-1!important;margin:0!important;font-size:12px!important;color:#e0fcff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection #transferRemainingBalanceStatus:empty{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-inline-search,.transfer-inline-search,.debt-search-box){display:flex!important;align-items:center!important;gap:7px!important;margin:0 0 10px!important;padding:6px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;border:1px solid #809bb1!important;border-radius:13px!important;background:#203546!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection[data-finance-view$="-form"] :is(.debt-inline-search,.transfer-inline-search){display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-inline-search,.transfer-inline-search,.debt-search-box) input{width:100%!important;min-width:0!important;flex:1!important;margin:0!important;font-size:16px!important;min-height:39px!important;padding:7px 9px!important;background:#112638!important;color:#f4f8ff!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-inline-search,.transfer-inline-search,.debt-search-box) button{flex:0 0 auto!important;min-height:39px!important;min-width:47px!important;padding:7px!important;font-size:12px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table-wrap,.transfer-table-wrap){width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow:visible!important;overflow-x:visible!important;border:0!important;border-radius:13px!important;background:transparent!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table){box-sizing:border-box!important;table-layout:fixed!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;border-collapse:separate!important;border-spacing:0 6px!important;background:transparent!important;border:0!important;font-size:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table) th{background:var(--fin-glass)!important;color:#fff!important;font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.45!important;padding:9px 5px!important;border:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table) td{background:var(--fin-panel)!important;color:#f4f8ff!important;font-size:13px!important;line-height:1.6!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:visible!important;text-overflow:clip!important;vertical-align:middle!important;padding:8px 6px!important;border:0!important;border-bottom:1px solid var(--fin-soft)!important;opacity:1!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-name-cell,.transfer-name-cell){font-weight:900!important;font-size:14px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-name-cell,.transfer-name-cell)::before{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-amount-cell,.transfer-amount-cell){color:#ffe178!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-zone-cell,.transfer-zone-cell,.finance-date-cell,.debt-phone-cell){font-variant-numeric:tabular-nums!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell{min-width:0!important;white-space:normal!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell button{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;width:100%!important;margin:2px 0!important;padding:7px 3px!important;min-height:35px!important;height:auto!important;font-size:12px!important;font-weight:850!important;line-height:1.4!important;white-space:normal!important;border-radius:9px!important;border:1px solid #9cb2c9!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;box-shadow:inset 0 1px 4px #fff2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell .debt-whatsapp-btn{background:linear-gradient(145deg,#197c51,#14492f)!important;border-color:#70ce9c!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell :is(.debt-delete-btn,.transfer-delete-btn){background:linear-gradient(145deg,#944653,#591f30)!important;border-color:#e28e9f!important;}
+body.team-nonowner #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is([data-debt-index],[data-transfer-index]),body.team-readonly #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtSearchSection .debt-edit-phone-btn{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debts-empty,.transfer-empty){text-align:center!important;padding:17px 8px!important;color:#d9e5f1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debts-empty,.transfer-empty).hidden{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .pdf-buttons-row{margin:10px 0 0!important;padding:0!important;display:block!important;width:100%!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection[data-finance-view$="-form"] .pdf-buttons-row{display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .pdf-export-btn{min-height:40px!important;width:100%!important;font-size:13px!important;padding:8px!important;border-radius:11px!important;box-shadow:none!important;white-space:normal!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .finance-summary-title{font-weight:900!important;font-size:16px!important;color:var(--fin-light)!important;margin:14px 0 7px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-summary-head,.transfer-summary-head){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;gap:6px!important;margin:0!important;padding:7px!important;border:1px solid var(--fin-rim)!important;border-radius:13px!important;background:var(--fin-glass)!important;box-shadow:inset 0 1px 6px #fff2!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-summary-head,.transfer-summary-head) span{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;min-height:38px!important;border:1px solid #ffffff40!important;border-radius:9px!important;background:#101d2b70!important;color:#fff!important;font-size:13px!important;font-weight:850!important;line-height:1.55!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:5px 4px!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-remaining-summary{box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:10px 0 0!important;gap:9px!important;padding:10px!important;border-radius:13px!important;background:#16353f!important;border:1px solid #79d7dd!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-remaining-summary .remaining-icon{width:35px!important;height:35px!important;flex:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-remaining-summary .summary-label{font-size:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection .transfer-remaining-summary .summary-value{font-size:18px!important;overflow-wrap:anywhere!important;white-space:normal!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection #editTransferRemainingBalanceBtn{min-height:34px!important;font-size:12px!important;padding:5px 10px!important;margin-top:5px!important;}
+}
+@media screen and (max-width:1000px){
+/* The desktop headers remain, while mobile stacks the same real cells into
+   labeled rows, without horizontally scrolling or truncating the values. */
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table){display:block!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table) thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-table,.transfer-table) tbody{display:grid!important;gap:9px!important;width:100%!important;min-width:0!important;max-width:100%!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-highlight-row,.transfer-highlight-row){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;min-width:0!important;max-width:100%!important;border:1px solid var(--fin-rim)!important;border-radius:13px!important;background:var(--fin-row)!important;padding:5px 8px!important;box-shadow:inset 0 1px 5px #fff1!important;overflow:visible!important;box-sizing:border-box!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-highlight-row,.transfer-highlight-row) td{display:block!important;min-width:0!important;width:auto!important;max-width:none!important;text-align:right!important;vertical-align:initial!important;border-radius:0!important;border:none!important;border-bottom:1px solid #bacce328!important;box-sizing:border-box!important;background:transparent!important;padding:6px 5px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-highlight-row,.transfer-highlight-row) td[data-finance-label]::before{content:attr(data-finance-label)!important;display:block!important;position:static!important;background:none!important;border:0!important;width:auto!important;height:auto!important;margin:0 0 2px!important;padding:0!important;color:#c3d4e4!important;font-size:11px!important;font-weight:700!important;line-height:1.35!important;box-shadow:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-name-cell,.transfer-name-cell){grid-column:1/-1!important;font-size:16px!important;line-height:1.6!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) :is(.debt-amount-cell,.transfer-amount-cell){font-size:14px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell{grid-column:1/-1!important;display:flex!important;gap:7px!important;align-items:center!important;flex-wrap:wrap!important;padding:7px 3px 3px!important;border:0!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell[data-finance-label]::before{content:none!important;display:none!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(#debtsSection,#debtSearchSection) .finance-actions-cell button{flex:1 1 95px!important;min-width:0!important;margin:0!important;min-height:38px!important;}
+}
+@media screen and (max-width:360px){
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form) > .form-field{grid-template-columns:minmax(0,1fr)!important;gap:4px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #debtsSection :is(.debt-form,.transfer-form){padding:8px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview .finance-nav button > span:not([id]){font-size:14px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #financeOverview :is(#financeDebtMetric,#financeTransferMetric) strong{font-size:16px!important;}
+}
+
+</style>
 </body>
 
 </html>
@@ -15080,7 +15202,30 @@ function financeToday(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'A
 (()=>{const by=id=>document.getElementById(id); for(const id of ['debtEntryDate','transferEntryDate'])by(id).value=financeToday();
 const d=by('teamDebtsPanel'),t=by('debtTransfersSection');
 function update(){const a=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_debts),b=!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_transfers);by('financeOverview').hidden=!(a||b);for(const id of ['financeDebtMetric','financeDebtJump'])by(id).hidden=!a;for(const id of ['financeTransferMetric','financeTransferJump'])by(id).hidden=!b;by('financeRecords').querySelector('strong').textContent=(a?debts.length:0)+(b?transfers.length:0);by('financeDebtMetric').querySelector('strong').textContent=a?formatDebtAmount(debts.reduce((n,r)=>n+Number(r.amount||0),0)):'';by('financeTransferMetric').querySelector('strong').textContent=b?formatDebtAmount(transfers.reduce((n,r)=>n+Number(r.amount||0),0)):'';}
-by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)d.scrollIntoView({behavior:'smooth',block:'start'});};by('financeTransferJump').onclick=()=>{if(!by('financeTransferJump').hidden)t.scrollIntoView({behavior:'smooth',block:'start'});};const ob=new MutationObserver(update);for(const id of ['debtsCount','transfersCount','debtsTotal','transfersTotal'])ob.observe(by(id),{childList:true,subtree:true,characterData:true});for(const el of [d,t,by('app')])ob.observe(el,{attributes:true,attributeFilter:['class','hidden']});update();})();
+const section=by('debtsSection');
+const access=()=>({debt:!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_debts),transfer:!!teamProfile?.active&&(canEditDashboard()||!!teamProfile.view_transfers),write:!!teamProfile?.active&&canEditDashboard()});
+function safeView(view){const a=access();if(!['overview','debt-list','debt-form','transfer-list','transfer-form'].includes(view))return 'overview';if(view.startsWith('debt-')&&!a.debt||view.startsWith('transfer-')&&!a.transfer)return 'overview';if(view.endsWith('-form')&&!a.write)return view.replace('-form','-list');return view;}
+function set(view){
+ view=safeView(view);
+ section.dataset.financeView=view;
+ for(const button of section.querySelectorAll('[data-finance-open]')){button.setAttribute('aria-pressed',String(button.dataset.financeOpen===view));if(button.dataset.financeOpen.endsWith('-form'))button.hidden=!access().write;}
+ by('financeDebtHeading').textContent=view==='debt-form'?'إضافة الدين':'قائمة الديون';
+ by('financeDebtSubtitle').textContent=view==='debt-form'?'تسجيل ديون المشتركين ومتابعتها':'عرض ومتابعة ديون المشتركين';
+ by('financeTransferHeading').textContent=view==='transfer-form'?'إضافة الترحيل':'قائمة الترحيلات';
+ by('financeTransferSubtitle').textContent=view==='transfer-form'?'تسجيل مبالغ الترحيل':'عرض ومتابعة مبالغ الترحيل';
+}
+function open(view){
+ if(section.classList.contains('hidden'))return;
+ const change=()=>{set(view);const main=section.closest('main');if(main)main.scrollTop=0;window.scrollTo({top:0,behavior:'instant'});};
+ if(window.omarBackNav)window.omarBackNav.run(change);else change();
+}
+window.omarFinanceView={set,open};
+by('financeDebtJump').onclick=()=>{if(!by('financeDebtJump').hidden)open('debt-list');};
+by('financeTransferJump').onclick=()=>{if(!by('financeTransferJump').hidden)open('transfer-list');};
+for(const button of section.querySelectorAll('[data-finance-open]'))button.addEventListener('click',()=>open(button.dataset.financeOpen));
+const viewObserver=new MutationObserver(()=>set(section.dataset.financeView||'overview'));
+for(const el of [d,t,by('app'),document.body])viewObserver.observe(el,{attributes:true,attributeFilter:['class']});
+set('overview');const ob=new MutationObserver(update);for(const id of ['debtsCount','transfersCount','debtsTotal','transfersTotal'])ob.observe(by(id),{childList:true,subtree:true,characterData:true});for(const el of [d,t,by('app')])ob.observe(el,{attributes:true,attributeFilter:['class','hidden']});update();})();
 </script>
 
 <style id="fat-pearl-purple-compact">
