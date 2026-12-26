@@ -5897,25 +5897,28 @@ class="zone-grid">
 <section id="omarTicketsSection" class="section hidden" dir="rtl">
  <div class="sla-panel">
   <h2>إدارة التذاكر <small>SLA</small></h2>
-  <p class="sla-muted">الاحتساب المحلي تقديري: 180 دقيقة من موعد الجدولة، ولا يخصم من المحفظة أو الأرباح.</p>
+  <p class="sla-muted">الاحتساب المحلي تقديري: يبدأ من إنشاء التذكرة، يتوقف عند إنشاء الجدولة، ويستأنف عند حلول موعد الزيارة. بلوغ 180 دقيقة مخالفة. لا يخصم من المحفظة أو الأرباح.</p>
   <div class="sla-actions"><button id="slaNew" type="button">+ إضافة تذكرة</button><button id="slaRefresh" type="button">تحديث</button><button id="slaExport" type="button">تصدير Excel</button></div>
   <p id="slaStatus" role="status" aria-live="polite"></p>
   <form id="slaForm" hidden autocomplete="off">
    <h3 id="slaFormTitle">إضافة تذكرة</h3>
-   <div class="sla-fields">
-    <label>رقم التذكرة<input id="slaNumber" required maxlength="100" dir="ltr"></label>
-    <label>نوع التذكرة<select id="slaKind" required><option value="FAT-USER Low Power">ضعف البور — FAT-USER Low Power</option><option value="User Issue">مشكلة المشترك — User Issue</option><option value="FAT-USER Fiber Cut">قطع الفايبر — FAT-USER Fiber Cut</option><option value="User Refill Delay">تأخر التجديد — User Refill Delay</option><option value="other">نوع آخر</option></select></label>
-    <label id="slaOtherLabel" hidden>اسم النوع<input id="slaOther" maxlength="150"></label>
-    <label class="sla-wide">ابحث عن المشترك (الاسم أو الهاتف)<input id="slaSearchSub" type="search" placeholder="اختر المشترك من النتائج"></label><div class="sla-wide" id="slaSuggestions"></div>
+   <div class="sla-fields sla-form-fields">
+    <label><span>رقم التذكرة</span><input id="slaNumber" required maxlength="100" dir="ltr"></label>
+    <label><span>نوع التذكرة</span><select id="slaKind" required><option value="FAT-USER Low Power">ضعف البور — FAT-USER Low Power</option><option value="User Issue">مشكلة المشترك — User Issue</option><option value="FAT-USER Fiber Cut">قطع الفايبر — FAT-USER Fiber Cut</option><option value="User Refill Delay">تأخر التجديد — User Refill Delay</option><option value="other">نوع آخر</option></select></label>
+    <label id="slaOtherLabel" hidden><span>اسم النوع</span><input id="slaOther" maxlength="150"></label>
+    <label class="sla-wide"><span>ابحث عن المشترك (الاسم أو الهاتف)</span><input id="slaSearchSub" type="search" placeholder="اختر المشترك من النتائج"></label><div class="sla-wide" id="slaSuggestions"></div>
     <div id="slaSelected" class="sla-wide sla-muted" aria-live="polite">لم يتم اختيار المشترك</div>
-    <label>موعد إنشاء التذكرة<input id="slaCreated" type="datetime-local" required></label>
-    <label>موعد زيارة الفني (الجدولة)<input id="slaScheduled" type="datetime-local"></label>
-    <label>موعد إغلاق التذكرة<input id="slaClosed" type="datetime-local"></label>
-    <label>المدة المحتسبة من الشركة بالدقائق (اختياري)<input id="slaCorrected" type="number" min="0" step="any" placeholder="Corrected Dur"></label>
-    <label class="sla-wide">وصف التذكرة<textarea id="slaDescription" required rows="3" maxlength="5000"></textarea></label>
-    <label class="sla-wide">ملاحظات الفني<textarea id="slaNotes" rows="2" maxlength="2000"></textarea></label>
+    <label><span>الوكيل (تلقائي)</span><input id="slaSelectedAgent" readonly placeholder="اختر المشترك أولاً"></label>
+    <label><span>المنطقة (تلقائي)</span><input id="slaSelectedZone" readonly placeholder="اختر المشترك أولاً"></label>
+    <label><span>موعد إنشاء التذكرة</span><input id="slaCreated" type="datetime-local" required></label>
+    <label><span>وقت إنشاء الجدولة (إيقاف العداد)</span><input id="slaScheduleCreated" type="datetime-local"></label>
+    <label><span>موعد الزيارة المجدول (استئناف العداد)</span><input id="slaScheduled" type="datetime-local"></label>
+    <label><span>موعد إغلاق التذكرة</span><input id="slaClosed" type="datetime-local"></label>
+    <label><span>المدة المحتسبة من الشركة بالدقائق (اختياري)</span><input id="slaCorrected" type="number" min="0" step="any" placeholder="Corrected Dur"></label>
+    <label class="sla-wide"><span>وصف التذكرة</span><textarea id="slaDescription" required rows="3" maxlength="5000"></textarea></label>
+    <label class="sla-wide"><span>ملاحظات الفني</span><textarea id="slaNotes" rows="2" maxlength="2000"></textarea></label>
    </div>
-   <p class="sla-muted">جميع المواعيد بتوقيت العراق (24 ساعة). اترك الإغلاق فارغاً للتذكرة المفتوحة. إدخال مدة الشركة يوقف الاعتماد على التقدير عند الإغلاق.</p>
+   <p class="sla-muted">جميع المواعيد بتوقيت العراق (24 ساعة). إن لم تُنشأ جدولة بعد، اترك حقلي الجدولة فارغين. عند الجدولة املأ وقت إنشائها وموعد الزيارة. فترة الانتظار بينهما غير محتسبة. اترك الإغلاق فارغاً للتذكرة المفتوحة. نتيجة الشركة المستوردة أو مدتها المدخلة عند الإغلاق لها الأولوية.</p>
    <div id="slaPreview" class="sla-preview"></div>
    <div class="sla-actions"><button type="submit" id="slaSave">حفظ التذكرة</button><button type="button" id="slaCancel">إلغاء</button></div>
   </form>
@@ -16729,6 +16732,7 @@ body {background-color:var(--tia-bg)!important;}
 #app #omarTicketsSection .sla-badge{padding:3px 8px;border-radius:8px;background:#172b3d;color:#c8d9ed}
 #app #omarTicketsSection .sla-good{color:#a7f3c4!important}#app #omarTicketsSection .sla-warn{color:#ffe1a0!important}#app #omarTicketsSection .sla-late{color:#ffc0c4!important}
 #app #omarTicketsSection .sla-description{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#app #omarTicketsSection #slaSelectedAgent,#app #omarTicketsSection #slaSelectedZone{font-weight:800!important;background:#d9f0e2!important;color:#17452d!important;-webkit-text-fill-color:#17452d!important;opacity:1!important}
 #app #omarTicketsSection #slaSuggestions button{display:block;width:100%;text-align:right;margin:4px 0}
 #app #omarTicketsSection [hidden],#app #omarTicketsLink[hidden],#app #omarTicketsMenu[hidden],#app #slaAgentLink[hidden]{display:none!important}
 #app #omarTicketsLink{display:flex!important;gap:12px;align-items:center;justify-content:center;width:100%;margin:12px 0;padding:13px!important;min-height:65px;border:1px solid #91a6b6;border-radius:15px;background:linear-gradient(145deg,#e3ebf2,#aab9c9)!important;color:#24374a!important;font:inherit;font-weight:800}
@@ -16737,6 +16741,21 @@ body {background-color:var(--tia-bg)!important;}
 @media(max-width:500px){#app #omarTicketsSection .sla-fields{grid-template-columns:minmax(0,1fr)}#app #omarTicketsSection .sla-panel{padding:11px}}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection :is(input,select,textarea){background:#edf2f7!important;color:#182737!important;-webkit-text-fill-color:#182737!important;box-shadow:none!important;border:1px solid #96a9bb!important;}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection :is(label,h2,h3,summary){color:#f5f8fc!important;-webkit-text-fill-color:currentColor!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection :is(#slaSelectedAgent,#slaSelectedZone){background:#d9f0e2!important;color:#17452d!important;-webkit-text-fill-color:#17452d!important;opacity:1!important;}
+
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-fields{gap:7px 10px!important;margin-top:8px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection #slaForm{padding:9px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-form-fields>label{display:grid!important;grid-template-columns:minmax(95px,32%) minmax(0,1fr)!important;align-items:center!important;gap:6px!important;margin:0!important;font-size:12px!important;line-height:1.35!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-form-fields>label.sla-wide{grid-column:1/-1!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-form-fields>label>span{white-space:normal!important;overflow-wrap:anywhere!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-fields :is(input,select){margin:0!important;min-height:38px!important;height:38px!important;padding:5px 7px!important;font-size:14px!important;line-height:1.35!important;border-radius:8px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-fields input[type=datetime-local]{font-size:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-fields textarea{margin:0!important;min-height:48px!important;padding:6px 7px!important;font-size:14px!important;line-height:1.4!important;border-radius:8px!important;resize:vertical;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-ticket-actions{gap:7px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-ticket-actions button{flex:1 1 75px!important;min-height:38px!important;padding:6px 9px!important;margin:0!important;font-size:13px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection button[data-sla-delete]{background:#8e2637!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#e2a2ab!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection #slaSuggestions:empty{display:none!important;}
+@media(max-width:360px) {#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-form-fields>label{grid-template-columns:minmax(0,1fr)!important;gap:3px!important;}}
 </style>
 
 <script id="omar-sla-script">
@@ -16756,7 +16775,7 @@ body {background-color:var(--tia-bg)!important;}
  const month=()=>local(new Date()).slice(0,7);
  const norm=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
  const searchNorm=v=>norm(v).replace(/[أإآ]/g,'ا').replace(/[\u064b-\u065f\u0640]/g,'');
- const agentOf=r=>String(r.agent_name||'').trim()||'عمر لازم';
+ const agentOf=r=>String(r.agent_name??'').trim()||'عمر لازم';
  const phoneOf=r=>String(r.phone||r.phone_number||'').trim();
  const money=v=>v==null?'غير محددة':Number(v).toLocaleString('en-US')+' د.ع';
  const duration=v=>v==null?'—':Math.floor(Math.max(0,v)/60)+' ساعة و'+Math.floor(Math.max(0,v)%60)+' دقيقة';
@@ -16766,15 +16785,29 @@ body {background-color:var(--tia-bg)!important;}
  const alerted=new Set();
  function calculate(t,now=Date.now()){
   const limit=t.official_limit==null?180:Number(t.official_limit), corrected=t.corrected_minutes==null?null:Number(t.corrected_minutes);
-  const schedule=asDate(t.scheduled_at), end=t.closed_at?asDate(t.closed_at).getTime():now;
-  const mins=corrected!=null?corrected:schedule?Math.max(0,(end-schedule.getTime())/60000):null;
-  const official=t.official_sla==='Out'||t.official_sla==='Within';
-  const late=official?t.official_sla==='Out':mins!=null?mins>limit:null;
+  const created=Date.parse(t.created_at), scheduled=Date.parse(t.scheduled_at), scheduleCreated=Date.parse(t.schedule_created_at);
+  const end=t.closed_at?Date.parse(t.closed_at):now, official=t.official_sla==='Out'||t.official_sla==='Within';
+  let before=null, after=null, excluded=null, deadline=null, paused=false, missingSchedule=false, localMins=null;
+  const elapsed=(a,b)=>Math.max(0,(b-a)/60000);
+  if(Number.isFinite(created)&&Number.isFinite(end)&&(!t.closed_at||end>=created)){
+   if(!t.scheduled_at&&!t.schedule_created_at){
+    before=elapsed(created,end);after=0;excluded=0;localMins=before;deadline=created+limit*60000;
+   }else if(Number.isFinite(scheduleCreated)&&Number.isFinite(scheduled)&&scheduleCreated>=created&&scheduled>=scheduleCreated&&(!t.closed_at||end>=scheduleCreated)){
+    before=elapsed(created,Math.min(end,scheduleCreated));
+    after=elapsed(scheduled,end);
+    excluded=elapsed(scheduleCreated,Math.min(end,scheduled));
+    localMins=before+after;
+    paused=!t.closed_at&&end>=scheduleCreated&&end<scheduled;
+    deadline=elapsed(created,scheduleCreated)>=limit?created+limit*60000:scheduled+(limit-elapsed(created,scheduleCreated))*60000;
+   }else missingSchedule=true;
+  }
+  const mins=corrected!=null?corrected:localMins;
+  const late=official?t.official_sla==='Out':mins!=null?mins>=limit:null;
   const rate=official?(t.official_rate==null?null:Number(t.official_rate)):(rates[t.issue]??null);
   const penalty=late==null?null:late?rate:0;
   const remaining=mins==null?null:Math.max(0,limit-mins);
-  const state=late===true?'late':!t.closed_at&&remaining!=null&&remaining<=30?'warn':late===false?'good':'';
-  return {limit,mins,late,rate,penalty,remaining,state,official,corrected,deadline:schedule?new Date(schedule.getTime()+limit*60000).toISOString():null};
+  const state=late===true?'late':!t.closed_at&&!paused&&remaining!=null&&remaining<=30?'warn':late===false?'good':'';
+  return {limit,mins,late,rate,penalty,remaining,state,official,corrected,before,after,excluded,paused,missingSchedule,deadline:Number.isFinite(deadline)?new Date(deadline).toISOString():null};
  }
  function line(label,value){return '<div class="sla-line"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';}
  function stats(label,value,cls=''){return '<div class="sla-stat"><small>'+esc(label)+'</small><strong class="'+cls+'">'+esc(value)+'</strong></div>';}
@@ -16787,16 +16820,20 @@ body {background-color:var(--tia-bg)!important;}
  }
  function filtered(applyStatus=true){const m=q('slaMonth').value,a=q('slaAgent').value,f=q('slaFilter').value,x=searchNorm(q('slaQuery').value);return tickets.filter(t=>(!m||local(t.created_at).slice(0,7)===m)&&(!a||t.agent_name===a)&&(!x||searchNorm([t.ticket_number,t.subscriber_name,t.phone,t.agent_name,t.issue].join(' ')).includes(x))&&(!applyStatus||f==='all'||f==='open'&&!t.closed_at||f==='closed'&&!!t.closed_at||f==='late'&&calculate(t).late===true));}
  function metric(t){
-  const c=calculate(t), label=c.official?'حسب تقرير الشركة':c.corrected!=null?'حسب مدة الشركة / تعرفة تقديرية':'تقديري حسب الجدولة';
-  let text=!t.scheduled_at&&c.mins==null?'لم يُحدد موعد الجدولة':!t.closed_at&&Date.now()<new Date(t.scheduled_at).getTime()?'يبدأ عند موعد الجدولة':c.late===true?'تجاوز '+duration(Math.max(0,(c.mins??c.limit)-c.limit)):t.closed_at?'ضمن الحد':'متبقي '+clock(c.remaining??0);
-  return '<div class="sla-preview"><div class="sla-line"><span class="sla-badge '+(c.state?'sla-'+c.state:'')+'">'+esc(text)+'</span><span>'+esc(label)+'</span></div>'+line('مدة SLA',duration(c.mins))+line('الحد المسموح',c.limit+' دقيقة')+(!c.official?line('موعد المخالفة المتوقع',fmt(c.deadline)):'')+'<div class="sla-line"><span>الغرامة '+(c.official?'المستوردة':'التقديرية')+'</span><strong class="'+(c.late?'sla-late':'sla-good')+'">'+esc(money(c.penalty))+'</strong></div></div>';
+  const c=calculate(t), label=c.official?'حسب تقرير الشركة':c.corrected!=null?'حسب مدة الشركة / تعرفة تقديرية':'تقديري حسب وقت SLA الفعلي';
+  let text=c.late===true?(c.official?'مخالفة حسب تقرير الشركة':'مخالفة — '+(c.mins!=null&&c.mins>c.limit?'تجاوز '+duration(c.mins-c.limit):'بلغ الحد المسموح')):c.late==null?'الاحتساب غير محسوم':t.closed_at?'ضمن الحد':c.paused?'العداد متوقف حتى موعد الزيارة':'متبقي '+clock(c.remaining??0);
+  return '<div class="sla-preview"><div class="sla-line"><span class="sla-badge '+(c.state?'sla-'+c.state:'')+'">'+esc(text)+'</span><span>'+esc(label)+'</span></div>'
+   +(c.missingSchedule&&!c.official&&c.corrected==null?'<p class="sla-muted">أدخل وقت إنشاء الجدولة الحقيقي للتذكرة القديمة حتى يُحسب SLA بدقة. لم يتم افتراض وقت أو غرامة.</p>':'')
+   +(c.before!=null?line(t.schedule_created_at?'المدة من الإنشاء إلى إنشاء الجدولة':'المدة منذ الإنشاء دون جدولة',duration(c.before))+line('فترة الانتظار المستثناة',duration(c.excluded))+line('المدة بعد حلول موعد الزيارة',duration(c.after)):'')
+   +line('إجمالي مدة SLA',duration(c.mins))+line('الحد المسموح',c.limit+' دقيقة')+(!c.official&&c.corrected==null?line('موعد بلوغ المخالفة',fmt(c.deadline)):'')
+   +'<div class="sla-line"><span>الغرامة '+(c.official?'المستوردة':'التقديرية')+'</span><strong class="'+(c.late?'sla-late':c.late===false?'sla-good':'')+'">'+esc(money(c.penalty))+'</strong></div></div>';
  }
  function renderList(){
-  const list=filtered();q('slaList').innerHTML=list.length?list.map(t=>'<article class="sla-ticket" data-sla-ticket="'+esc(t.id)+'"><div class="sla-line"><strong dir="ltr">'+esc(t.ticket_number)+'</strong><span class="sla-badge">'+(t.closed_at?'مغلقة':'مفتوحة')+'</span></div><h3>'+esc(t.subscriber_name)+'</h3>'+line('الهاتف',t.phone||'—')+line('الوكيل / المنطقة',t.agent_name+' / '+t.zone)+line('نوع التذكرة',t.issue)+line('موعد الإنشاء',fmt(t.created_at))+line('موعد الجدولة',fmt(t.scheduled_at))+line('موعد الإغلاق',fmt(t.closed_at))+line('آخر تحديث',fmt(t.updated_at))+'<p class="sla-description">'+esc(t.description)+'</p>'+(t.notes?'<p class="sla-description">ملاحظات الفني: '+esc(t.notes)+'</p>':'')+'<div data-sla-metric>'+metric(t)+'</div><div class="sla-actions"><button type="button" data-sla-edit="'+esc(t.id)+'">تعديل</button>'+(!t.closed_at?'<button type="button" data-sla-close="'+esc(t.id)+'">إغلاق التذكرة</button>':'')+'</div></article>').join(''):'<p class="sla-muted">'+(loaded?'لا توجد تذاكر مطابقة.':'لم تُحمّل التذاكر بعد.')+'</p>';
+  const list=filtered();q('slaList').innerHTML=list.length?list.map(t=>'<article class="sla-ticket" data-sla-ticket="'+esc(t.id)+'"><div class="sla-line"><strong dir="ltr">'+esc(t.ticket_number)+'</strong><span class="sla-badge">'+(t.closed_at?'مغلقة':'مفتوحة')+'</span></div><h3>'+esc(t.subscriber_name)+'</h3>'+line('الهاتف',t.phone||'—')+line('الوكيل / المنطقة',t.agent_name+' / '+t.zone)+line('نوع التذكرة',t.issue)+line('موعد الإنشاء',fmt(t.created_at))+line('وقت إنشاء الجدولة',fmt(t.schedule_created_at))+line('موعد الزيارة المجدول',fmt(t.scheduled_at))+line('موعد الإغلاق',fmt(t.closed_at))+line('آخر تحديث',fmt(t.updated_at))+'<p class="sla-description">'+esc(t.description)+'</p>'+(t.notes?'<p class="sla-description">ملاحظات الفني: '+esc(t.notes)+'</p>':'')+'<div data-sla-metric>'+metric(t)+'</div><div class="sla-actions sla-ticket-actions"><button type="button" data-sla-edit="'+esc(t.id)+'">تعديل</button>'+(!t.closed_at?'<button type="button" data-sla-close="'+esc(t.id)+'">إغلاق التذكرة</button>':'')+'<button type="button" data-sla-delete="'+esc(t.id)+'">حذف</button></div></article>').join(''):'<p class="sla-muted">'+(loaded?'لا توجد تذاكر مطابقة.':'لم تُحمّل التذاكر بعد.')+'</p>';
   renderSummary();
  }
  function updateAgents(){const a=q('slaAgent'),v=a.value;const names=[...new Set(tickets.map(t=>t.agent_name))].sort((x,y)=>x.localeCompare(y,'ar'));a.replaceChildren(new Option('جميع الوكلاء',''),...names.map(n=>new Option(n,n)));if(requestedAgent&&names.includes(requestedAgent)){a.value=requestedAgent;requestedAgent='';}else if(names.includes(v))a.value=v;}
- function errText(e){if(e?.code==='42P01'||e?.code==='PGRST205')return 'جدول التذاكر غير مثبت. نفّذ ملف SQL المرفق أولاً في Supabase.';if(e?.code==='23505')return 'رقم التذكرة موجود بالفعل.';if(e?.code==='42501')return 'لا توجد صلاحية لإدارة التذاكر.';return e?.message||'تعذر الاتصال بقاعدة البيانات.';}
+ function errText(e){if(e?.code==='42P01'||e?.code==='PGRST205')return 'جدول التذاكر غير مثبت. نفّذ ملف SQL المرفق أولاً في Supabase.';if(e?.code==='PGRST204'||e?.code==='42703')return 'نفّذ ملف تحديث SQL الخاص بمواعيد SLA أولاً، ثم أعد المحاولة.';if(e?.code==='23505')return 'رقم التذكرة موجود بالفعل.';if(e?.code==='42501')return 'لا توجد صلاحية لإدارة التذاكر.';return e?.message||'تعذر الاتصال بقاعدة البيانات.';}
  async function reload(silent=false){
   if(!active()||pending)return;
   pending=true;const token=++request,p=teamProfile;
@@ -16810,19 +16847,28 @@ body {background-color:var(--tia-bg)!important;}
   }catch(e){if(token===request&&p===teamProfile){status(errText(e));q('omarTicketsCount').textContent='تعذر التحميل';}}
   finally{pending=false;}
  }
- function syncSelected(){q('slaSelected').textContent=selected?selected.subscriber_name+' | '+(phoneOf(selected)||'بدون هاتف')+' | '+agentOf(selected)+' | '+selected.zone:'لم يتم اختيار المشترك';}
+ function syncSelected(){
+  q('slaSelected').textContent=selected?'المشترك: '+selected.subscriber_name+' | الهاتف: '+(phoneOf(selected)||'بدون هاتف'):'لم يتم اختيار المشترك';
+  q('slaSelectedAgent').value=selected?agentOf(selected):'';
+  q('slaSelectedZone').value=selected?String(selected.zone??''):'';
+ }
  function updateSuggestions(){const x=searchNorm(q('slaSearchSub').value),box=q('slaSuggestions');box.replaceChildren();if(x.length<2)return;for(const r of rows.filter(r=>searchNorm(r.subscriber_name+' '+phoneOf(r)).includes(x)).slice(0,15)){const b=document.createElement('button');b.type='button';b.textContent=r.subscriber_name+' — '+agentOf(r)+' / '+r.zone+' / FAT'+r.fat_number+' / '+r.slot_number;b.addEventListener('click',()=>{selected={...r};q('slaSearchSub').value=r.subscriber_name;box.replaceChildren();syncSelected();});box.append(b);}}
  function kind(){return q('slaKind').value==='other'?q('slaOther').value.trim():q('slaKind').value;}
  function showOther(){q('slaOtherLabel').hidden=q('slaKind').value!=='other';q('slaOther').required=!q('slaOtherLabel').hidden;}
  function draft(){
   const corrected=q('slaCorrected').value;
-  const issue=kind(), created_at=fromLocal(q('slaCreated').value),scheduled_at=fromLocal(q('slaScheduled').value),closed_at=fromLocal(q('slaClosed').value);
+  const issue=kind(), created_at=fromLocal(q('slaCreated').value),schedule_created_at=fromLocal(q('slaScheduleCreated').value),scheduled_at=fromLocal(q('slaScheduled').value),closed_at=fromLocal(q('slaClosed').value);
   const c=corrected===''?null:Number(corrected);
   if(!created_at)throw new Error('حدد موعد الإنشاء.');
-  if(scheduled_at&&scheduled_at<created_at||closed_at&&closed_at<created_at)throw new Error('الجدولة والإغلاق لا يمكن أن يسبقا الإنشاء.');
+  if(scheduled_at&&scheduled_at<created_at||closed_at&&closed_at<created_at||schedule_created_at&&schedule_created_at<created_at)throw new Error('الجدولة والإغلاق لا يمكن أن يسبقا الإنشاء.');
+  const legacyUnchanged=editing&&editing.scheduled_at&&!editing.schedule_created_at&&!schedule_created_at&&local(editing.scheduled_at)===q('slaScheduled').value&&local(editing.created_at)===q('slaCreated').value;
+  if(Boolean(schedule_created_at)!==Boolean(scheduled_at)&&!legacyUnchanged)throw new Error('أدخل وقت إنشاء الجدولة وموعد الزيارة معاً، أو اتركهما فارغين إن لم تُجدول التذكرة.');
+  if(schedule_created_at&&scheduled_at<schedule_created_at)throw new Error('موعد الزيارة لا يمكن أن يسبق وقت إنشاء الجدولة.');
+  if(schedule_created_at&&closed_at&&closed_at<schedule_created_at)throw new Error('الإغلاق لا يمكن أن يسبق وقت إنشاء الجدولة.');
   if(c!=null&&(!closed_at||!Number.isFinite(c)||c<0||c>=10000000))throw new Error('مدة الشركة تتطلب تذكرة مغلقة وقيمة صحيحة.');
   const officialUnchanged=editing?.official_sla&&editing.issue===issue&&String(editing.subscriber_id)===String(selected?.id)&&local(editing.created_at)===q('slaCreated').value&&local(editing.scheduled_at)===q('slaScheduled').value&&local(editing.closed_at)===q('slaClosed').value&&Number(editing.corrected_minutes)===Number(c)&&(editing.corrected_minutes==null)===(c==null);
-  return {issue,created_at,scheduled_at,closed_at,corrected_minutes:c,official_sla:officialUnchanged?editing.official_sla:null,official_limit:officialUnchanged?editing.official_limit:null,official_rate:officialUnchanged?editing.official_rate:null};
+  // Adding the missing local schedule-creation time alone does not invalidate an official company result.
+  return {issue,created_at,schedule_created_at,scheduled_at,closed_at,corrected_minutes:c,official_sla:officialUnchanged?editing.official_sla:null,official_limit:officialUnchanged?editing.official_limit:null,official_rate:officialUnchanged?editing.official_rate:null};
  }
  function previewForm(){try{q('slaPreview').innerHTML=metric(draft());}catch(e){q('slaPreview').textContent=e.message;}}
  function newForm(t=null,closing=false){
@@ -16831,7 +16877,7 @@ body {background-color:var(--tia-bg)!important;}
   q('slaForm').reset();q('slaForm').hidden=false;q('slaFormTitle').textContent=closing?'إغلاق التذكرة':t?'تعديل التذكرة':'إضافة تذكرة';
   q('slaNumber').value=t?.ticket_number||'';q('slaNumber').readOnly=!!t;q('slaSearchSub').value=t?.subscriber_name||'';
   q('slaKind').value=t&&!known.includes(t.issue)?'other':t?.issue||known[0];q('slaOther').value=t&&!known.includes(t.issue)?t.issue:'';
-  q('slaCreated').value=local(t?.created_at||new Date());q('slaScheduled').value=local(t?.scheduled_at);q('slaClosed').value=local(closing?new Date():t?.closed_at);
+  q('slaCreated').value=local(t?.created_at||new Date());q('slaScheduleCreated').value=local(t?.schedule_created_at);q('slaScheduled').value=local(t?.scheduled_at);q('slaClosed').value=local(closing?new Date():t?.closed_at);
   if(t?.corrected_minutes!=null)q('slaCorrected').value=t.corrected_minutes;
   q('slaDescription').value=t?.description||'';q('slaNotes').value=t?.notes||'';q('slaSuggestions').replaceChildren();showOther();syncSelected();previewForm();q('slaForm').scrollIntoView({block:'start',behavior:'smooth'});
  }
@@ -16844,7 +16890,7 @@ body {background-color:var(--tia-bg)!important;}
    if(!q('slaNumber').value.trim()||!kind()||!q('slaDescription').value.trim())throw new Error('أكمل رقم التذكرة والنوع والوصف.');
    const values={...draft(),ticket_number:q('slaNumber').value.trim().toLowerCase(),subscriber_id:String(selected.id),subscriber_name:selected.subscriber_name,phone:phoneOf(selected),agent_name:agentOf(selected),zone:selected.zone,description:q('slaDescription').value.trim(),notes:q('slaNotes').value.trim()};
    // Preserve imported second-level timestamps when their minute-level inputs were not changed.
-   if(editing)for(const k of ['created_at','scheduled_at','closed_at'])if(local(editing[k])===local(values[k]))values[k]=editing[k];
+   if(editing)for(const k of ['created_at','schedule_created_at','scheduled_at','closed_at'])if(local(editing[k])===local(values[k]))values[k]=editing[k];
    if(editing?.official_sla&&!values.official_sla&&!confirm('تعديل بيانات الاحتساب يلغي نتيجة الشركة لهذه التذكرة ويعيدها إلى التقدير. هل تتابع؟'))return;
    setBusy(true);
    const operation=editing?db.from(table).update(values).eq('id',editing.id).eq('updated_at',editing.updated_at):db.from(table).insert(values);
@@ -16853,7 +16899,31 @@ body {background-color:var(--tia-bg)!important;}
    cancelForm();status('تم حفظ التذكرة.');await reload(true);if(visible())showToast('تم حفظ التذكرة');
   }catch(e){if(p===teamProfile)status(errText(e));}finally{if(p===teamProfile)setBusy(false);}
  }
- function alerts(){if(!active()||!loaded||document.hidden)return;for(const t of tickets){if(t.closed_at||!t.scheduled_at||Date.now()<Date.parse(t.scheduled_at))continue;const c=calculate(t);const phase=c.late?'late':c.remaining<=30?'warn':'';if(!phase)continue;const key=t.id+'|'+t.scheduled_at+'|'+phase;if(alerted.has(key))continue;alerted.add(key);if(phase==='late')alerted.add(t.id+'|'+t.scheduled_at+'|warn');showToast((phase==='late'?'مخالفة SLA تقديرية: ':'تنبيه SLA: أقل من 30 دقيقة — ')+t.ticket_number+' / '+t.subscriber_name);break;}}
+ async function deleteTicket(t){
+  if(!visible()||busy)return;
+  if(pending){status('انتظر اكتمال تحديث القائمة ثم أعد المحاولة.');return;}
+  if(!confirm('حذف التذكرة '+t.ticket_number+' للمشترك '+t.subscriber_name+' نهائياً من سجل التذاكر والأرشيف؟ لا يمكن التراجع عن الحذف. لن تتغير بيانات المشترك أو المحفظة.'))return;
+  const p=teamProfile;setBusy(true);
+  try{
+   const {data,error}=await db.from(table).delete().eq('id',t.id).eq('updated_at',t.updated_at).select('id');
+   if(error)throw error;
+   if(!data?.length)throw new Error('لم يتم الحذف: ربما تغيرت التذكرة من جهاز آخر أو لا توجد صلاحية. حدّث القائمة ثم أعد المحاولة.');
+   if(p!==teamProfile||!active())return;
+   if(editing&&String(editing.id)===String(t.id))cancelForm();
+   tickets=tickets.filter(row=>String(row.id)!==String(t.id));
+   updateAgents();renderList();q('omarTicketsCount').textContent=String(tickets.filter(row=>!row.closed_at).length)+' مفتوحة';
+   status('تم حذف التذكرة.');showToast('تم حذف التذكرة');await reload(true);
+  }catch(e){if(p===teamProfile)status(errText(e));}
+  finally{if(p===teamProfile)setBusy(false);}
+ }
+ function alerts(){if(!active()||!loaded||document.hidden)return;for(const t of tickets){
+  if(t.closed_at)continue;const c=calculate(t);if(c.late==null)continue;
+  const phase=c.late?'late':!c.paused&&c.remaining!=null&&c.remaining<=30?'warn':'';
+  if(!phase)continue;
+  const base=[t.id,t.created_at,t.schedule_created_at||'',t.scheduled_at||''].join('|'),key=base+'|'+phase;
+  if(alerted.has(key))continue;alerted.add(key);if(phase==='late')alerted.add(base+'|warn');
+  showToast((phase==='late'?'مخالفة SLA تقديرية: ':'تنبيه SLA: 30 دقيقة أو أقل — ')+t.ticket_number+' / '+t.subscriber_name);break;
+ }}
  function reset(){request++;requestedAgent='';tickets=[];loaded=false;preview=[];alerted.clear();refreshed=0;cancelForm();setBusy(false);q('slaList').replaceChildren();q('slaSummary').replaceChildren();q('slaAgentSummary').replaceChildren();q('slaImportStatus').textContent='';q('slaFile').value='';q('slaQuery').value='';q('slaMonth').value=month();q('slaAgent').replaceChildren(new Option('جميع الوكلاء',''));q('slaFilter').value='all';q('omarTicketsCount').textContent='إدارة ومتابعة SLA';status('');}
  function access(){const a=active();q('omarTicketsLink').hidden=!a;q('omarTicketsMenu').hidden=!a;q('slaAgentLink').hidden=!a||!selectedSubscriberAgent;if(profileSeen!==teamProfile){profileSeen=teamProfile;reset();}if(a&&!loaded&&!pending&&Date.now()-refreshed>60000){refreshed=Date.now();reload(true);}}
  function open(agent=''){if(!active())return;showSection('omarTicketsSection');q('sidebar').classList.remove('open');q('slaMonth').value=month();requestedAgent=agent;q('slaAgent').value=agent;q('slaFilter').value='all';q('slaQuery').value='';renderList();reload(true);}
@@ -16865,7 +16935,7 @@ body {background-color:var(--tia-bg)!important;}
  q('slaRefresh').addEventListener('click',()=>reload());q('slaSearchSub').addEventListener('input',()=>{selected=null;syncSelected();updateSuggestions();});
  q('slaKind').addEventListener('change',showOther);q('slaForm').addEventListener('input',previewForm);q('slaForm').addEventListener('change',previewForm);
  for(const id of ['slaMonth','slaAgent','slaFilter','slaQuery'])q(id).addEventListener(id==='slaQuery'?'input':'change',renderList);
- q('slaList').addEventListener('click',e=>{const b=e.target.closest('[data-sla-edit],[data-sla-close]');if(!b)return;const t=tickets.find(t=>String(t.id)===(b.dataset.slaEdit||b.dataset.slaClose));if(t)newForm(t,!!b.dataset.slaClose);});
+ q('slaList').addEventListener('click',e=>{const b=e.target.closest('[data-sla-edit],[data-sla-close],[data-sla-delete]');if(!b||busy)return;const t=tickets.find(t=>String(t.id)===(b.dataset.slaEdit||b.dataset.slaClose||b.dataset.slaDelete));if(t){if(b.dataset.slaDelete)deleteTicket(t);else newForm(t,!!b.dataset.slaClose);}});
  function excelDate(v){
   if(v==null||v==='')return null;
   if(typeof v==='number'){const x=XLSX.SSF.parse_date_code(v);if(!x||x.y<2000)throw new Error('تاريخ Excel غير صالح');return fromLocal([x.y,String(x.m).padStart(2,'0'),String(x.d).padStart(2,'0')].join('-')+'T'+[x.H,x.M,x.S].map(n=>String(n).padStart(2,'0')).join(':'));}
@@ -16905,7 +16975,8 @@ body {background-color:var(--tia-bg)!important;}
      const sla=String(r['SLA Status']||'').trim(), limit=Number(r.SLA);
      if(!issue||!created_at||!closed_at||scheduled_at&&scheduled_at<created_at||closed_at<created_at||!['Within','Out'].includes(sla)||corrected==null||!Number.isFinite(corrected)||corrected<0||corrected>=10000000||!Number.isFinite(limit)||limit<=0||limit>=10000000)throw new Error('بيانات SLA أو التواريخ ناقصة / غير صالحة');
      const rate=amounts.get(norm(r.Partner)+'|'+norm(issue)+'|'+norm(r.Governorate))??null;
-     const values={ticket_number:n,subscriber_id:String(sub.id),subscriber_name:old?.subscriber_name||sub.subscriber_name,phone:old?.phone??phoneOf(sub),agent_name:old?.agent_name||agentOf(sub),zone:old?.zone||sub.zone,issue,created_at,scheduled_at,closed_at,description:String(r.Description||old?.description||'استيراد تقرير SLA').trim().slice(0,5000)||'استيراد تقرير SLA',notes:old?.notes||'',corrected_minutes:corrected,official_sla:sla,official_limit:limit,official_rate:rate};
+     const schedule_created_at=old?.schedule_created_at&&Date.parse(old.created_at)===Date.parse(created_at)&&Date.parse(old.scheduled_at)===Date.parse(scheduled_at)&&Date.parse(old.schedule_created_at)<=Date.parse(closed_at)?old.schedule_created_at:null;
+     const values={ticket_number:n,subscriber_id:String(sub.id),subscriber_name:old?.subscriber_name||sub.subscriber_name,phone:old?.phone??phoneOf(sub),agent_name:old?.agent_name||agentOf(sub),zone:old?.zone||sub.zone,issue,created_at,schedule_created_at,scheduled_at,closed_at,description:String(r.Description||old?.description||'استيراد تقرير SLA').trim().slice(0,5000)||'استيراد تقرير SLA',notes:old?.notes||'',corrected_minutes:corrected,official_sla:sla,official_limit:limit,official_rate:rate};
      if(n.length>100||issue.length>150)throw new Error('طول رقم التذكرة أو نوعها غير صالح');
      if(sla==='Out'&&rate==null)notes.push(n+' — مخالفة بدون تعرفة موثقة في الملخص');
      preview.push({old,values});if(old)existingCount++;else newCount++;
@@ -16923,7 +16994,7 @@ body {background-color:var(--tia-bg)!important;}
    q('slaImportStatus').textContent='تم حفظ '+done+' من '+current.length+'...';
   }}finally{if(p===teamProfile){preview=[];setBusy(false);q('slaImportStatus').textContent='تم حفظ '+done+' من '+current.length+'\n'+errors.join('\n');await reload(true);}}
  }
- async function exportReport(){if(!visible()||busy)return;const p=teamProfile;try{await loadSpreadsheetLibrary();if(!visible()||p!==teamProfile)return;const data=filtered().map(t=>{const c=calculate(t);return {'رقم التذكرة':t.ticket_number,'الاسم':t.subscriber_name,'الهاتف':t.phone,'الوكيل':t.agent_name,'المنطقة':t.zone,'النوع':t.issue,'الإنشاء':fmt(t.created_at),'الجدولة':fmt(t.scheduled_at),'الإغلاق':fmt(t.closed_at),'الوصف':t.description,'ملاحظات الفني':t.notes,'المدة المحتسبة بالدقائق':c.mins==null?'':Number(c.mins.toFixed(2)),'الحالة':c.late==null?'غير محددة':c.late?'مخالفة':'ضمن الحد','الغرامة':c.penalty??'غير محددة','مصدر الاحتساب':c.official?'تقرير الشركة':'تقديري'};});if(!data.length)throw new Error('لا توجد تذاكر للتصدير.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(data),'SLA');XLSX.writeFile(book,'OMAR_FTTH_SLA_'+(q('slaMonth').value||'ALL')+'.xlsx');}catch(e){if(p===teamProfile)status(errText(e));}}
+ async function exportReport(){if(!visible()||busy)return;const p=teamProfile;try{await loadSpreadsheetLibrary();if(!visible()||p!==teamProfile)return;const data=filtered().map(t=>{const c=calculate(t);return {'رقم التذكرة':t.ticket_number,'الاسم':t.subscriber_name,'الهاتف':t.phone,'الوكيل':t.agent_name,'المنطقة':t.zone,'النوع':t.issue,'الإنشاء':fmt(t.created_at),'وقت إنشاء الجدولة':fmt(t.schedule_created_at),'موعد الزيارة المجدول':fmt(t.scheduled_at),'الإغلاق':fmt(t.closed_at),'قبل الجدولة (دقيقة)':c.before==null?'':Number(c.before.toFixed(2)),'الانتظار المستثنى (دقيقة)':c.excluded==null?'':Number(c.excluded.toFixed(2)),'بعد موعد الزيارة (دقيقة)':c.after==null?'':Number(c.after.toFixed(2)),'الوصف':t.description,'ملاحظات الفني':t.notes,'المدة المحتسبة بالدقائق':c.mins==null?'':Number(c.mins.toFixed(2)),'الحالة':c.late==null?'غير محددة':c.late?'مخالفة':'ضمن الحد','الغرامة':c.penalty??'غير محددة','مصدر الاحتساب':c.official?'تقرير الشركة':'تقديري'};});if(!data.length)throw new Error('لا توجد تذاكر للتصدير.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(data),'SLA');XLSX.writeFile(book,'OMAR_FTTH_SLA_'+(q('slaMonth').value||'ALL')+'.xlsx');}catch(e){if(p===teamProfile)status(errText(e));}}
  q('slaFile').addEventListener('change',()=>{preview=[];q('slaImport').disabled=true;q('slaImportStatus').textContent='';});
  q('slaInspect').addEventListener('click',inspect);q('slaImport').addEventListener('click',importReport);q('slaExport').addEventListener('click',exportReport);
  // Refresh after navigation/login, including returning through the global back button.
