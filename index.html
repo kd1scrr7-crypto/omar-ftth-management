@@ -5904,8 +5904,10 @@ class="zone-grid">
    <h3 id="slaFormTitle">إضافة تذكرة</h3>
    <div class="sla-fields sla-form-fields">
     <label><span>رقم التذكرة</span><input id="slaNumber" required maxlength="100" dir="ltr"></label>
-    <label><span>نوع التذكرة</span><select id="slaKind" required><option value="FAT-USER Low Power">ضعف البور — FAT-USER Low Power</option><option value="User Issue">مشكلة المشترك — User Issue</option><option value="FAT-USER Fiber Cut">قطع الفايبر — FAT-USER Fiber Cut</option><option value="User Refill Delay">تأخر التجديد — User Refill Delay</option><option value="other">نوع آخر</option></select></label>
+    <label><span>نوع التذكرة</span><select id="slaKind" required><option value="FAT-USER Low Power">انقطاع بور / ضعف البور — 4,000 د.ع</option><option value="User Issue">ضعف خدمة / مشكلة المشترك — 2,000 د.ع</option><option value="FAT-USER Fiber Cut">قطع الفايبر — FAT-USER Fiber Cut</option><option value="User Refill Delay">تأخر التجديد — User Refill Delay</option><option value="other">نوع آخر</option></select></label>
     <label id="slaOtherLabel" hidden><span>اسم النوع</span><input id="slaOther" maxlength="150"></label>
+    <label><span id="slaRateLabel">تعرفة المخالفة (د.ع)</span><input id="slaRate" type="number" inputmode="numeric" min="0" max="2147483647" step="1" placeholder="أدخل التعرفة عند عدم تحديدها"></label>
+    <div id="slaRateHint" class="sla-wide sla-muted" aria-live="polite"></div>
     <label class="sla-wide"><span>ابحث عن المشترك (الاسم أو الهاتف)</span><input id="slaSearchSub" type="search" placeholder="اختر المشترك من النتائج"></label><div class="sla-wide" id="slaSuggestions"></div>
     <div id="slaSelected" class="sla-wide sla-muted" aria-live="polite">لم يتم اختيار المشترك</div>
     <label><span>الوكيل (تلقائي)</span><input id="slaSelectedAgent" readonly placeholder="اختر المشترك أولاً"></label>
@@ -5928,6 +5930,7 @@ class="zone-grid">
    <label>الحالة<select id="slaFilter"><option value="all">الكل</option><option value="open">مفتوحة</option><option value="closed">مغلقة</option><option value="late">مخالفة</option></select></label>
    <label>البحث<input type="search" id="slaQuery" placeholder="الاسم، الهاتف، رقم التذكرة"></label>
   </div>
+  <div class="sla-actions sla-report-actions"><button type="button" id="slaPdf" disabled><svg class="action-icon" aria-hidden="true"><use href="#i-pdf"></use></svg> سحب تقرير PDF للوكلاء</button></div>
   <div id="slaSummary" class="sla-grid"></div>
   <div id="slaAgentSummary"></div>
   <div id="slaList"></div>
@@ -16756,13 +16759,40 @@ body {background-color:var(--tia-bg)!important;}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection button[data-sla-delete]{background:#8e2637!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#e2a2ab!important;}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection #slaSuggestions:empty{display:none!important;}
 @media(max-width:360px) {#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-form-fields>label{grid-template-columns:minmax(0,1fr)!important;gap:3px!important;}}
+
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection #slaPdf{background:#176547!important;color:#fff!important;-webkit-text-fill-color:#fff!important;width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection #slaRate[readonly]{background:#d9f0e2!important;color:#17452d!important;-webkit-text-fill-color:#17452d!important;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-agent-report-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;margin:7px 0!important;padding:8px!important;border:1px solid #8296a7;border-radius:8px;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection .sla-agent-report-row div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection button[data-sla-pdf],#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app #omarTicketsSection button[data-sla-agent-pdf]{background:#176547!important;color:white!important;-webkit-text-fill-color:white!important;}
+@media print {
+ #pdfPrintArea .sla-print {color:#172033!important;direction:rtl;font-size:10pt;}
+ #pdfPrintArea .sla-print .sla-agent-report + .sla-agent-report{break-before:page;page-break-before:always;}
+ #pdfPrintArea .sla-print .pdf-head{break-after:avoid;page-break-after:avoid;}
+ #pdfPrintArea .sla-print .pdf-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+ #pdfPrintArea .sla-print .pdf-stat{padding:7px;min-width:0;overflow-wrap:anywhere;}
+ #pdfPrintArea .sla-print .pdf-stat-value{font-size:12pt;}
+ #pdfPrintArea .sla-print .sla-pdf-ticket{border:1px solid #a6b6c6;border-radius:8px;margin:8px 0;padding:9px;background:#fff;color:#172033!important;overflow-wrap:anywhere;}
+ #pdfPrintArea .sla-print .sla-pdf-ticket-short{break-inside:avoid;page-break-inside:avoid;}
+ #pdfPrintArea .sla-print .sla-pdf-title{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:6px;padding:6px;background:#edf5fc;color:#123963;border-radius:5px;font-weight:800;break-after:avoid;}
+ #pdfPrintArea .sla-print .sla-pdf-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:7px 0;}
+ #pdfPrintArea .sla-print .sla-pdf-cell{display:flex;justify-content:space-between;align-items:baseline;gap:5px;padding-bottom:3px;border-bottom:1px solid #d8e0eb;min-width:0;}
+ #pdfPrintArea .sla-print .sla-pdf-cell span{color:#405366!important;font-size:9pt;}
+ #pdfPrintArea .sla-print .sla-pdf-cell strong{color:#172033!important;text-align:left;font-size:9pt;overflow-wrap:anywhere;}
+ #pdfPrintArea .sla-print .sla-pdf-late{color:#b91c1c!important;background:#fff1f2!important;font-weight:900;}
+ #pdfPrintArea .sla-print .sla-pdf-good{color:#166534!important;background:#f0fdf4!important;font-weight:900;}
+ #pdfPrintArea .sla-print .sla-pdf-unknown{color:#92400e!important;background:#fff7ed!important;font-weight:900;}
+ #pdfPrintArea .sla-print .sla-pdf-result{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 9px;border-radius:5px;margin-top:6px;}
+ #pdfPrintArea .sla-print .sla-pdf-desc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:7px 0 1px;color:#172033!important;font-size:9pt;}
+ #pdfPrintArea .sla-print .sla-pdf-note{font-size:9pt;color:#475569!important;margin:6px 0;line-height:1.5;}
+}
 </style>
 
 <script id="omar-sla-script">
 (()=>{
  'use strict';
  const q=id=>document.getElementById(id), section=q('omarTicketsSection'), app=q('app');
- const table='omar_sla_tickets', rates={'FAT-USER Low Power':4000,'User Issue':2000};
+ const table='omar_sla_tickets';
  const known=['FAT-USER Low Power','User Issue','FAT-USER Fiber Cut','User Refill Delay'];
  const allowed=()=>!!teamProfile?.active && canEditDashboard();
  const active=()=>allowed()&&!app.classList.contains('hidden');
@@ -16775,10 +16805,18 @@ body {background-color:var(--tia-bg)!important;}
  const month=()=>local(new Date()).slice(0,7);
  const norm=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
  const searchNorm=v=>norm(v).replace(/[أإآ]/g,'ا').replace(/[\u064b-\u065f\u0640]/g,'');
+ // Tariffs verified in the company workbook, with the Arabic labels approved by the user.
+ const rateKey=v=>searchNorm(v).replace(/[-_–—]+/g,' ').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+ const rateAliases=new Map([
+  ...['FAT-USER Low Power','انقطاع بور','انقطاع البور','ضعف بور','ضعف البور','بور ضعيف','ضعف البور — FAT-USER Low Power','انقطاع بور / ضعف البور'].map(v=>[rateKey(v),4000]),
+  ...['User Issue','ضعف خدمة','ضعف الخدمة','مشكلة المشترك','مشكله المشترك','مشكلة المشترك — User Issue','ضعف خدمة / مشكلة المشترك'].map(v=>[rateKey(v),2000])
+ ]);
+ const tariff=issue=>rateAliases.get(rateKey(issue))??null;
+ const validRate=v=>v!=null&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0&&Number(v)<=2147483647?Number(v):null;
  const agentOf=r=>String(r.agent_name??'').trim()||'عمر لازم';
  const phoneOf=r=>String(r.phone||r.phone_number||'').trim();
  const money=v=>v==null?'غير محددة':Number(v).toLocaleString('en-US')+' د.ع';
- const duration=v=>v==null?'—':Math.floor(Math.max(0,v)/60)+' ساعة و'+Math.floor(Math.max(0,v)%60)+' دقيقة';
+ const duration=v=>{if(v==null)return '—';const m=Math.floor(Math.max(0,v)+1e-9),h=Math.floor(m/60),r=m%60;return h?h+' ساعة'+(r?' و'+r+' دقيقة':''):r+' دقيقة';};
  const clock=v=>{const s=Math.max(0,Math.ceil(v*60));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
  const status=t=>q('slaStatus').textContent=t;
  let tickets=[], loaded=false, selected=null, editing=null, preview=[], busy=false, request=0, profileSeen=null, refreshed=0, pending=false, requestedAgent='';
@@ -16803,20 +16841,24 @@ body {background-color:var(--tia-bg)!important;}
   }
   const mins=corrected!=null?corrected:localMins;
   const late=official?t.official_sla==='Out':mins!=null?mins>=limit:null;
-  const rate=official?(t.official_rate==null?null:Number(t.official_rate)):(rates[t.issue]??null);
+  const importedRate=official?validRate(t.official_rate):null, autoRate=tariff(t.issue), manualRate=validRate(t.manual_rate);
+  const rate=importedRate??autoRate??manualRate;
+  const rateSource=importedRate!=null?'تقرير الشركة':autoRate!=null?'تعرفة النوع المعتمدة':manualRate!=null?'تعرفة مدخلة يدوياً':'تعرفة غير محددة';
   const penalty=late==null?null:late?rate:0;
+  const penaltyOfficial=official&&(late===false||importedRate!=null);
+  const penaltySource=penaltyOfficial?'تقرير الشركة':late==null?'احتساب غير محسوم':rateSource;
   const remaining=mins==null?null:Math.max(0,limit-mins);
   const state=late===true?'late':!t.closed_at&&!paused&&remaining!=null&&remaining<=30?'warn':late===false?'good':'';
-  return {limit,mins,late,rate,penalty,remaining,state,official,corrected,before,after,excluded,paused,missingSchedule,deadline:Number.isFinite(deadline)?new Date(deadline).toISOString():null};
+  return {limit,mins,late,rate,penalty,remaining,state,official,corrected,before,after,excluded,paused,missingSchedule,rateSource,penaltyOfficial,penaltySource,deadline:Number.isFinite(deadline)?new Date(deadline).toISOString():null};
  }
  function line(label,value){return '<div class="sla-line"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';}
  function stats(label,value,cls=''){return '<div class="sla-stat"><small>'+esc(label)+'</small><strong class="'+cls+'">'+esc(value)+'</strong></div>';}
- function summarize(list){let open=0,closed=0,late=0,estimate=0,official=0,unknown=0;for(const t of list){const c=calculate(t);if(t.closed_at)closed++;else open++;if(c.late)late++;if(c.penalty==null)unknown++;else if(c.official)official+=c.penalty;else estimate+=c.penalty;}return {open,closed,late,estimate,official,unknown};}
+ function summarize(list,now=Date.now()){let open=0,closed=0,late=0,estimate=0,official=0,unknown=0;for(const t of list){const c=calculate(t,now);if(t.closed_at)closed++;else open++;if(c.late)late++;if(c.penalty==null)unknown++;else if(c.penaltyOfficial)official+=c.penalty;else estimate+=c.penalty;}return {open,closed,late,estimate,official,unknown};}
  function renderSummary(){
   const all=filtered(false), s=summarize(all);
   q('slaSummary').innerHTML=stats('إجمالي التذاكر',all.length)+stats('مفتوحة',s.open,'sla-warn')+stats('مغلقة',s.closed,'sla-good')+stats('مخالفة',s.late,'sla-late')+stats('غرامات تقديرية',money(s.estimate),'sla-warn')+stats('غرامات تقرير الشركة',money(s.official),'sla-late')+(s.unknown?stats('غير محسومة / بلا تعرفة',s.unknown):'');
   const groups=new Map();for(const t of all){if(!groups.has(t.agent_name))groups.set(t.agent_name,[]);groups.get(t.agent_name).push(t);}
-  q('slaAgentSummary').innerHTML=groups.size?'<details><summary>ملخص غرامات الوكلاء</summary>'+[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([a,l])=>{const v=summarize(l);return line(a,l.length+' تذكرة | تقديري '+money(v.estimate)+' | تقرير '+money(v.official)+(v.unknown?' | غير محسومة '+v.unknown:''));}).join('')+'</details>':'';
+  q('slaAgentSummary').innerHTML=groups.size?'<details><summary>ملخص غرامات الوكلاء</summary>'+[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([a,l])=>{const v=summarize(l);return '<div class="sla-agent-report-row"><div><strong>'+esc(a)+'</strong><br>'+esc(l.length+' تذكرة | تقديري '+money(v.estimate)+' | تقرير '+money(v.official)+(v.unknown?' | غير محسومة '+v.unknown:''))+'</div><button type="button" data-sla-agent-pdf="'+esc(a)+'">PDF</button></div>';}).join('')+'</details>':'';
  }
  function filtered(applyStatus=true){const m=q('slaMonth').value,a=q('slaAgent').value,f=q('slaFilter').value,x=searchNorm(q('slaQuery').value);return tickets.filter(t=>(!m||local(t.created_at).slice(0,7)===m)&&(!a||t.agent_name===a)&&(!x||searchNorm([t.ticket_number,t.subscriber_name,t.phone,t.agent_name,t.issue].join(' ')).includes(x))&&(!applyStatus||f==='all'||f==='open'&&!t.closed_at||f==='closed'&&!!t.closed_at||f==='late'&&calculate(t).late===true));}
  function metric(t){
@@ -16826,14 +16868,16 @@ body {background-color:var(--tia-bg)!important;}
    +(c.missingSchedule&&!c.official&&c.corrected==null?'<p class="sla-muted">أدخل وقت إنشاء الجدولة الحقيقي للتذكرة القديمة حتى يُحسب SLA بدقة. لم يتم افتراض وقت أو غرامة.</p>':'')
    +(c.before!=null?line(t.schedule_created_at?'المدة من الإنشاء إلى إنشاء الجدولة':'المدة منذ الإنشاء دون جدولة',duration(c.before))+line('فترة الانتظار المستثناة',duration(c.excluded))+line('المدة بعد حلول موعد الزيارة',duration(c.after)):'')
    +line('إجمالي مدة SLA',duration(c.mins))+line('الحد المسموح',c.limit+' دقيقة')+(!c.official&&c.corrected==null?line('موعد بلوغ المخالفة',fmt(c.deadline)):'')
-   +'<div class="sla-line"><span>الغرامة '+(c.official?'المستوردة':'التقديرية')+'</span><strong class="'+(c.late?'sla-late':c.late===false?'sla-good':'')+'">'+esc(money(c.penalty))+'</strong></div></div>';
+   +line('تعرفة المخالفة حسب النوع',c.rate==null?'أدخل التعرفة في تعديل التذكرة':money(c.rate))+line('مصدر التعرفة',c.rateSource)
+   +'<div class="sla-line"><span>مبلغ المخالفة '+(c.penaltyOfficial?'حسب تقرير الشركة':'التقديري')+'</span><strong class="'+(c.late?'sla-late':c.late===false?'sla-good':'')+'">'+esc(c.late===true&&c.rate==null?'تحتاج تحديد التعرفة':money(c.penalty))+'</strong></div></div>';
  }
  function renderList(){
-  const list=filtered();q('slaList').innerHTML=list.length?list.map(t=>'<article class="sla-ticket" data-sla-ticket="'+esc(t.id)+'"><div class="sla-line"><strong dir="ltr">'+esc(t.ticket_number)+'</strong><span class="sla-badge">'+(t.closed_at?'مغلقة':'مفتوحة')+'</span></div><h3>'+esc(t.subscriber_name)+'</h3>'+line('الهاتف',t.phone||'—')+line('الوكيل / المنطقة',t.agent_name+' / '+t.zone)+line('نوع التذكرة',t.issue)+line('موعد الإنشاء',fmt(t.created_at))+line('وقت إنشاء الجدولة',fmt(t.schedule_created_at))+line('موعد الزيارة المجدول',fmt(t.scheduled_at))+line('موعد الإغلاق',fmt(t.closed_at))+line('آخر تحديث',fmt(t.updated_at))+'<p class="sla-description">'+esc(t.description)+'</p>'+(t.notes?'<p class="sla-description">ملاحظات الفني: '+esc(t.notes)+'</p>':'')+'<div data-sla-metric>'+metric(t)+'</div><div class="sla-actions sla-ticket-actions"><button type="button" data-sla-edit="'+esc(t.id)+'">تعديل</button>'+(!t.closed_at?'<button type="button" data-sla-close="'+esc(t.id)+'">إغلاق التذكرة</button>':'')+'<button type="button" data-sla-delete="'+esc(t.id)+'">حذف</button></div></article>').join(''):'<p class="sla-muted">'+(loaded?'لا توجد تذاكر مطابقة.':'لم تُحمّل التذاكر بعد.')+'</p>';
+  const list=filtered();q('slaList').innerHTML=list.length?list.map(t=>'<article class="sla-ticket" data-sla-ticket="'+esc(t.id)+'"><div class="sla-line"><strong dir="ltr">'+esc(t.ticket_number)+'</strong><span class="sla-badge">'+(t.closed_at?'مغلقة':'مفتوحة')+'</span></div><h3>'+esc(t.subscriber_name)+'</h3>'+line('الهاتف',t.phone||'—')+line('الوكيل / المنطقة',t.agent_name+' / '+t.zone)+line('نوع التذكرة',t.issue)+line('موعد الإنشاء',fmt(t.created_at))+line('وقت إنشاء الجدولة',fmt(t.schedule_created_at))+line('موعد الزيارة المجدول',fmt(t.scheduled_at))+line('موعد الإغلاق',fmt(t.closed_at))+line('آخر تحديث',fmt(t.updated_at))+'<p class="sla-description">'+esc(t.description)+'</p>'+(t.notes?'<p class="sla-description">ملاحظات الفني: '+esc(t.notes)+'</p>':'')+'<div data-sla-metric>'+metric(t)+'</div><div class="sla-actions sla-ticket-actions"><button type="button" data-sla-edit="'+esc(t.id)+'">تعديل</button>'+(!t.closed_at?'<button type="button" data-sla-close="'+esc(t.id)+'">إغلاق التذكرة</button>':'')+'<button type="button" data-sla-delete="'+esc(t.id)+'">حذف</button><button type="button" data-sla-pdf="'+esc(t.id)+'">PDF التذكرة</button></div></article>').join(''):'<p class="sla-muted">'+(loaded?'لا توجد تذاكر مطابقة.':'لم تُحمّل التذاكر بعد.')+'</p>';
+  q('slaPdf').disabled=!list.length||busy;
   renderSummary();
  }
  function updateAgents(){const a=q('slaAgent'),v=a.value;const names=[...new Set(tickets.map(t=>t.agent_name))].sort((x,y)=>x.localeCompare(y,'ar'));a.replaceChildren(new Option('جميع الوكلاء',''),...names.map(n=>new Option(n,n)));if(requestedAgent&&names.includes(requestedAgent)){a.value=requestedAgent;requestedAgent='';}else if(names.includes(v))a.value=v;}
- function errText(e){if(e?.code==='42P01'||e?.code==='PGRST205')return 'جدول التذاكر غير مثبت. نفّذ ملف SQL المرفق أولاً في Supabase.';if(e?.code==='PGRST204'||e?.code==='42703')return 'نفّذ ملف تحديث SQL الخاص بمواعيد SLA أولاً، ثم أعد المحاولة.';if(e?.code==='23505')return 'رقم التذكرة موجود بالفعل.';if(e?.code==='42501')return 'لا توجد صلاحية لإدارة التذاكر.';return e?.message||'تعذر الاتصال بقاعدة البيانات.';}
+ function errText(e){if(e?.code==='42P01'||e?.code==='PGRST205')return 'جدول التذاكر غير مثبت. نفّذ ملف SQL المرفق أولاً في Supabase.';if(e?.code==='PGRST204'||e?.code==='42703')return 'نفّذ أحدث ملف تحديث SQL الخاص بتعرفة SLA ومواعيدها أولاً، ثم أعد المحاولة.';if(e?.code==='23505')return 'رقم التذكرة موجود بالفعل.';if(e?.code==='42501')return 'لا توجد صلاحية لإدارة التذاكر.';return e?.message||'تعذر الاتصال بقاعدة البيانات.';}
  async function reload(silent=false){
   if(!active()||pending)return;
   pending=true;const token=++request,p=teamProfile;
@@ -16854,11 +16898,19 @@ body {background-color:var(--tia-bg)!important;}
  }
  function updateSuggestions(){const x=searchNorm(q('slaSearchSub').value),box=q('slaSuggestions');box.replaceChildren();if(x.length<2)return;for(const r of rows.filter(r=>searchNorm(r.subscriber_name+' '+phoneOf(r)).includes(x)).slice(0,15)){const b=document.createElement('button');b.type='button';b.textContent=r.subscriber_name+' — '+agentOf(r)+' / '+r.zone+' / FAT'+r.fat_number+' / '+r.slot_number;b.addEventListener('click',()=>{selected={...r};q('slaSearchSub').value=r.subscriber_name;box.replaceChildren();syncSelected();});box.append(b);}}
  function kind(){return q('slaKind').value==='other'?q('slaOther').value.trim():q('slaKind').value;}
- function showOther(){q('slaOtherLabel').hidden=q('slaKind').value!=='other';q('slaOther').required=!q('slaOtherLabel').hidden;}
+ function refreshRate(reset=false){
+  const issue=kind(), imported=editing?.official_sla&&editing.issue===issue?validRate(editing.official_rate):null, auto=tariff(issue), rate=imported??auto;
+  const input=q('slaRate');input.readOnly=rate!=null;
+  if(rate!=null){input.value=String(rate);q('slaRateHint').textContent=imported!=null?'التعرفة حسب تقرير الشركة لهذه التذكرة.':'التعرفة تلقائية حسب نوع التذكرة المعتمد.';}
+  else{if(reset)input.value='';q('slaRateHint').textContent='لا توجد تعرفة موثقة لهذا النوع؛ أدخل المبلغ المعتمد يدوياً إذا كان معروفاً.';}
+ }
+ function showOther(reset=false){q('slaOtherLabel').hidden=q('slaKind').value!=='other';q('slaOther').required=!q('slaOtherLabel').hidden;refreshRate(reset);}
  function draft(){
   const corrected=q('slaCorrected').value;
   const issue=kind(), created_at=fromLocal(q('slaCreated').value),schedule_created_at=fromLocal(q('slaScheduleCreated').value),scheduled_at=fromLocal(q('slaScheduled').value),closed_at=fromLocal(q('slaClosed').value);
-  const c=corrected===''?null:Number(corrected);
+  const c=corrected===''?null:Number(corrected), rawRate=q('slaRate').value;
+  const manual_rate=q('slaRate').readOnly?null:validRate(rawRate);
+  if(!q('slaRate').readOnly&&rawRate!==''&&manual_rate==null)throw new Error('أدخل تعرفة صحيحة بالدينار العراقي (عدد صحيح غير سالب).');
   if(!created_at)throw new Error('حدد موعد الإنشاء.');
   if(scheduled_at&&scheduled_at<created_at||closed_at&&closed_at<created_at||schedule_created_at&&schedule_created_at<created_at)throw new Error('الجدولة والإغلاق لا يمكن أن يسبقا الإنشاء.');
   const legacyUnchanged=editing&&editing.scheduled_at&&!editing.schedule_created_at&&!schedule_created_at&&local(editing.scheduled_at)===q('slaScheduled').value&&local(editing.created_at)===q('slaCreated').value;
@@ -16868,7 +16920,7 @@ body {background-color:var(--tia-bg)!important;}
   if(c!=null&&(!closed_at||!Number.isFinite(c)||c<0||c>=10000000))throw new Error('مدة الشركة تتطلب تذكرة مغلقة وقيمة صحيحة.');
   const officialUnchanged=editing?.official_sla&&editing.issue===issue&&String(editing.subscriber_id)===String(selected?.id)&&local(editing.created_at)===q('slaCreated').value&&local(editing.scheduled_at)===q('slaScheduled').value&&local(editing.closed_at)===q('slaClosed').value&&Number(editing.corrected_minutes)===Number(c)&&(editing.corrected_minutes==null)===(c==null);
   // Adding the missing local schedule-creation time alone does not invalidate an official company result.
-  return {issue,created_at,schedule_created_at,scheduled_at,closed_at,corrected_minutes:c,official_sla:officialUnchanged?editing.official_sla:null,official_limit:officialUnchanged?editing.official_limit:null,official_rate:officialUnchanged?editing.official_rate:null};
+  return {issue,created_at,schedule_created_at,scheduled_at,closed_at,manual_rate,corrected_minutes:c,official_sla:officialUnchanged?editing.official_sla:null,official_limit:officialUnchanged?editing.official_limit:null,official_rate:officialUnchanged?editing.official_rate:null};
  }
  function previewForm(){try{q('slaPreview').innerHTML=metric(draft());}catch(e){q('slaPreview').textContent=e.message;}}
  function newForm(t=null,closing=false){
@@ -16879,10 +16931,10 @@ body {background-color:var(--tia-bg)!important;}
   q('slaKind').value=t&&!known.includes(t.issue)?'other':t?.issue||known[0];q('slaOther').value=t&&!known.includes(t.issue)?t.issue:'';
   q('slaCreated').value=local(t?.created_at||new Date());q('slaScheduleCreated').value=local(t?.schedule_created_at);q('slaScheduled').value=local(t?.scheduled_at);q('slaClosed').value=local(closing?new Date():t?.closed_at);
   if(t?.corrected_minutes!=null)q('slaCorrected').value=t.corrected_minutes;
-  q('slaDescription').value=t?.description||'';q('slaNotes').value=t?.notes||'';q('slaSuggestions').replaceChildren();showOther();syncSelected();previewForm();q('slaForm').scrollIntoView({block:'start',behavior:'smooth'});
+  q('slaDescription').value=t?.description||'';q('slaNotes').value=t?.notes||'';q('slaSuggestions').replaceChildren();q('slaRate').value=t?.manual_rate??'';showOther();syncSelected();previewForm();q('slaForm').scrollIntoView({block:'start',behavior:'smooth'});
  }
  function cancelForm(){q('slaForm').hidden=true;q('slaForm').reset();q('slaSuggestions').replaceChildren();editing=null;selected=null;}
- function setBusy(b){busy=b;q('slaSave').disabled=b;q('slaCancel').disabled=b;q('slaNew').disabled=b;q('slaInspect').disabled=b;q('slaImport').disabled=b||!preview.length;}
+ function setBusy(b){busy=b;q('slaSave').disabled=b;q('slaCancel').disabled=b;q('slaNew').disabled=b;q('slaInspect').disabled=b;q('slaImport').disabled=b||!preview.length;q('slaPdf').disabled=b||!filtered().length;}
  async function save(e){
   e.preventDefault();if(!visible()||busy)return;const p=teamProfile;
   try{
@@ -16933,9 +16985,11 @@ body {background-color:var(--tia-bg)!important;}
  q('slaAgentLink').addEventListener('click',()=>open(selectedSubscriberAgent));
  q('slaNew').addEventListener('click',()=>newForm());q('slaCancel').addEventListener('click',cancelForm);q('slaForm').addEventListener('submit',save);
  q('slaRefresh').addEventListener('click',()=>reload());q('slaSearchSub').addEventListener('input',()=>{selected=null;syncSelected();updateSuggestions();});
- q('slaKind').addEventListener('change',showOther);q('slaForm').addEventListener('input',previewForm);q('slaForm').addEventListener('change',previewForm);
+ q('slaKind').addEventListener('change',()=>{showOther(true);previewForm();});q('slaOther').addEventListener('input',()=>{refreshRate(q('slaRate').readOnly);previewForm();});q('slaForm').addEventListener('input',previewForm);q('slaForm').addEventListener('change',previewForm);
  for(const id of ['slaMonth','slaAgent','slaFilter','slaQuery'])q(id).addEventListener(id==='slaQuery'?'input':'change',renderList);
- q('slaList').addEventListener('click',e=>{const b=e.target.closest('[data-sla-edit],[data-sla-close],[data-sla-delete]');if(!b||busy)return;const t=tickets.find(t=>String(t.id)===(b.dataset.slaEdit||b.dataset.slaClose||b.dataset.slaDelete));if(t){if(b.dataset.slaDelete)deleteTicket(t);else newForm(t,!!b.dataset.slaClose);}});
+ q('slaList').addEventListener('click',e=>{const b=e.target.closest('[data-sla-edit],[data-sla-close],[data-sla-delete],[data-sla-pdf]');if(!b||busy)return;const t=tickets.find(t=>String(t.id)===(b.dataset.slaEdit||b.dataset.slaClose||b.dataset.slaDelete||b.dataset.slaPdf));if(t){if(b.dataset.slaPdf)printSla([t],true);else if(b.dataset.slaDelete)deleteTicket(t);else newForm(t,!!b.dataset.slaClose);}});
+ q('slaPdf').addEventListener('click',()=>printSla(filtered()));
+ q('slaAgentSummary').addEventListener('click',e=>{const b=e.target.closest('[data-sla-agent-pdf]');if(b)printSla(filtered().filter(t=>t.agent_name===b.dataset.slaAgentPdf));});
  function excelDate(v){
   if(v==null||v==='')return null;
   if(typeof v==='number'){const x=XLSX.SSF.parse_date_code(v);if(!x||x.y<2000)throw new Error('تاريخ Excel غير صالح');return fromLocal([x.y,String(x.m).padStart(2,'0'),String(x.d).padStart(2,'0')].join('-')+'T'+[x.H,x.M,x.S].map(n=>String(n).padStart(2,'0')).join(':'));}
@@ -16976,9 +17030,9 @@ body {background-color:var(--tia-bg)!important;}
      if(!issue||!created_at||!closed_at||scheduled_at&&scheduled_at<created_at||closed_at<created_at||!['Within','Out'].includes(sla)||corrected==null||!Number.isFinite(corrected)||corrected<0||corrected>=10000000||!Number.isFinite(limit)||limit<=0||limit>=10000000)throw new Error('بيانات SLA أو التواريخ ناقصة / غير صالحة');
      const rate=amounts.get(norm(r.Partner)+'|'+norm(issue)+'|'+norm(r.Governorate))??null;
      const schedule_created_at=old?.schedule_created_at&&Date.parse(old.created_at)===Date.parse(created_at)&&Date.parse(old.scheduled_at)===Date.parse(scheduled_at)&&Date.parse(old.schedule_created_at)<=Date.parse(closed_at)?old.schedule_created_at:null;
-     const values={ticket_number:n,subscriber_id:String(sub.id),subscriber_name:old?.subscriber_name||sub.subscriber_name,phone:old?.phone??phoneOf(sub),agent_name:old?.agent_name||agentOf(sub),zone:old?.zone||sub.zone,issue,created_at,schedule_created_at,scheduled_at,closed_at,description:String(r.Description||old?.description||'استيراد تقرير SLA').trim().slice(0,5000)||'استيراد تقرير SLA',notes:old?.notes||'',corrected_minutes:corrected,official_sla:sla,official_limit:limit,official_rate:rate};
+     const values={...(old&&rateKey(old.issue)!==rateKey(issue)?{manual_rate:null}:{}),ticket_number:n,subscriber_id:String(sub.id),subscriber_name:old?.subscriber_name||sub.subscriber_name,phone:old?.phone??phoneOf(sub),agent_name:old?.agent_name||agentOf(sub),zone:old?.zone||sub.zone,issue,created_at,schedule_created_at,scheduled_at,closed_at,description:String(r.Description||old?.description||'استيراد تقرير SLA').trim().slice(0,5000)||'استيراد تقرير SLA',notes:old?.notes||'',corrected_minutes:corrected,official_sla:sla,official_limit:limit,official_rate:rate};
      if(n.length>100||issue.length>150)throw new Error('طول رقم التذكرة أو نوعها غير صالح');
-     if(sla==='Out'&&rate==null)notes.push(n+' — مخالفة بدون تعرفة موثقة في الملخص');
+     if(sla==='Out'&&rate==null)notes.push(n+' — مخالفة بدون تعرفة موثقة في الملخص؛ '+(tariff(issue)!=null?'تُعرض تعرفة النوع تقديرياً.':'راجع التعرفة يدوياً.'));
      preview.push({old,values});if(old)existingCount++;else newCount++;
     }catch(e){notes.push(n+' — '+e.message);}
    }
@@ -16994,7 +17048,46 @@ body {background-color:var(--tia-bg)!important;}
    q('slaImportStatus').textContent='تم حفظ '+done+' من '+current.length+'...';
   }}finally{if(p===teamProfile){preview=[];setBusy(false);q('slaImportStatus').textContent='تم حفظ '+done+' من '+current.length+'\n'+errors.join('\n');await reload(true);}}
  }
- async function exportReport(){if(!visible()||busy)return;const p=teamProfile;try{await loadSpreadsheetLibrary();if(!visible()||p!==teamProfile)return;const data=filtered().map(t=>{const c=calculate(t);return {'رقم التذكرة':t.ticket_number,'الاسم':t.subscriber_name,'الهاتف':t.phone,'الوكيل':t.agent_name,'المنطقة':t.zone,'النوع':t.issue,'الإنشاء':fmt(t.created_at),'وقت إنشاء الجدولة':fmt(t.schedule_created_at),'موعد الزيارة المجدول':fmt(t.scheduled_at),'الإغلاق':fmt(t.closed_at),'قبل الجدولة (دقيقة)':c.before==null?'':Number(c.before.toFixed(2)),'الانتظار المستثنى (دقيقة)':c.excluded==null?'':Number(c.excluded.toFixed(2)),'بعد موعد الزيارة (دقيقة)':c.after==null?'':Number(c.after.toFixed(2)),'الوصف':t.description,'ملاحظات الفني':t.notes,'المدة المحتسبة بالدقائق':c.mins==null?'':Number(c.mins.toFixed(2)),'الحالة':c.late==null?'غير محددة':c.late?'مخالفة':'ضمن الحد','الغرامة':c.penalty??'غير محددة','مصدر الاحتساب':c.official?'تقرير الشركة':'تقديري'};});if(!data.length)throw new Error('لا توجد تذاكر للتصدير.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(data),'SLA');XLSX.writeFile(book,'OMAR_FTTH_SLA_'+(q('slaMonth').value||'ALL')+'.xlsx');}catch(e){if(p===teamProfile)status(errText(e));}}
+
+ function reportHtml(list,single=false,now=Date.now()){
+  const groups=new Map();
+  for(const t of list){const a=t.agent_name||'غير محدد';if(!groups.has(a))groups.set(a,[]);groups.get(a).push(t);}
+  const cell=(label,value)=>'<div class="sla-pdf-cell"><span>'+esc(label)+'</span><strong>'+esc(value??'—')+'</strong></div>';
+  const stat=(label,value)=>'<div class="pdf-stat"><span class="pdf-stat-label">'+esc(label)+'</span><span class="pdf-stat-value">'+esc(value)+'</span></div>';
+  const filterNames={all:'الكل',open:'مفتوحة',closed:'مغلقة',late:'مخالفة'};
+  const selectedMonth=q('slaMonth').value, search=q('slaQuery').value.trim();
+  const period=single?'تذكرة منفردة':(selectedMonth||'جميع الأشهر')+' | الحالة: '+(filterNames[q('slaFilter').value]||'الكل')+(search?' | البحث: '+search:'');
+  const groupHtml=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([agent,items])=>{
+   const total=summarize(items,now);
+   const ordered=items.slice().sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||String(a.ticket_number).localeCompare(String(b.ticket_number)));
+   const cards=ordered.map((t,i)=>{
+    const c=calculate(t,now), state=c.late==null?'غير محسومة':c.late?'مخالفة':'ضمن الحد', cls=c.late==null?'unknown':c.late?'late':'good';
+    const fine=c.penalty==null?(c.late?'تحتاج تحديد التعرفة':'غير محسومة'):money(c.penalty);
+    const compact=String(t.description||'').length+String(t.notes||'').length<=650?' sla-pdf-ticket-short':'';
+    return '<article class="sla-pdf-ticket'+compact+'"><div class="sla-pdf-title"><div>'+esc((i+1)+'. '+t.subscriber_name)+'<br><span dir="ltr">'+esc(t.ticket_number)+'</span></div><div>'+esc(t.issue)+'<br>'+esc(t.closed_at?'مغلقة':'مفتوحة')+'</div></div>'
+     +'<div class="sla-pdf-metrics">'+cell('المنطقة',t.zone)+cell('رقم الهاتف',t.phone||'—')+cell('إنشاء التذكرة',fmt(t.created_at))+cell('إنشاء الجدولة',fmt(t.schedule_created_at))+cell('موعد الزيارة',fmt(t.scheduled_at))+cell('موعد الإغلاق',fmt(t.closed_at))+cell('قبل الجدولة',duration(c.before))+cell('الانتظار المستثنى',duration(c.excluded))+cell('بعد الزيارة',duration(c.after))+cell('إجمالي SLA / الحد',duration(c.mins)+' / '+c.limit+' دقيقة')+cell('مدة التجاوز',c.mins==null?'—':duration(Math.max(0,c.mins-c.limit)))+cell('التعرفة',money(c.rate))+'</div>'
+     +'<div class="sla-pdf-result sla-pdf-'+cls+'"><span>'+esc(state)+'</span><span>مبلغ المخالفة: '+esc(fine)+'</span><span>'+esc(c.penaltySource)+'</span></div>'
+     +(t.description?'<div class="sla-pdf-desc"><b>وصف التذكرة:</b> '+esc(t.description)+'</div>':'')+(t.notes?'<div class="sla-pdf-desc"><b>ملاحظات الفني:</b> '+esc(t.notes)+'</div>':'')+'</article>';
+   }).join('');
+   return '<section class="sla-agent-report"><div class="pdf-head"><div class="pdf-brand">OMAR FTTH · SLA</div><h1>'+ (single?'تقرير التذكرة':'تقرير تذاكر الوكيل')+'</h1><div class="pdf-subtitle">الوكيل: '+esc(agent)+'</div><div class="pdf-date">'+esc(period)+' | تاريخ التقرير: '+esc(fmt(now))+'</div></div>'
+    +'<div class="pdf-summary">'+stat('إجمالي التذاكر',items.length)+stat('مفتوحة',total.open)+stat('مغلقة',total.closed)+stat('مخالفة',total.late)+'</div>'
+    +cards+'<div class="pdf-total">إجمالي المبالغ المحددة: '+esc(money(total.official+total.estimate))+'</div>'
+    +'<div class="sla-pdf-note">حسب تقرير الشركة: '+esc(money(total.official))+' | تقديري: '+esc(money(total.estimate))+(total.unknown?' | تذاكر غير محسومة: '+esc(total.unknown)+' (غير داخلة في الإجمالي)':'')+'</div>'
+    +'<div class="pdf-footer">مكتب الوطني لخدمات الإنترنت — FTTH | قسم إدارة المشتركين</div></section>';
+  }).join('');
+  return '<div class="pdf-report sla-print" style="--pdf-accent:#167b70;--pdf-dark:#123963;--pdf-soft:#edf7f5;--pdf-soft-border:#b8dcd5;--pdf-row:#f5faf9">'+groupHtml+'</div>';
+ }
+ function printSla(list,single=false){
+  if(!visible()||busy)return;
+  if(!list.length){status('لا توجد تذاكر مطابقة لسحب التقرير. غيّر الشهر أو الوكيل أو الحالة.');return;}
+  const area=q('pdfPrintArea');if(!area||document.body.classList.contains('pdf-printing'))return;
+  area.innerHTML=reportHtml(list,single);
+  document.body.classList.add('pdf-printing');
+  const done=()=>{document.body.classList.remove('pdf-printing');area.replaceChildren();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done,{once:true});
+  try{window.print();}catch(e){done();status('تعذّر فتح نافذة الطباعة. افتح البرنامج في المتصفح لسحب PDF.');}
+ }
+ async function exportReport(){if(!visible()||busy)return;const p=teamProfile;try{await loadSpreadsheetLibrary();if(!visible()||p!==teamProfile)return;const data=filtered().map(t=>{const c=calculate(t);return {'رقم التذكرة':t.ticket_number,'الاسم':t.subscriber_name,'الهاتف':t.phone,'الوكيل':t.agent_name,'المنطقة':t.zone,'النوع':t.issue,'الإنشاء':fmt(t.created_at),'وقت إنشاء الجدولة':fmt(t.schedule_created_at),'موعد الزيارة المجدول':fmt(t.scheduled_at),'الإغلاق':fmt(t.closed_at),'قبل الجدولة (دقيقة)':c.before==null?'':Number(c.before.toFixed(2)),'الانتظار المستثنى (دقيقة)':c.excluded==null?'':Number(c.excluded.toFixed(2)),'بعد موعد الزيارة (دقيقة)':c.after==null?'':Number(c.after.toFixed(2)),'الوصف':t.description,'ملاحظات الفني':t.notes,'المدة المحتسبة بالدقائق':c.mins==null?'':Number(c.mins.toFixed(2)),'الحالة':c.late==null?'غير محددة':c.late?'مخالفة':'ضمن الحد','تعرفة المخالفة':c.rate??'غير محددة','الغرامة':c.penalty??'غير محددة','مصدر الاحتساب':c.official?'تقرير الشركة':'تقديري','مصدر مبلغ الغرامة':c.penaltySource};});if(!data.length)throw new Error('لا توجد تذاكر للتصدير.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(data),'SLA');XLSX.writeFile(book,'OMAR_FTTH_SLA_'+(q('slaMonth').value||'ALL')+'.xlsx');}catch(e){if(p===teamProfile)status(errText(e));}}
  q('slaFile').addEventListener('change',()=>{preview=[];q('slaImport').disabled=true;q('slaImportStatus').textContent='';});
  q('slaInspect').addEventListener('click',inspect);q('slaImport').addEventListener('click',importReport);q('slaExport').addEventListener('click',exportReport);
  // Refresh after navigation/login, including returning through the global back button.
